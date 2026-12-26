@@ -285,6 +285,226 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .kepala-borang input{display:block;width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line,#ddd);border-radius:10px;margin-top:4px}
 .btn.wa{background:linear-gradient(145deg,#4ade80,#16a34a);color:#fff}
 
+.warna-templet{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-weight:800}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);cursor:pointer}
+.warna-templet input[type=color]{width:64px;height:52px;border:none;background:none;cursor:pointer}
+.btn-design{flex:1;min-width:150px;min-height:56px;border-radius:16px;border:3px solid transparent;color:#fff;font-weight:800;font-size:15px;cursor:pointer;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.3);box-shadow:inset 0 3px 0 rgba(255,255,255,.65),inset 0 -6px 0 rgba(0,0,0,.22),0 8px 16px rgba(0,0,0,.25)}
+.btn-design[aria-pressed="true"]{border-color:#16233a;transform:translateY(-2px) scale(1.02)}
+.btn-design[data-design="pelangi"]{background:linear-gradient(90deg,#ff3b6b,#ff8a00,#ffd400,#22c55e,#0ea5e9,#8b5cf6)}
+.btn-design[data-design="lautan"]{background:linear-gradient(135deg,#0369a1,#06b6d4,#2dd4bf)}
+.btn-design[data-design="matahari"]{background:linear-gradient(135deg,#dc2626,#f97316,#facc15)}
+.btn-design[data-design="rimba"]{background:linear-gradient(135deg,#166534,#22c55e,#a3e635)}
+.btn-design[data-design="gulagula"]{background:linear-gradient(135deg,#a21caf,#ec4899,#f9a8d4)}
+.btn-design[data-design="hitamputih"]{background:linear-gradient(135deg,#111,#555,#999)}
+.btn-design[data-design="abstrak"]{background:linear-gradient(115deg,#111827 0 35%,#f59e0b 35% 55%,#06b6d4 55% 78%,#ec4899 78%)}
+.btn-design[data-design="gelombang"]{background:radial-gradient(circle at 20% 20%,#7dd3fc,#0284c7 55%,#164e63)}
+.btn-design[data-design="angkasa"]{background:radial-gradient(circle at 80% 10%,#a855f7,#1e1b4b 60%)}
+.btn-design[data-design="komik"]{background:repeating-linear-gradient(45deg,#facc15 0 14px,#fff 14px 28px);color:#111;text-shadow:none;border-color:#111}
+.btn-design[data-design="emas"]{background:linear-gradient(135deg,#713f12,#d4af37 55%,#fef3c7);color:#451a03;text-shadow:none}
+.helaian.tema{font-family:"Trebuchet MS",Verdana,Arial,sans-serif}
+.helaian.tema-pelangi{--t1:#ff3b6b;--t2:#8b5cf6;--t3:#ffd400;--tbg:#fff}
+.helaian.tema-lautan{--t1:#0369a1;--t2:#06b6d4;--t3:#2dd4bf;--tbg:#fff}
+.helaian.tema-matahari{--t1:#dc2626;--t2:#f97316;--t3:#facc15;--tbg:#fff}
+.helaian.tema-rimba{--t1:#166534;--t2:#22c55e;--t3:#a3e635;--tbg:#fff}
+.helaian.tema-gulagula{--t1:#a21caf;--t2:#ec4899;--t3:#f9a8d4;--tbg:#fff}
+.helaian.tema-hitamputih{--t1:#111;--t2:#555;--t3:#ddd;--tbg:#fff}
+.helaian.tema-hitamputih table.jgrid td{background:linear-gradient(160deg,#fff,#e8e8e8)!important;color:#111}
+.helaian.tema{background:#fff}
+
+.helaian.tema .lh .sek{background:linear-gradient(90deg,var(--t1),var(--t2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 3px rgba(0,0,0,.28));letter-spacing:.02em}
+.helaian.tema .lh .sesi{border:none;background:linear-gradient(145deg,var(--t1),var(--t2));color:#fff;border-radius:16px;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.22),0 8px 16px rgba(0,0,0,.25);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.helaian.tema .lh .sesi small{color:#fff;opacity:.9}
+.helaian.tema .garis{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--t1),var(--t3),var(--t2));box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 8px rgba(0,0,0,.22)}
+.helaian.tema .banner{background:linear-gradient(120deg,var(--t1),var(--t2));border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.22),0 10px 20px rgba(0,0,0,.28)}
+.helaian.tema .banner .jenis{color:var(--t3);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.helaian.tema .banner .nama{text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.18),0 7px 12px rgba(0,0,0,.35)}
+.helaian.tema .banner .bil b{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.helaian.tema table.jgrid{border-collapse:separate;border-spacing:3px}
+.helaian.tema table.jgrid th{background:linear-gradient(180deg,var(--t2),var(--t1));border:none;border-radius:10px;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.2)}
+.helaian.tema table.jgrid td{border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -4px 0 rgba(0,0,0,.1),0 3px 6px rgba(0,0,0,.14)}
+.helaian.tema table.jgrid td .sj{text-shadow:0 1px 0 rgba(255,255,255,.8),0 3px 4px rgba(0,0,0,.22)}
+.helaian.tema .ringkasan-guru table{border-collapse:separate;border-spacing:3px}
+.helaian.tema .ringkasan-guru th{background:linear-gradient(180deg,var(--t2),var(--t1));border:none;border-radius:8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.helaian.tema .ringkasan-guru td{border:2px solid rgba(255,255,255,.9);border-radius:8px;background:rgba(255,255,255,.75);box-shadow:inset 0 2px 0 #fff,0 3px 6px rgba(0,0,0,.12)}
+.helaian.tema .ringkasan-guru tr.jumlah td{background:linear-gradient(120deg,var(--t1),var(--t2));color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.helaian.tema .legenda span{background:rgba(255,255,255,.8);border-radius:99px;padding:3px 10px;box-shadow:inset 0 2px 0 #fff,0 3px 6px rgba(0,0,0,.14)}
+.helaian.tema .kakiH{color:var(--t1);font-weight:700}
+
+#cetakJadual{display:none}
+#pratontonJadual{overflow:auto;background:#dbe7f5;border-radius:18px;padding:18px 10px;margin-top:14px}
+
+.helaian.tema-abstrak{--t1:#111827;--t2:#06b6d4;--t3:#f59e0b;--tbg:#fff;font-family:Impact,"Arial Black",Arial,sans-serif}
+.helaian.tema-abstrak .banner{clip-path:polygon(0 0,100% 0,98.5% 100%,1.5% 100%);border-radius:0;background:linear-gradient(100deg,var(--t1) 0 55%,var(--t2) 55% 80%,var(--t3) 80%)}
+.helaian.tema-abstrak .garis{height:10px;border-radius:0;background:repeating-linear-gradient(115deg,var(--t3) 0 26px,var(--t1) 26px 52px,var(--t2) 52px 78px,var(--t3) 78px 104px)}
+.helaian.tema-abstrak table.jgrid th{border-radius:0;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:var(--t1)}
+.helaian.tema-abstrak table.jgrid td{border-radius:0;border:2px solid var(--t1);box-shadow:4px 4px 0 var(--t1)}
+.helaian.tema-gelombang{--t1:#075985;--t2:#0ea5e9;--t3:#bae6fd;--tbg:#fff;font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif}
+.helaian.tema-gelombang .banner{border-radius:48% 52% 55% 45%/70% 70% 30% 30%;background:radial-gradient(circle at 15% 20%,var(--t3),var(--t2) 60%,var(--t1))}
+.helaian.tema-gelombang .garis{height:12px;background:radial-gradient(circle at 10px -4px,transparent 12px,var(--t2) 13px);background-size:26px 14px;box-shadow:none}
+.helaian.tema-gelombang table.jgrid th{border-radius:99px;background:linear-gradient(180deg,var(--t2),var(--t1))}
+.helaian.tema-gelombang table.jgrid td{border-radius:26px;border:2px solid #bae6fd}
+.helaian.tema-angkasa{--t1:#4c1d95;--t2:#7c3aed;--t3:#22d3ee;--tbg:#fff;font-family:"Courier New",monospace}
+.helaian.tema-angkasa .banner{background:radial-gradient(circle at 88% 15%,#f0abfc 0 4px,transparent 5px),radial-gradient(circle at 75% 70%,#fff 0 3px,transparent 4px),linear-gradient(120deg,var(--t1),var(--t2) 65%,var(--t3));border:3px solid var(--t3);border-radius:6px}
+.helaian.tema-angkasa .garis{height:4px;background:repeating-linear-gradient(90deg,var(--t3) 0 18px,transparent 18px 30px);box-shadow:none}
+.helaian.tema-angkasa table.jgrid th{background:var(--t1);border:2px solid var(--t3);border-radius:4px;color:#fff}
+.helaian.tema-angkasa table.jgrid td{border:2px dashed var(--t2);border-radius:4px;box-shadow:none}
+.helaian.tema-komik{--t1:#dc2626;--t2:#2563eb;--t3:#facc15;--tbg:#fff;font-family:"Comic Sans MS","Chalkboard SE",Arial,sans-serif}
+.helaian.tema-komik .banner{background:radial-gradient(#00000022 1.6px,transparent 1.7px) 0 0/12px 12px,linear-gradient(120deg,var(--t3),#fff7cc);border:4px solid #111;border-radius:4px;transform:rotate(-.4deg)}
+.helaian.tema-komik .banner .jenis{color:var(--t1)}.helaian.tema-komik .banner .nama,.helaian.tema-komik .banner .bil,.helaian.tema-komik .banner .bil b{color:#111;text-shadow:2px 2px 0 #fff}
+.helaian.tema-komik .garis{height:6px;background:#111;box-shadow:0 4px 0 var(--t1)}
+.helaian.tema-komik table.jgrid th{background:var(--t2);border:3px solid #111;border-radius:4px;transform:rotate(-.6deg)}
+.helaian.tema-komik table.jgrid td{border:3px solid #111;border-radius:4px;box-shadow:3px 3px 0 #111}
+.helaian.tema-emas{--t1:#713f12;--t2:#b45309;--t3:#d4af37;--tbg:#fff;font-family:Georgia,"Times New Roman",serif}
+.helaian.tema-emas .banner{background:#fff;border-top:4px double var(--t3);border-bottom:4px double var(--t3);border-radius:0;box-shadow:none}
+.helaian.tema-emas .banner .jenis{color:var(--t2)}.helaian.tema-emas .banner .nama,.helaian.tema-emas .banner .bil,.helaian.tema-emas .banner .bil b{color:#451a03;text-shadow:none}
+.helaian.tema-emas .garis{height:3px;background:linear-gradient(90deg,transparent,var(--t3),transparent);box-shadow:none}
+.helaian.tema-emas table.jgrid th{background:var(--t1);border:1px solid var(--t3);border-radius:0;color:#fde68a}
+.helaian.tema-emas table.jgrid td{border:1px solid var(--t3);border-radius:0;box-shadow:none}
+.helaian.tema-sijil{--t1:#7c2d12;--t2:#b45309;--t3:#f59e0b;--tbg:#fff;font-family:Georgia,serif;border:6px double var(--t2)}
+.helaian.tema-sijil .banner{background:#fff;border:3px double var(--t2);border-radius:0;box-shadow:none}.helaian.tema-sijil .banner .jenis{color:var(--t2)}.helaian.tema-sijil .banner .nama,.helaian.tema-sijil .banner .bil,.helaian.tema-sijil .banner .bil b{color:#451a03;text-shadow:none}
+.helaian.tema-sijil table.jgrid th{background:var(--t1);border-radius:0}.helaian.tema-sijil table.jgrid td{border:1px solid var(--t3);border-radius:0;box-shadow:none}
+.helaian.tema-akhbar{--t1:#111;--t2:#374151;--t3:#9ca3af;--tbg:#fff;font-family:Georgia,"Times New Roman",serif}
+.helaian.tema-akhbar .banner{background:#fff;border-top:8px solid #111;border-bottom:3px double #111;border-radius:0;box-shadow:none}.helaian.tema-akhbar .banner .jenis{color:#111}.helaian.tema-akhbar .banner .nama,.helaian.tema-akhbar .banner .bil,.helaian.tema-akhbar .banner .bil b{color:#111;text-shadow:none}
+.helaian.tema-akhbar table.jgrid th{background:#111;border-radius:0}.helaian.tema-akhbar table.jgrid td{border:1.5px solid #111;border-radius:0;box-shadow:none}
+.helaian.tema-tiket{--t1:#be123c;--t2:#e11d48;--t3:#fda4af;--tbg:#fff;font-family:"Trebuchet MS",Arial,sans-serif}
+.helaian.tema-tiket .banner{background:linear-gradient(120deg,var(--t1),var(--t2));border:3px dashed #fff;outline:3px solid var(--t1);border-radius:18px}
+.helaian.tema-tiket table.jgrid th{background:var(--t1);border-radius:8px}.helaian.tema-tiket table.jgrid td{border:2px dashed var(--t2);border-radius:8px;box-shadow:none}
+.helaian.tema-puzzle{--t1:#7c3aed;--t2:#db2777;--t3:#f59e0b;--tbg:#fff;font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif}
+.helaian.tema-puzzle .banner{background:linear-gradient(120deg,var(--t1),var(--t2),var(--t3));border-radius:28px 8px 28px 8px}
+.helaian.tema-puzzle table.jgrid th{background:var(--t1);border-radius:18px 6px 18px 6px}.helaian.tema-puzzle table.jgrid td{border:3px solid #fff;outline:2px solid var(--t3);border-radius:18px 6px 18px 6px}
+.helaian.tema-batik{--t1:#134e4a;--t2:#0f766e;--t3:#d97706;--tbg:#fff;font-family:Georgia,serif}
+.helaian.tema-batik .banner{background:radial-gradient(circle at 12% 50%,#f59e0b55 0 18px,transparent 19px),radial-gradient(circle at 88% 50%,#f59e0b55 0 18px,transparent 19px),linear-gradient(120deg,var(--t1),var(--t2));border:3px solid var(--t3);border-radius:14px}
+.helaian.tema-batik table.jgrid th{background:var(--t1);border:1px solid var(--t3);border-radius:10px}.helaian.tema-batik table.jgrid td{border:1.5px solid var(--t3);border-radius:10px}
+.helaian.tema-kawalan{--t1:#0f172a;--t2:#0891b2;--t3:#22d3ee;--tbg:#fff;font-family:"Courier New",monospace}
+.helaian.tema-kawalan .banner{background:linear-gradient(120deg,var(--t1),#164e63);border:3px solid var(--t3);border-radius:10px}
+.helaian.tema-kawalan table.jgrid th{background:var(--t1);border:2px solid var(--t3);border-radius:99px;color:#a5f3fc}.helaian.tema-kawalan table.jgrid td{border:2px solid var(--t2);border-radius:6px;box-shadow:inset 0 0 0 1px #cffafe}
+.helaian.tema-papanhitam{--t1:#14532d;--t2:#166534;--t3:#bbf7d0;--tbg:#fff;font-family:"Comic Sans MS","Chalkboard SE",Arial,sans-serif}
+.helaian.tema-papanhitam .banner{background:linear-gradient(120deg,#052e16,var(--t2));border:6px solid #92400e;border-radius:8px}
+.helaian.tema-papanhitam table.jgrid th{background:var(--t1);border:2px dashed #fff;border-radius:6px}.helaian.tema-papanhitam table.jgrid td{border:2px dashed var(--t2);border-radius:6px;box-shadow:none}
+.helaian.tema-catair{--t1:#0369a1;--t2:#38bdf8;--t3:#f0abfc;--tbg:#fff;font-family:"Trebuchet MS",Arial,sans-serif}
+.helaian.tema-catair .banner{background:radial-gradient(circle at 15% 30%,#f0abfc99,transparent 45%),radial-gradient(circle at 85% 70%,#7dd3fc99,transparent 45%),linear-gradient(120deg,#e0f2fe,#fff);border-radius:42% 58% 55% 45%/60% 55% 45% 40%;box-shadow:none}.helaian.tema-catair .banner .jenis{color:var(--t1)}.helaian.tema-catair .banner .nama,.helaian.tema-catair .banner .bil,.helaian.tema-catair .banner .bil b{color:#0c4a6e;text-shadow:none}
+.helaian.tema-catair table.jgrid th{background:linear-gradient(180deg,var(--t2),var(--t1));border-radius:55% 45% 50% 50%/70% 70% 30% 30%}.helaian.tema-catair table.jgrid td{border:2px solid #bae6fd;border-radius:38% 62% 55% 45%/55% 45% 55% 45%;box-shadow:none}
+.helaian.tema-sukan{--t1:#991b1b;--t2:#dc2626;--t3:#facc15;--tbg:#fff;font-family:Impact,"Arial Black",Arial,sans-serif}
+.helaian.tema-sukan .banner{background:repeating-linear-gradient(45deg,#111 0 16px,#fff 16px 32px) top/100% 12px no-repeat,linear-gradient(100deg,var(--t1),var(--t2));clip-path:polygon(0 0,100% 0,99% 100%,1% 100%);border-radius:0}
+.helaian.tema-sukan table.jgrid th{background:var(--t1);border-radius:4px;transform:skewX(-6deg)}.helaian.tema-sukan table.jgrid td{border:2.5px solid #111;border-radius:4px;box-shadow:3px 3px 0 var(--t3)}
+.helaian.tema-islam{--t1:#065f46;--t2:#059669;--t3:#d4af37;--tbg:#fff;font-family:Georgia,serif}
+.helaian.tema-islam .banner{background:repeating-linear-gradient(45deg,#ffffff22 0 8px,transparent 8px 16px),linear-gradient(120deg,var(--t1),var(--t2));border:3px double var(--t3);border-radius:12px}
+.helaian.tema-islam table.jgrid th{background:var(--t1);border:1px solid var(--t3);border-radius:8px}.helaian.tema-islam table.jgrid td{border:1.5px solid var(--t3);border-radius:8px;box-shadow:none}
+.helaian{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.helaian.tema .lh img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.helaian.tema-pelangi .lh{flex-direction:row}.helaian.tema-pelangi .lh img{border-radius:50%;outline:4px solid var(--t3)}
+.helaian.tema-lautan .lh{flex-direction:row-reverse;text-align:right}.helaian.tema-lautan .lh img{border-radius:50% 50% 50% 8px;outline:4px solid var(--t2)}
+.helaian.tema-matahari .lh img{border-radius:50%;outline:5px dashed var(--t3);outline-offset:3px}.helaian.tema-matahari .lh .sesi{border-radius:50%;width:78px;height:78px;display:grid;place-items:center}
+.helaian.tema-rimba .lh img{border-radius:8px 28px 8px 28px;outline:4px solid var(--t2)}.helaian.tema-rimba .lh .sesi{border-radius:8px 28px 8px 28px}
+.helaian.tema-gulagula .lh{flex-direction:row-reverse;text-align:right}.helaian.tema-gulagula .lh img{border-radius:28px;transform:rotate(-4deg);outline:4px solid var(--t3)}
+.helaian.tema-hitamputih .lh img{border-radius:0;outline:4px solid #111}.helaian.tema-hitamputih .lh .sesi{border-radius:0}
+.helaian.tema-abstrak .lh img{clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}.helaian.tema-abstrak .lh .sesi{clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);border-radius:0}
+.helaian.tema-gelombang .lh img{border-radius:48% 52% 55% 45%/60% 60% 40% 40%;outline:4px solid var(--t2)}.helaian.tema-gelombang .lh .sesi{border-radius:99px}
+.helaian.tema-angkasa .lh{flex-direction:row-reverse;text-align:right}.helaian.tema-angkasa .lh img{border-radius:12px;outline:3px solid var(--t3)}.helaian.tema-angkasa .lh .sesi{border-radius:6px}
+.helaian.tema-komik .lh img{border:4px solid #111;border-radius:6px;transform:rotate(-3deg);box-shadow:5px 5px 0 #111}.helaian.tema-komik .lh .sesi{border:3px solid #111;border-radius:6px;transform:rotate(2deg)}
+.helaian.tema-emas .lh{flex-direction:column;text-align:center;gap:4px}.helaian.tema-emas .lh img{width:52px;height:52px}.helaian.tema-emas .lh .sesi{position:absolute}
+.helaian.tema-sijil .lh{flex-direction:column;text-align:center;gap:4px}.helaian.tema-sijil .lh img{width:54px;height:54px}.helaian.tema-sijil .lh .sesi{border-radius:0}
+.helaian.tema-akhbar .lh{border-bottom:4px double #111;padding-bottom:6px}.helaian.tema-akhbar .lh img{filter:grayscale(1)}.helaian.tema-akhbar .lh .sek{letter-spacing:.08em}
+.helaian.tema-tiket .lh img{border:3px dashed var(--t1);border-radius:14px;padding:4px}.helaian.tema-tiket .lh .sesi{border:3px dashed #fff;outline:2px solid var(--t1)}
+.helaian.tema-puzzle .lh img{border-radius:20px 6px 20px 6px;outline:4px solid var(--t3);transform:rotate(3deg)}.helaian.tema-puzzle .lh .sesi{border-radius:20px 6px 20px 6px}
+.helaian.tema-batik .lh{flex-direction:row-reverse;text-align:right}.helaian.tema-batik .lh img{border-radius:50%;outline:4px double var(--t3);outline-offset:3px}
+.helaian.tema-kawalan .lh img{border:3px solid var(--t3);border-radius:10px}.helaian.tema-kawalan .lh .sesi{border-radius:99px}
+.helaian.tema-papanhitam .lh img{border:5px solid #92400e;border-radius:8px}.helaian.tema-papanhitam .lh .sek{letter-spacing:.05em}
+.helaian.tema-catair .lh img{border-radius:42% 58% 55% 45%/60% 55% 45% 40%;outline:4px solid #bae6fd}.helaian.tema-catair .lh .sesi{border-radius:42% 58% 55% 45%/60% 55% 45% 40%}
+.helaian.tema-sukan .lh img{clip-path:polygon(0 0,100% 8%,92% 100%,8% 92%)}.helaian.tema-sukan .lh .sek{transform:skewX(-5deg)}
+.helaian.tema-islam .lh{flex-direction:column;text-align:center;gap:4px}.helaian.tema-islam .lh img{width:54px;height:54px;border-radius:50%;outline:4px double var(--t3);outline-offset:3px}
+
+
+.helaian{width:277mm;height:190mm;overflow:hidden;background:#fff;color:#16233a;font-family:Arial,Helvetica,sans-serif;padding:6mm 10mm;box-sizing:border-box;margin:0 auto 18px;box-shadow:0 14px 34px rgba(15,39,71,.28);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.helaian .isi{display:flex;flex-direction:column;width:971px;height:673px}
+.helaian .isi>table.jgrid{flex:1 1 auto;min-height:0}
+.helaian .kakiH{margin-top:auto}
+.helaian .lh{display:flex;align-items:center;gap:16px}
+.helaian .lh img{width:64px;height:64px;object-fit:contain;flex:none}
+.helaian .lh .mono{width:64px;height:64px;flex:none;border-radius:12px;background:linear-gradient(145deg,#123a6d,#0b2747);color:#f5b942;display:grid;place-items:center;font-size:22px;font-weight:800;letter-spacing:1px}
+.helaian .lh .teks{flex:1;min-width:0}
+.helaian .lh .sek{font-size:32px;font-weight:900;background:linear-gradient(180deg,var(--t3,#38bdf8) 0%,var(--t2,#2563eb) 45%,var(--t1,#0b2747) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.03em;line-height:1.1;text-transform:uppercase;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.helaian .lh .almt{font-size:13px;color:#5b6b82;margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.helaian .lh .sesi{flex:none;text-align:center;border:2px solid #0b2747;border-radius:10px;padding:7px 16px;color:#0b2747}
+.helaian .lh .sesi small{display:block;font-size:10px;font-weight:700;letter-spacing:.28em;color:#8a6d1f}
+.helaian .lh .sesi b{font-size:23px;letter-spacing:.06em}
+.helaian .garis{height:4px;margin:12px 0 0;background:linear-gradient(90deg,#0b2747 0%,#1e6fd9 55%,#f5b942 100%);border-radius:2px}
+.helaian .banner{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(90deg,#0b2747,#123a6d);color:#fff;border-radius:10px;padding:8px 18px;margin:10px 0 8px}
+.helaian .banner .jenis{font-size:11px;font-weight:700;letter-spacing:.34em;color:#f5b942}
+.helaian .banner .nama{font-size:21px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;line-height:1.2}
+.helaian .banner .bil{flex:none;text-align:right;font-size:12px;color:#cfe2f7;line-height:1.5}
+.helaian .banner .bil b{color:#fff;font-size:17px}
+table.jgrid{width:100%;border-collapse:collapse;table-layout:fixed}
+table.jgrid tr:first-child{height:56px}
+table.jgrid th{background:#0b2747;color:#fff;font-size:14px;padding:8px 4px;border:1px solid #0b2747}
+table.jgrid th small{display:block;font-size:10.5px;font-weight:600;color:#bcd6f5;margin-top:2px;white-space:nowrap}
+table.jgrid td{border:1px solid #c3d2e4;height:40px;text-align:center;vertical-align:middle;padding:4px 3px;background:#fff}
+table.jgrid td.label-lajur{background:#fde68a;color:#7a5200;font-weight:800;font-size:12px;width:44px;letter-spacing:.06em}
+table.jgrid td.label-lajur span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap}
+table.jgrid td.hari{background:#eef3fa;color:#0b2747;font-weight:800;font-size:14px;letter-spacing:.04em;width:104px}
+table.jgrid td .sj{display:block;font-size:15px;font-weight:800;color:#0b2747;line-height:1.05}
+table.jgrid td .dt{display:block;font-size:10px;font-weight:600;color:#52657d;margin-top:1px;line-height:1.1}
+.helaian.padat table.jgrid td{height:50px}
+table.jgrid.transpos td{height:34px;padding:2px}
+table.jgrid.transpos td .sj{font-size:13px}
+table.jgrid.transpos td .dt{font-size:9.5px;margin-top:1px;line-height:1.2}
+.helaian.padat .legenda{font-size:10px;gap:3px 14px}
+table.jgrid.transpos td.hari{width:110px;font-size:13px}
+.helaian.padat table.jgrid td .sj{font-size:13px}
+.helaian.padat table.jgrid th{font-size:12px}
+
+.helaian.jenis-guru table.jgrid td{height:46px}
+.ringkasan-guru{display:flex;gap:12px;margin-top:10px}
+.ringkasan-guru table{flex:1;border-collapse:collapse;font-size:10px}
+.ringkasan-guru th{background:#0b2747;color:#fff;text-align:left;padding:4px 8px;font-size:9.5px;letter-spacing:.12em}
+.ringkasan-guru th:last-child,.ringkasan-guru td:last-child{text-align:center;width:110px}
+.ringkasan-guru td{border-bottom:1px solid #d7e2ef;padding:3px 8px;line-height:1.25;color:#24344d}
+.ringkasan-guru td b{color:#0b2747}
+.ringkasan-guru tr.jumlah td{background:#fdf3da;font-weight:800;color:#0b2747;border-top:2px solid #f5b942}
+
+.helaian .legenda-jadual{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:6px;align-items:start}
+.helaian .legenda-jadual .kumpulan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:start}
+.helaian .legenda-jadual .tajuk{grid-column:1/-1;background:#0b2747;color:#fff;font-weight:800;font-size:9px;letter-spacing:.14em;padding:3px 9px;border-radius:8px}
+.helaian.tema .legenda-jadual .tajuk{background:linear-gradient(180deg,var(--t2),var(--t1));text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.2)}
+.helaian .legenda-jadual.satu{grid-template-columns:1fr}
+.helaian .legenda-jadual table{width:100%;border-collapse:separate;border-spacing:1px;font-size:7.5px}
+.helaian .legenda-jadual th{background:#0b2747;color:#fff;text-align:left;padding:3px 10px;border-radius:8px;letter-spacing:.08em}
+.helaian .legenda-jadual td{background:rgba(255,255,255,.85);padding:0 4px;line-height:1.05;border:2px solid rgba(255,255,255,.9);border-radius:8px;box-shadow:inset 0 2px 0 #fff,0 3px 6px rgba(0,0,0,.1);color:#24344d}
+.helaian .legenda-jadual td.singkatan{font-weight:800;white-space:nowrap;width:1%;color:#0b2747}
+.helaian.tema .legenda-jadual th{background:linear-gradient(180deg,var(--t2),var(--t1));text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.2)}
+.helaian.tema .legenda-jadual td.singkatan{color:var(--t1)}
+.helaian.padat .legenda-jadual{margin-top:8px}
+.helaian.padat .legenda-jadual table{font-size:10px}
+.helaian .legenda{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:11.5px;color:#3c4d66}
+.helaian .legenda b{color:#0b2747}
+.helaian .kakiH{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #d7e2ef;font-size:10.5px;color:#8496ad;letter-spacing:.05em}
+@page jadual{size:A4 landscape;margin:6mm}
+@media print{
+ body.cetak-jadual .app,body.cetak-jadual .toast,body.cetak-jadual .modal{display:none!important}
+ body.cetak-jadual #cetakJadual{display:block!important}
+ body.cetak-jadual .helaian{box-shadow:none;margin:0;width:277mm;height:190mm;overflow:hidden;page:jadual;page-break-after:always;break-after:page}
+ body.cetak-jadual .helaian:last-child{page-break-after:auto;break-after:auto}
+}
+/* v46 — sumber relief + jadual 21 design */
+.rel-sumber{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.rel-sumber button{min-height:56px;text-align:left}
+.rel-sumber button.aktif{outline:3px solid var(--amber);background:var(--panel2);color:var(--text)}
+.rel-upload{display:block;border:3px dashed var(--line);border-radius:16px;padding:20px;text-align:center;cursor:pointer;background:var(--panel2);color:var(--text);font-weight:700}
+.rel-upload small{display:block;color:var(--muted);font-weight:500;margin-top:6px}
+.rel-status{margin-top:10px;padding:12px 14px;border-radius:12px;background:#123524;color:#bbf7d0;font-weight:600;overflow-wrap:anywhere}
+.rel-status.ralat{background:#451a1a;color:#fecaca}
+.rel-status.amaran{background:#453410;color:#fde68a}
+.masa-kad{display:block;margin-top:1px;font-size:8.5px;font-weight:700;opacity:.85;white-space:nowrap;letter-spacing:-.02em}
+#pratontonJadual{color:#16233a}
+#pratontonJadual[hidden]{display:none}
+.rel-analisis table{border-collapse:collapse;width:100%}
+.rel-analisis th,.rel-analisis td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+@media(max-width:640px){.rel-sumber{grid-template-columns:1fr}.swatch{width:44px;height:44px}}
+html,body{overflow-x:hidden}
+.card{min-width:0;max-width:100%}
+#pratontonJadual{max-width:100%}
+.grid-wrap{max-width:100%}
+
 </style>
 </head>
 <body>
@@ -311,215 +531,12 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
+<div id="cetakJadual"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
-<script>
-/* =========================================================
-   ENJIN RELIEF (v13) — Sistem Relief Guru Naim (relief-engine.js).
-   Logik asal TIDAK diubah (ujian relief.test.cjs 12/12 kekal lulus).
-   Satu-satunya tambahan: alias hari Melayu ISN/SEL/RAB/KHA/JUM/AHD/SAB
-   dalam DAY_NAMES, supaya fail aSc lama (DAY = ISN...) juga boleh dibaca.
-   API: window.ReliefEngine = { dayIndex, normalizeTimetable, schoolWeek,
-   weekStart, historyCounts, weeklyCounts, coTeachers, candidates,
-   manualCandidates, sessionForClass, needsRelief, assign }
-   ========================================================= */
-(function(root){
-'use strict';
-const DAY_NAMES=[['AHAD','SUNDAY','SUN','SU','MINGGU','AHD'],['ISNIN','MONDAY','MON','MO','SENIN','ISN'],['SELASA','TUESDAY','TUES','TUE','TU','SEL'],['RABU','WEDNESDAY','WED','WE','RAB'],['KHAMIS','THURSDAY','THURS','THUR','THU','TH','KAMIS','KHA'],['JUMAAT','JUMAT','FRIDAY','FRI','FR','JUM'],['SABTU','SATURDAY','SAT','SA','SAB']];
-function dayIndex(value){
- const name=String(value??'').replace(/\s+/g,' ').trim().replace(/\.$/,'').toUpperCase();
- const index=DAY_NAMES.findIndex(names=>names.includes(name));
- return index<0?null:index;
-}
-function timetableDay(days,index,fallback){
- return days.find(day=>dayIndex(day)===index)??fallback;
-}
-function normalizeTimetable(data){
- // Preserve Excel labels; aliases in other sheets share the same lookup key.
- const days=[], labels=new Map();
- const label=value=>{
-  const raw=String(value??'').replace(/\s+/g,' ').trim(), index=dayIndex(raw);
-  const key=index===null?raw.toUpperCase():index;
-  if(!labels.has(key)){labels.set(key,raw);days.push(raw);}
-  return labels.get(key);
- };
- (data.hari||[]).forEach(label);
- const waktu={},free={};
- Object.entries(data.waktu||{}).forEach(([day,periods])=>{
-  const key=label(day);waktu[key]=[...new Set([...(waktu[key]||[]),...periods])].sort((a,b)=>a-b);
- });
- Object.entries(data.free||{}).forEach(([key,teachers])=>{
-  const split=key.lastIndexOf('|'), day=label(key.slice(0,split)), period=key.slice(split+1);
-  const target=day+'|'+period;free[target]=[...new Set([...(free[target]||[]),...teachers])];
- });
- const kelas=(data.kelas||[]).map(row=>({...row,hari:label(row.hari)}));
- return {...data,hari:days,waktu,free,kelas};
-}
-function schoolWeek(days=[],mode='auto'){
- if(mode==='sunday') return {startDay:0,label:'Ahad–Khamis'};
- if(mode==='monday') return {startDay:1,label:'Isnin–Jumaat'};
- const names=days.map(dayIndex);
- const sunday=names.includes(0), friday=names.includes(5);
- if(sunday&&!friday) return {startDay:0,label:'Ahad–Khamis'};
- if(friday&&!sunday) return {startDay:1,label:'Isnin–Jumaat'};
- return null;
-}
-function weekStart(date,startDay=1){
- const d=new Date(date+'T00:00:00Z');
- d.setUTCDate(d.getUTCDate()-((d.getUTCDay()-startDay+7)%7));
- return d.toISOString().slice(0,10);
-}
-// Lifetime relief history (all saved days before today), kept until the user resets it.
-function historyCounts(records,date){
- const counts={};
- (records||[]).filter(r=>r.tarikh<date&&String(r.tarikh).slice(0,4)===String(date).slice(0,4)&&r.pengganti).forEach(r=>counts[r.pengganti]=(counts[r.pengganti]||0)+1);
- return counts;
-}
-function weeklyCounts(records,date,startDay=1){
- const start=weekStart(date,startDay), counts={};
- // Today's saved rows are replaced by the current allocation, never counted twice.
- records.filter(r=>r.tarikh>=start&&r.tarikh<date&&r.pengganti).forEach(r=>counts[r.pengganti]=(counts[r.pengganti]||0)+1);
- return counts;
-}
-// Precomputed lookups per context: avoids rescanning every lesson on each call (was freezing the browser).
-const PREP=new WeakMap();
-function prep(ctx){
- let p=PREP.get(ctx); if(p) return p;
- const {data,day}=ctx, teach=new Set(), per={};
- data.kelas.forEach(k=>{if(k.hari===day){teach.add(k.guru+'|'+k.waktu);(per[k.guru]||=new Set()).add(k.waktu);}});
- const loads=Object.fromEntries(data.guru.map(g=>[g.singkat,per[g.singkat]?.size||0]));
- const free={}; (data.waktu[day]||[]).forEach(w=>free[w]=new Set(data.free[day+'|'+w]||[]));
- p={teach,loads,max:Math.max(0,...Object.values(loads)),free,periods:new Set(data.waktu[day]||[])};
- PREP.set(ctx,p); return p;
-}
-// Co-teachers: other teachers timetabled in the SAME class at the SAME period.
-// When one is absent, a present co-teacher is already in that classroom, so they
-// are the natural first relief pick even though they are not "free".
-function coTeachers(ctx,row){
- const {data,day,absent=[],status={}}=ctx;
- return data.kelas
-  .filter(k=>k.hari===day&&k.waktu===row.waktu&&k.kelas===row.kelas&&k.guru!==row.guruAsal)
-  .map(k=>k.guru)
-  .filter((g,i,a)=>a.indexOf(g)===i)
-  .filter(g=>!absent.includes(g)&&(!status[g]?.reason||status[g].reason==='Hadir'))
-  .sort((a,b)=>a.localeCompare(b));
-}
-function candidates(ctx,row,rows,ignore=-1){
- const {data,day,absent,frozen,emergency,status={},weekly={},history={}}=ctx;
- // Priority: a present co-teacher of the same class/period takes the slot first.
- const co=coTeachers(ctx,row).filter(g=>!rows.some((r,i)=>i!==ignore&&r.waktu===row.waktu&&r.pengganti===g));
- if(co.length) return co;
- const P=prep(ctx), periods=[...P.periods], assigned=rows.filter((r,i)=>i!==ignore&&r.pengganti);
- const loads=P.loads, max=P.max;
- const counts={}; assigned.forEach(r=>counts[r.pengganti]=(counts[r.pengganti]||0)+1);
- const available=(g,w)=>P.periods.has(w)&&!!P.free[w]?.has(g)&&
-  !P.teach.has(g+'|'+w)&&
-  !(status[g]?.blocked||[]).includes(w)&&!absent.includes(g)&&(!status[g]?.reason||status[g].reason==='Hadir')&&
-  !assigned.some(r=>r.waktu===w&&r.pengganti===g);
- const base=data.guru.map(g=>g.singkat).filter(g=>!absent.includes(g)&&(!status[g]?.reason||status[g].reason==='Hadir')&&loads[g]<max);
- // Never stack a relief onto an already packed stretch: the run of consecutive busy
- // periods (own lessons + reliefs) including this slot must stay within the limit.
- // Limit 2: after 2 back-to-back periods the teacher must rest before any relief.
- const maxRun=ctx.maxConsecutive||2;
- const busy=(g,w)=>P.teach.has(g+'|'+w)||assigned.some(r=>r.waktu===w&&r.pengganti===g);
- const runOk=g=>{let n=1;for(let w=row.waktu-1;busy(g,w);w--)n++;for(let w=row.waktu+1;busy(g,w);w++)n++;return n<=maxRun;};
- // AUTO only: a teacher with no own class today takes at most 2 reliefs (manual has no cap).
- const capOk=g=>!(loads[g]===0&&(counts[g]||0)>=(ctx.maxIdleRelief||2));
- const qualified=base.filter(g=>capOk(g)&&available(g,row.waktu)&&runOk(g)&&!(ctx.clash&&ctx.clash(g,row,rows,ignore))&&(loads[g]===0||available(g,row.waktu-1)||available(g,row.waktu+1)));
- const rank=g=>available(g,row.waktu-1)&&available(g,row.waktu+1)?0:available(g,row.waktu+1)?1:2;
- // Fair share by total burden today: own lessons + reliefs already given. A light-timetable
- // teacher may take several reliefs before a packed teacher takes even one.
- // Balance across the whole year: reliefs already taken this year + today's reliefs,
- // plus half a point per own lesson today, so a teacher with no classes today takes
- // several reliefs before a busy teacher takes one, but nobody gets far ahead for the year.
- // Today first: own lessons + reliefs already given today. Year history only breaks ties.
- const today=g=>(counts[g]||0)+loads[g];
- const burden=g=>today(g)*1000+(history[g]||0);
- // Guarantee: a teacher with no own class today who has no relief yet today goes first (at least 1 relief card).
- const idle=g=>loads[g]===0&&!(counts[g]>0)?0:1;
- // Soft rule: a relief must not touch another busy period (own lesson or relief); used only when no rested teacher fits.
- // Rest = the period right before AND right after this slot is free (no own lesson, no relief).
- const twin=g=>busy(g,row.waktu-1)||busy(g,row.waktu+1)?1:0;
- // Soft rule: avoid a 3rd relief in one day; only when nobody else fits.
- const over=g=>(counts[g]||0)>=(ctx.softDailyRelief||2)?1:0;
- const sort=list=>list.sort((a,b)=>over(a)-over(b)||twin(a)-twin(b)||idle(a)-idle(b)||burden(a)-burden(b)||loads[a]-loads[b]||rank(a)-rank(b)||(weekly[a]||0)-(weekly[b]||0)||a.localeCompare(b));
- // A frozen teacher is never a normal candidate. Emergency still obeys every hard filter.
- const normal=qualified.filter(g=>!frozen.includes(g));
- if(normal.length) return sort(normal);
- return emergency?sort(qualified.filter(g=>frozen.includes(g))):[];
-}
-function manualCandidates(ctx,row,rows,ignore=-1){
- const {data,day,absent=[],status={}}=ctx;
- // Co-teachers teach this very period, so they fail the "not teaching" filter
- // below; list them first so the teacher can hand the slot back if declined.
- const co=coTeachers(ctx,row).filter(g=>!rows.some((r,i)=>i!==ignore&&r.waktu===row.waktu&&r.pengganti===g));
- // Manual mode: admin bebas memilih mana-mana guru, tiada had relief.
- const rest=data.guru.map(g=>g.singkat).filter(g=>
-  !co.includes(g)&&
-  (data.waktu[day]||[]).includes(row.waktu)&&
-  // Manual only: teachers off the free list (tidak bertugas) may be placed by hand, never by the auto engine.
-  !data.kelas.some(k=>k.hari===day&&k.waktu===row.waktu&&k.guru===g)&&
-  !absent.includes(g)&&(!status[g]?.reason||status[g].reason==='Hadir')&&
-  !(status[g]?.blocked||[]).includes(row.waktu)&&
-  !rows.some((r,i)=>i!==ignore&&r.waktu===row.waktu&&r.pengganti===g)&&
-  !(ctx.clash&&ctx.clash(g,row,rows,ignore))
- ).sort((a,b)=>a.localeCompare(b));
- return co.concat(rest);
-}
-function sessionForClass(sessions,kelas){
- const k=String(kelas||'').split(',')[0].trim().toUpperCase();
- let best, length=0;
- for(const session of sessions){
-  for(const prefix of String(session.kelas||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean)){
-   if(k.startsWith(prefix)&&prefix.length>length){best=session;length=prefix.length;}
-  }
- }
- return best||sessions.find(s=>!String(s.kelas||'').trim())||sessions[0];
-}
-function needsRelief(lesson,day,absent,status={}){
- return lesson.hari===day&&absent.includes(lesson.guru)&&!(status[lesson.guru]?.ajarSendiri||[]).includes(lesson.waktu);
-}
-function assign(ctx,rows){
- ctx={...ctx};
- const result=rows.map(r=>({...r,pengganti:''}));
- // Repeat to reconsider an earlier unfilled slot after all teachers reach their first relief.
- for(let pass=0;pass<result.length;pass++){
-  let changed=false;
-  const pending=result.map((r,i)=>({r,i,n:r.pengganti?0:candidates(ctx,r,result).length})).filter(x=>!x.r.pengganti)
-   .sort((a,b)=>a.n-b.n||a.r.waktu-b.r.waktu);
-  for(const {r} of pending){const list=candidates(ctx,r,result);if(list.length){r.pengganti=list[0];changed=true;}}
-  if(!changed) break;
- }
- // Repair: a relief placed early may sit next to a later one. Move it to a rested teacher when one fits.
- const touches=(r,i)=>{const P=prep(ctx),g=r.pengganti;const b=w=>P.teach.has(g+'|'+w)||result.some((x,j)=>j!==i&&x.pengganti===g&&x.waktu===w);return b(r.waktu-1)||b(r.waktu+1);};
- for(let round=0;round<3;round++){
-  let moved=false;
-  result.forEach((r,i)=>{
-   if(!r.pengganti||coTeachers(ctx,r).includes(r.pengganti)||!touches(r,i)) return;
-   const old=r.pengganti, list=candidates(ctx,r,result,i);
-   const pick=list.find(g=>{r.pengganti=g;const ok=!touches(r,i);r.pengganti=old;return ok;});
-   if(pick&&pick!==old){r.pengganti=pick;moved=true;}
-  });
-  if(!moved) break;
- }
- // Repair: move a 3rd+ relief to a teacher with fewer than 2 when one fits.
- const lim=ctx.softDailyRelief||2, cnt=g=>result.filter(x=>x.pengganti===g).length;
- for(let round=0;round<3;round++){
-  let moved=false;
-  result.forEach((r,i)=>{
-   if(!r.pengganti||coTeachers(ctx,r).includes(r.pengganti)||cnt(r.pengganti)<=lim) return;
-   const pick=candidates(ctx,r,result,i).find(g=>g!==r.pengganti&&cnt(g)<lim);
-   if(pick){r.pengganti=pick;moved=true;}
-  });
-  if(!moved) break;
- }
- return result;
-}
-const api={historyCounts,dayIndex,timetableDay,normalizeTimetable,schoolWeek,weekStart,weeklyCounts,coTeachers,candidates,manualCandidates,sessionForClass,needsRelief,assign};
-if(typeof module!=='undefined'&&module.exports) module.exports=api;
-else root.ReliefEngine=api;
-})(typeof globalThis!=='undefined'?globalThis:this);
-</script>
+<!-- v46: enjin relief + parser fail jadual Jadual Ganti Pro (fail berasingan, kod sebijik) -->
+<script src="relief-engine.js?v=46"></script>
+<script src="fail-jadual-parser.js?v=46"></script>
 
 <script>
 'use strict';
@@ -563,11 +580,11 @@ function blank() {
     // v17 — URL Apps Script TETAP (DEFAULT_API) untuk semua pengguna; tiada lagi
     // sheetUrl / sheetUrlsByState dalam settings — semua sekolah baca dari SATU
     // Google Sheet yang sama. Nilai lama dalam simpanan peranti diabaikan.
-    settings: { school: '', year: String(new Date().getFullYear()), days: ['Isnin','Selasa','Rabu','Khamis','Jumaat'], periods: 10, times: defaultTimes(10), breaks: [], rehatSlots: [], setWaktu: [], autoSync: true, extraTabs: '', blockOverrides: [], teacherFilters: defaultTeacherFilters(), kodSekolah: '', namaSekolah: '', jenisSekolah: '', sessions: [], mingguSekolah: 'auto', kepalaSurat: { tajuk: 'JADUAL RELIEF GURU', sekolah: '', alamat: '', kod: '', tel: '', faks: '', email: '', logo: '' }, cetakan: { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1 } },
+    settings: { school: '', year: String(new Date().getFullYear()), days: ['Isnin','Selasa','Rabu','Khamis','Jumaat'], periods: 10, times: defaultTimes(10), breaks: [], rehatSlots: [], setWaktu: [], autoSync: true, extraTabs: '', blockOverrides: [], teacherFilters: defaultTeacherFilters(), kodSekolah: '', namaSekolah: '', jenisSekolah: '', sessions: [], mingguSekolah: 'auto', kepalaSurat: { tajuk: 'JADUAL RELIEF GURU', sekolah: '', alamat: '', kod: '', tel: '', faks: '', email: '', logo: '' }, cetakan: { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, designJadual: 'pelangi', warnaDesign: {} } },
     subjects: [], classes: [], rooms: [], teachers: [], lessons: [], cards: [],
     // v13 — Relief: freeze = [{guru, sebab}]; status = {tarikh: {singkatan: {reason, blocked:[], ajarSendiri:[]}}};
     // rekod = [{tarikh, hari, waktu, kelas, subjek, guruAsal, pengganti}]; draft = {tarikh, rows} kerja hari ini.
-    relief: { freeze: [], status: {}, rekod: [], draft: null }
+    relief: { freeze: [], status: {}, rekod: [], draft: null, sumber: 'semasa' }
   };
 }
 // PIN sekolah (disimpan tempatan, seperti kata laluan admin). Tulis mesti guna
@@ -609,6 +626,29 @@ function adaPerubahanBelumSync(kod) { const lama = bacaCapKotor(); return !!(lam
 // supaya semua tempat yang memanggilnya tidak perlu diubah.
 function sheetUrlFor(kod) { return DEFAULT_API; }
 const normKod = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// v46 — Link sekolah /jadualpro/KODSEKOLAH dan link pemilik /jadualpro/pemilik.
+// 404.html bawa laluan ke ?laluan=... supaya kod kekal bila refresh.
+let laluanLink = { jenis: 'asas', kod: '' };
+function bacaLaluanDari(pathname, search) {
+  const q = new URLSearchParams(search || '');
+  let seg = (q.get('laluan') || '').trim();
+  if (!seg) {
+    const bahagian = String(pathname || '').split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    seg = bahagian.length ? bahagian[bahagian.length - 1] : '';
+  }
+  seg = seg.replace(/\/+$/, '');
+  if (!seg || seg.toLowerCase() === 'index.html' || seg.toLowerCase() === 'jadualpro') return { jenis: 'asas', kod: '' };
+  if (seg.toLowerCase() === 'pemilik') return { jenis: 'pemilik', kod: '' };
+  const kod = seg.toUpperCase();
+  if (/^[A-Z]{2,4}\d{3,5}$/.test(kod)) return { jenis: 'sekolah', kod };
+  return { jenis: 'tidak-sah', kod: seg };
+}
+function bannerLaluanHTML() {
+  if (laluanLink.jenis === 'sekolah') return `<div class="card" style="border:2px solid #22c55e"><h3>🏫 Link sekolah ${esc(laluanLink.kod)}</h3><p class="muted">Kod sekolah <b>${esc(laluanLink.kod)}</b> dibaca automatik dari link ini — log masuk untuk membuka jadual sekolah ini sahaja.</p></div>`;
+  if (laluanLink.jenis === 'pemilik') return `<div class="card" style="border:2px solid #f5b942"><h3>👑 Laluan Pemilik</h3><p class="muted">Log masuk Pemilik (Master Admin) dengan kata laluan di bawah. Link ini sahaja tidak memberi akses — kata laluan tetap wajib.</p></div>`;
+  if (laluanLink.jenis === 'tidak-sah') return `<div class="card" style="border:2px solid #dc2626"><h3>⚠️ Link tidak sah</h3><p class="muted">Laluan &quot;${esc(laluanLink.kod)}&quot; bukan kod sekolah yang sah. Semak link sekolah anda (cth /jadualpro/KBA1008) atau log masuk seperti biasa di bawah.</p></div>`;
+  return '';
+}
 // v16 — Jadual contoh TIDAK lagi terbina dalam app. ABC1234 (Rendah) dan
 // CBA1234 (Menengah) disimpan sebagai tab sekolah dalam Google Sheet yang
 // sama (di-seed oleh admin dengan fail contoh). Mana-mana guru boleh buka
@@ -677,7 +717,9 @@ function normalize() {
   const S = DB.settings;
   S.teacherFilters = { ...defaultTeacherFilters(), ...(S.teacherFilters || {}) };
   // v43 — Tetapan Cetakan: nilai lama dikekalkan, lalai diisi jika tiada.
-  S.cetakan = { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, ...(S.cetakan || {}) };
+  S.cetakan = { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, designJadual: 'pelangi', warnaDesign: {}, ...(S.cetakan || {}) };
+  if (!S.cetakan.warnaDesign || typeof S.cetakan.warnaDesign !== 'object') S.cetakan.warnaDesign = {};
+  DB.relief = { freeze: [], status: {}, rekod: [], draft: null, sumber: 'semasa', ...(DB.relief || {}) };
   S.cetakan.templatGuru = [1, 2, 3].includes(+S.cetakan.templatGuru) ? +S.cetakan.templatGuru : 1;
   S.cetakan.templatKelas = [1, 2, 3].includes(+S.cetakan.templatKelas) ? +S.cetakan.templatKelas : 1;
   S.periods = Math.max(1, Math.min(20, +S.periods || 1));
@@ -737,7 +779,7 @@ function normalize() {
 const paksaDikesanMula = normalize();
 // v14 — Mod contoh: jangan tulis apa-apa ke peranti/Sheet; data sekolah asal
 // (sebelum contoh dibuka) kekal, dan contoh kembali asal bila app dibuka semula.
-function save() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } schedulePush(); }
+function save() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
 // Auto-simpan ke Google Sheet (jika dipautkan ke Apps Script & kata laluan admin disimpan).
 let pushTimer = null, suppressPush = false;
 const adminKey = () => { try { return localStorage.getItem('dt-admin-key') || '101010'; } catch (e) { return ''; } };
@@ -841,12 +883,12 @@ const AFTER = {};
 const VIEWS = {
   // v18 — Daftar / log masuk. Akaun disimpan dalam Google Sheet (tab _PENGGUNA).
   auth() {
-    return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam Google Sheet.') + `
+    return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam Google Sheet.') + bannerLaluanHTML() + `
     <div class="card"><h3>🔐 Log masuk</h3>
       <p class="muted">Guru: emel + kata laluan + kod sekolah anda.</p>
       <div class="row"><input id="a_emel" type="email" placeholder="Emel" autocomplete="username"></div>
       <div class="row" style="margin-top:8px"><input id="a_pass" type="password" placeholder="Kata laluan" autocomplete="current-password">
-      <input id="a_kod" placeholder="Kod sekolah (cth SKM1234)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      <input id="a_kod" placeholder="Kod sekolah (cth SKM1234)" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
       <div class="row" style="margin-top:10px"><button class="btn pri" onclick="logMasuk()">Log masuk</button></div>
       <p class="muted" id="a_log"></p>
     </div>
@@ -855,11 +897,11 @@ const VIEWS = {
       <div class="row"><input id="r_nama" placeholder="Nama penuh"></div>
       <div class="row" style="margin-top:8px"><input id="r_emel" type="email" placeholder="Emel"></div>
       <div class="row" style="margin-top:8px"><input id="r_pass" type="password" placeholder="Kata laluan (min 6 aksara)" autocomplete="new-password">
-      <input id="r_kod" placeholder="Kod sekolah" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      <input id="r_kod" placeholder="Kod sekolah" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
       <div class="row" style="margin-top:10px"><button class="btn pri" onclick="daftarPengguna()">Daftar akaun</button></div>
       <p class="muted" id="r_log"></p>
     </div>
-    <div class="card" style="border:2px solid #1d4ed8"><h3>👑 Master Admin</h3>
+    <div class="card" style="border:2px solid ${laluanLink.jenis === 'pemilik' ? '#f5b942' : '#1d4ed8'}" id="kadPemilik"><h3>👑 ${laluanLink.jenis === 'pemilik' ? 'Pemilik (Master Admin)' : 'Master Admin'}</h3>
       <p class="muted">Master Admin hanya perlu kata laluan — boleh buka mana-mana sekolah, daftar sekolah baharu dan seed jadual contoh.</p>
       <div class="row"><input id="m_pass" type="password" placeholder="Kata laluan Master Admin" autocomplete="current-password">
       <button class="btn pri" onclick="logMasukMaster()">Log masuk Master Admin</button></div>
@@ -872,8 +914,8 @@ const VIEWS = {
     const S = DB.settings;
     const ses = getSession();
     const master = !!(ses && ses.peranan === 'master');
-    const kodGate = master ? S.kodSekolah : (ses ? (ses.kod || '') : '');
-    return head('Kod Sekolah', 'Satu Google Sheet, banyak sekolah — masukkan kod sekolah untuk membuka jadual sekolah anda sahaja.') + `
+    const kodGate = master ? (laluanLink.jenis === 'sekolah' ? laluanLink.kod : S.kodSekolah) : (ses ? (ses.kod || '') : '');
+    return head('Kod Sekolah', 'Satu Google Sheet, banyak sekolah — masukkan kod sekolah untuk membuka jadual sekolah anda sahaja.') + bannerLaluanHTML() + `
     <div class="card"><h3>🏫 Buka jadual sekolah</h3>
       <p class="muted">👤 ${esc(ses ? (ses.nama || ses.emel || '') : '')}${master ? ' · <b>Master Admin</b> — boleh buka mana-mana sekolah.' : ' · Kod sekolah anda: <b>' + esc(ses ? (ses.kod || '') : '') + '</b>'}</p>
       <p class="muted">Kod sekolah (cth <b>ABC1234</b>) — sama seperti dalam tab <b>Sekolah</b> fail Excel. Kod disimpan dalam peranti ini sahaja.</p>
@@ -905,7 +947,7 @@ const VIEWS = {
     return head('Selamat datang 👋', esc((DB.settings.namaSekolah || DB.settings.school || 'Bina jadual waktu sekolah anda dalam beberapa langkah.')) + (DB.settings.kodSekolah ? ' (' + DB.settings.kodSekolah + ')' : '')) + demoBanner() +
     `<div class="card hero"><h3 style="font-size:22px">Jadual waktu guru — siap dari Google Sheet atau dijana automatik.</h3>
       ${DB.settings.kodSekolah ? `<p class="muted">Sekolah: <b>${esc(DB.settings.namaSekolah || '')}</b> · Kod: <b>${esc(DB.settings.kodSekolah)}</b> · <button class="btn sm" onclick="go('relief')">🔄 Relief guru</button> <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>` : ''}
-      <p class="muted">Sambung Google Sheet hasil eksport aSc TimeTables dan jadual lengkap sekolah terus terpapar. Atau bina sendiri langkah demi langkah dan tekan <b>Jana</b>.</p>
+      <p class="muted">Sambung Google Sheet hasil eksport jadual dan jadual lengkap sekolah terus terpapar. Atau bina sendiri langkah demi langkah dan tekan <b>Jana</b>.</p>
       <div class="row" style="margin-top:10px"><button class="btn pri big" onclick="go('sheet')">🔗 Sambung Google Sheet</button>${placed ? `<button class="btn big" onclick="go('view')">▦ Lihat jadual</button>` : ''}</div>
       <div class="steps">
         ${[['settings','1. Maklumat Asas','Nama sekolah, hari, waktu'],['classes','2. Kelas','Senarai kelas'],['rooms','3. Bilik','Makmal, gelanggang (pilihan)'],['teachers','4. Guru','Warna, masa tidak hadir'],['lessons','5. Pelajaran','Subjek, siapa ajar apa, berapa waktu'],['generate','6. Semak & Jana','Jana jadual automatik'],['view','Jadual Waktu','Lihat, ubah & cetak']].map(s => `<div class="step" onclick="go('${s[0]}')"><b>${s[1]}</b><p>${s[2]}</p></div>`).join('')}
@@ -929,7 +971,7 @@ const VIEWS = {
 
   sheet() {
     const S = DB.settings;
-    return head('Google Sheet / Excel aSc', 'Masukkan data hasil eksport aSc TimeTables. Jadual lengkap sekolah akan terbina secara automatik.') + demoBanner() +
+    return head('Google Sheet / Excel Jadual', 'Masukkan data hasil eksport jadual. Jadual lengkap sekolah akan terbina secara automatik.') + demoBanner() +
     `<div class="card hero"><h3>🏫 Sekolah semasa: ${esc(S.namaSekolah || S.school || '—')} (${esc(S.kodSekolah || '—')})</h3>
       <p class="muted">Semua baca/tulis di halaman ini hanya untuk kod sekolah di atas. Sekolah lain dalam Google Sheet yang sama tidak terjejas. <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>
       <h3>🔗 Google Sheet (satu untuk semua sekolah)</h3>
@@ -938,7 +980,7 @@ const VIEWS = {
       <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Tetapan lanjut</summary>
         <label style="margin-top:10px">Nama tab subjek tambahan (satu setiap baris)</label>
         <textarea id="g_extra" rows="3" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--text)" placeholder="cth: PENDIDIKAN JASMANI DAN K2942">${esc(S.extraTabs)}</textarea>
-        <p class="muted" style="font-size:12px">Biasanya tidak perlu. Gunakan jika nama tab subjek dipendekkan oleh aSc dan jadual subjek itu tidak dimuatkan.</p>
+        <p class="muted" style="font-size:12px">Biasanya tidak perlu. Gunakan jika nama tab subjek dipendekkan dalam eksport jadual dan jadual subjek itu tidak dimuatkan.</p>
       </details>
       <div class="row" style="margin-top:14px"><button class="btn pri big" id="g_btn" onclick="syncSheet(true)">⚡ Muat & bina jadual</button>
       <button class="btn" onclick="shareLink()">📋 Salin pautan app untuk guru</button></div>
@@ -979,7 +1021,7 @@ const VIEWS = {
       <div><label>Logo kedua (kanan, cth logo TS25)</label><div class="row" style="align-items:center">${c.logoKedua ? `<img src="${esc(c.logoKedua)}" alt="Logo kedua" style="height:56px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">` : '<span class="muted">Tiada logo</span>'}<input type="file" id="c_logo2" accept="image/*" style="display:none" onchange="muatLogoCetakan(this, 'logoKedua')"><button class="btn sm" onclick="document.getElementById('c_logo2').click()">Muat naik logo</button>${c.logoKedua ? `<button class="btn sm danger" onclick="padamLogoCetakan('logoKedua')">Padam logo</button>` : ''}</div></div>
     </div>
     <div class="grid2" style="margin-top:12px">
-      <div><label>Design — Jadual Guru</label><select id="c_tg">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatGuru === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">1 Klasik aSc (gaya aSc asal) · 2 Korporat Moden (jalur header navy, baris berselang) · 3 Premium Elegan (navy + emas, fon serif)</p></div>
+      <div><label>Design — Jadual Guru</label><select id="c_tg">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatGuru === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">1 Klasik (gaya jadual asal) · 2 Korporat Moden (jalur header navy, baris berselang) · 3 Premium Elegan (navy + emas, fon serif)</p></div>
       <div><label>Design — Jadual Kelas</label><select id="c_tk">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatKelas === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">Design terakhir yang dipilih dalam pratonton cetakan jadi lalai untuk paparan itu.</p></div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn pri" onclick="simpanCetakan()">Simpan tetapan cetakan</button></div></div>`;
@@ -1125,18 +1167,18 @@ const VIEWS = {
   // v13 — Relief: guru tidak hadir -> guru ganti (enjin Relief Naim).
   relief() {
     const S = DB.settings;
-    if (!DB.cards.length) return head('Relief Guru', 'Belum ada jadual — muat naik fail Excel sekolah dahulu.') + '<div class="card"><p class="muted">Relief dibina daripada kad jadual semasa. Muat naik fail Excel dahulu, kemudian kembali ke sini.</p></div>';
     const today = new Date().toISOString().slice(0, 10);
-    const dateStr = reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || today;
+    const stRelief = reliefState();
+    const dateStr = reliefDateSel || (stRelief.draft && stRelief.draft.tarikh) || today;
     const data = buildReliefData();
     const jsDay = new Date(dateStr + 'T00:00:00').getDay();
-    const dayLabel = ReliefEngine.timetableDay(data.hari, jsDay, data.hari[0]);
-    const status = (DB.relief.status && DB.relief.status[dateStr]) || {};
-    const absent = Object.keys(status).filter(g => status[g] && status[g].reason && status[g].reason !== 'Hadir');
-    const draft = DB.relief.draft && DB.relief.draft.tarikh === dateStr ? DB.relief.draft : null;
+    const dayLabel = ReliefEngine.timetableDay(data.hari, jsDay, RELIEF_HARI_JS[jsDay]);
+    const status = (stRelief.status && stRelief.status[dateStr]) || {};
+    const absent = Object.keys(status).filter(g => status[g] && status[g].reason && status[g].reason !== 'Hadir' && data.guru.some(x => x.singkat === g));
+    const draft = stRelief.draft && stRelief.draft.tarikh === dateStr ? stRelief.draft : null;
     const ctx = reliefCtx(dateStr);
     const W = data.waktu[dayLabel] || [];
-    const chips = DB.teachers.map(t => {
+    const chips = data.guru.map(g0 => { const t = { name: g0.nama, short: g0.singkat };
       const isAbs = absent.includes(t.short);
       const st = status[t.short];
       const waktuGuru = [...new Set(data.kelas.filter(k => k.guru === t.short && k.hari === dayLabel).map(k => k.waktu))].sort((a, b) => a - b);
@@ -1150,12 +1192,12 @@ const VIEWS = {
         ${isAbs ? `<div class="muted" style="margin-top:8px;font-size:12px">Ajar sendiri (tiada relief): ${waktuGuru.map(w => `<label style="display:inline-block;margin-right:8px"><input type="checkbox" ${(st.ajarSendiri || []).includes(w) ? 'checked' : ''} onchange="reliefAjarSendiri('${esc(t.short)}',${w},this.checked)"> W${w}</label>`).join('') || '—'}</div>` : ''}
       </div>`;
     }).join('');
-    const freezeList = (DB.relief.freeze || []).map(f => `<li>${esc(namaGuru(f.guru))} (${esc(f.guru)})${f.sebab ? ' — ' + esc(f.sebab) : ''} <button class="btn" onclick="reliefFreezeBuang('${esc(f.guru)}')">Buang</button></li>`).join('');
-    const calonFreeze = DB.teachers.filter(t => !(DB.relief.freeze || []).some(f => f.guru === t.short));
+    const freezeList = (stRelief.freeze || []).map(f => `<li>${esc(namaGuru(f.guru))} (${esc(f.guru)})${f.sebab ? ' — ' + esc(f.sebab) : ''} <button class="btn" onclick="reliefFreezeBuang('${esc(f.guru)}')">Buang</button></li>`).join('');
+    const calonFreeze = data.guru.map(g0 => ({ name: g0.nama, short: g0.singkat })).filter(t => !(stRelief.freeze || []).some(f => f.guru === t.short));
     const telLock = reliefTelAdaPin() && !reliefTelBuka;
-    const telItems = DB.teachers.map(t => `<label class="wp-item rel-tel-item" data-k="${esc((t.name + ' ' + t.short).toLowerCase())}"><span>${esc(t.name)} <small class="muted">(${esc(t.short)})</small></span><input inputmode="tel" placeholder="012-3456789" value="${esc(t.tel || '')}" ${telLock ? 'disabled' : ''} onchange="reliefTelUbah('${esc(t.short)}',this.value)"></label>`).join('');
+    const telItems = data.guru.map(g0 => { const t = { name: g0.nama, short: g0.singkat, tel: reliefTelAsal(g0.singkat) }; return `<label class="wp-item rel-tel-item" data-k="${esc((t.name + ' ' + t.short).toLowerCase())}"><span>${esc(t.name)} <small class="muted">(${esc(t.short)})</small></span><input inputmode="tel" placeholder="012-3456789" value="${esc(t.tel || '')}" ${telLock ? 'disabled' : ''} onchange="reliefTelUbah('${esc(t.short)}',this.value)"></label>`; }).join('');
     const k = reliefKepala();
-    return head('Relief Guru', `${esc(S.namaSekolah || S.school || '')} (${esc(S.kodSekolah)}) · ${esc(dayLabel)}`, '') + demoBanner() + `
+    return head('Relief Guru', `${esc(data.sekolah || S.namaSekolah || S.school || '')} (${esc(S.kodSekolah)}) · ${esc(dayLabel)} · Sumber: ${reliefSumber() === 'failjadual' ? 'Fail jadual' : 'Jadual semasa app ini'}`, '') + demoBanner() + reliefSumberHTML(data) + jadualDesignHTML(data) + `
     <div class="card"><h3>1 · Pilih tarikh</h3>
       <div class="row"><input type="date" id="relDate" value="${dateStr}" onchange="reliefTukarTarikh(this.value)">
       <span class="pill">${esc(dayLabel)}</span>
@@ -1179,6 +1221,7 @@ const VIEWS = {
       <p class="muted">Petak <b style="color:#7a1f17">merah</b> = perlu relief (tekan untuk ajar sendiri) · <b style="background:#ffe46b">kuning</b> = guru free (tekan untuk beri relief) · <b style="background:#5fd3e8">biru</b> = relief diberi (seret atau tekan untuk pindah) · <b style="background:#9be3b6">hijau 🤝</b> = rakan sekelas. Tekan nombor waktu untuk isi masa.</p>
       <div class="zoom-alat"><button class="btn sm" onclick="reliefZum(1/1.15)">－</button><button class="btn sm" onclick="reliefZumMuat()">Muat skrin</button><button class="btn sm" onclick="reliefZum(1.15)">＋</button><small class="muted">Telefon: cubit dua jari untuk zoom · Ctrl+roda tetikus untuk zoom</small></div>
       <div id="relGridWrap" class="grid-wrap" style="overflow:auto"><table class="rgrid" id="relGrid">${reliefGridHTML(ctx)}</table></div>
+      <div id="relAnalisis">${reliefAnalisisHTML(ctx)}</div>
     </div>
     <div class="card"><h3>5 · Jadual relief</h3>
       <div id="relDraf">${reliefDrafHTML(ctx)}</div>
@@ -1208,7 +1251,7 @@ const VIEWS = {
     </div>
     <details class="card"><summary style="cursor:pointer"><b>📅 Rekod relief lepas (ikut tarikh)</b></summary><div style="margin-top:10px">${reliefRekodLepasHTML()}</div></details>
     <div class="card"><h3>📱 No. telefon WhatsApp guru ${telLock ? '<span class="pill">🔒 Dikunci</span>' : '<span class="pill">🔓 Boleh ubah</span>'}</h3>
-      <p class="muted">Nombor dari lajur Telefon fail Excel. Dikunci dengan PIN pada peranti ini — hanya pentadbir boleh ubah. Nombor dipakai untuk hantar Kad Relief WhatsApp.</p>
+      <p class="muted">Nombor telefon guru sumber relief semasa (jadual semasa atau fail jadual). Dikunci dengan PIN pada peranti ini — hanya pentadbir boleh ubah. Nombor dipakai untuk hantar Kad Relief WhatsApp.</p>
       <div class="row"><button class="btn" onclick="reliefTelBukaDialog()">${telLock ? '🔓 Buka dengan PIN' : '🔒 Kunci'}</button><button class="btn" onclick="reliefTelTukarPinDialog()">🔑 Tukar PIN</button><input id="relTelCari" placeholder="🔎 Cari guru..." style="flex:1;min-width:180px"></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px">${telItems}</div>
     </div>
@@ -1227,11 +1270,12 @@ const VIEWS = {
       <p class="muted">Pratonton:</p><div id="relKepalaPratonton">${reliefKepalaHTML()}</div>
     </details>
     <div class="card"><h3>💾 Backup / Pulih Relief</h3>
-      <p class="muted">Backup merangkumi rekod relief, freeze, status harian, kepala surat, nombor telefon dan masa setiap waktu. Pulihkan backup untuk kembali ke data itu.</p>
+      <p class="muted">Backup merangkumi rekod relief kedua-dua sumber, fail jadual yang disimpan dalam peranti, freeze, status harian, kepala surat, nombor telefon, design jadual dan masa setiap waktu. Pulihkan backup untuk kembali ke data itu.</p>
       <div class="row"><button class="btn" onclick="reliefBackup()">⬇ Simpan Salinan (Backup)</button><button class="btn" onclick="document.getElementById('relPulihIn').click()">⬆ Pulihkan Backup</button><input type="file" id="relPulihIn" accept=".json" style="display:none" onchange="reliefPulihFail(this)"></div>
     </div>`;
   }
 };
+AFTER.auth = () => { if (laluanLink.jenis === 'pemilik') { const k = document.getElementById('kadPemilik'); if (k) k.scrollIntoView({ block: 'center' }); const m = document.getElementById('m_pass'); if (m) m.focus(); } };
 AFTER.view = bindGrid;
 AFTER.home = () => { if (deferredPrompt) { const b = $('#installBtn'); if (b) b.style.display = ''; } };
 AFTER.gate = () => { const x = $('#gateXlsxIn'); if (x) x.onchange = e => { const f = e.target.files[0]; if (f) importXlsxFile(f); e.target.value = ''; }; };
@@ -1255,7 +1299,7 @@ AFTER.relief = () => {
       wr.querySelectorAll('.c-drop').forEach(t => t.classList.remove('c-drop'));
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const cell = el && el.closest ? el.closest('[data-guru]') : null;
-      const d = DB.relief.draft;
+      const d = reliefState().draft;
       if (cell && d && d.rows[reliefSeretan.i] && +cell.dataset.w === d.rows[reliefSeretan.i].waktu) cell.classList.add('c-drop');
     });
     const tamatSeret = e => {
@@ -1285,7 +1329,7 @@ AFTER.relief = () => {
       if (!reliefCubit || e.touches.length !== 2) return;
       e.preventDefault();
       const z = Math.min(2.2, Math.max(.3, reliefCubit.z * jarak(e.touches) / reliefCubit.d)), k = z / reliefCubit.z;
-      reliefZumSkala = z;
+      reliefZumSkala = z; reliefZumSimpan();
       const g = document.getElementById('relGrid'); if (g) g.style.zoom = z;
       wr.scrollLeft = (reliefCubit.sl + reliefCubit.cx) * k - reliefCubit.cx;
       wr.scrollTop = (reliefCubit.st + reliefCubit.cy) * k - reliefCubit.cy;
@@ -1296,7 +1340,7 @@ AFTER.relief = () => {
       e.preventDefault();
       const g = document.getElementById('relGrid');
       reliefZumSkala = Math.min(2.2, Math.max(.3, (parseFloat((g || {}).style?.zoom) || 1) * Math.exp(-e.deltaY * .0015)));
-      if (g) g.style.zoom = reliefZumSkala;
+      if (g) g.style.zoom = reliefZumSkala; reliefZumSimpan();
     }, { passive: false });
   }
   const cari = $('#relCari');
@@ -1308,6 +1352,7 @@ AFTER.relief = () => {
   if (tel) tel.oninput = () => { const q = tel.value.toLowerCase(); document.querySelectorAll('.rel-tel-item').forEach(el => { el.style.display = (el.dataset.k || '').includes(q) ? '' : 'none'; }); };
   reliefZumPasang();
   reliefJanaGambar();
+  jadualPanelMula();
 };
 
 
@@ -3521,11 +3566,11 @@ function printAll() {
 /* =========================================================
    v43 — TEMPLAT CETAKAN PROFESIONAL (Jadual Guru & Jadual Kelas)
    Lapisan cetakan/PDF tambahan — grid kerja dalam app TIDAK diubah.
-   Tiru gaya cetakan aSc: header sekolah + logo, bar guru/kelas, grid
+   Gaya cetakan jadual: header sekolah + logo, bar guru/kelas, grid
    Ahad–Khamis, jadual ringkasan bawah. Render DATA SEBENAR app
    (Set Waktu, waktu rehat, kad yang diletakkan sahaja).
    ========================================================= */
-const NAMA_REKA = { 1: 'Klasik aSc', 2: 'Korporat Moden', 3: 'Premium Elegan' };
+const NAMA_REKA = { 1: 'Klasik', 2: 'Korporat Moden', 3: 'Premium Elegan' };
 // Nama guru pendek: perkataan pertama; kod "GURU A" dikekalkan penuh.
 function namaPendek(nama) {
   const n = String(nama || '').trim();
@@ -3681,10 +3726,10 @@ function gridCetakHTML(jenis, id) {
   });
   return h + '</tbody></table>';
 }
-// Jadual ringkasan bawah (seperti contoh aSc): guru = MATA PELAJARAN |
+// Jadual ringkasan bawah (seperti contoh jadual asal): guru = MATA PELAJARAN |
 // KELAS | JUMLAH; kelas = MATA PELAJARAN | GURU | JUMLAH. Kiraan dari kad
 // yang DILETAKKAN sahaja. Kelas: tambah baris REHAT (waktu rehat seminggu)
-// dan JUMLAH termasuk REHAT (seperti contoh kelas aSc: 45 + 5 = 50).
+// dan JUMLAH termasuk REHAT (seperti contoh kelas asal: 45 + 5 = 50).
 function ringkasanCetakHTML(jenis, id) {
   const S = DB.settings;
   const cards = cardsFor(jenis, id);
@@ -3719,7 +3764,7 @@ function ringkasanCetakHTML(jenis, id) {
   h += `<tr class="ct-jumlah"><td></td><td></td><td class="ct-num">${jumlah}</td></tr></tbody></table>`;
   return h;
 }
-// CSS cetakan: asas = Design 1 (Klasik aSc); reka 2/3 ganti gaya.
+// CSS cetakan: asas = Design 1 (Klasik); reka 2/3 ganti gaya.
 function cetakCSS(reka) {
   const asas = `
     @page { size: A4 landscape; margin: 10mm; }
@@ -3890,7 +3935,7 @@ function bukaCetakTab() {
 }
 
 /* =========================================================
-   GOOGLE SHEET / XLSX IMPORT (format eksport aSc TimeTables)
+   GOOGLE SHEET / XLSX IMPORT (format eksport jadual)
    ========================================================= */
 const DAY_ABBR = { AHD: 'Ahad', ISN: 'Isnin', SEL: 'Selasa', RAB: 'Rabu', KHA: 'Khamis', JUM: 'Jumaat', SAB: 'Sabtu', SUN: 'Ahad', MON: 'Isnin', TUE: 'Selasa', WED: 'Rabu', THU: 'Khamis', FRI: 'Jumaat', SAT: 'Sabtu' };
 const DAY_FULL = { AHAD: 'Ahad', ISNIN: 'Isnin', SELASA: 'Selasa', RABU: 'Rabu', KHAMIS: 'Khamis', JUMAAT: 'Jumaat', SABTU: 'Sabtu', SUNDAY: 'Ahad', MONDAY: 'Isnin', TUESDAY: 'Selasa', WEDNESDAY: 'Rabu', THURSDAY: 'Khamis', FRIDAY: 'Jumaat', SATURDAY: 'Sabtu' };
@@ -3962,7 +4007,7 @@ function parseSubjectTab(rows) {
     out.push({ day: dayName(cells[di]), period: per, classes: [...classes], dayCol: di });
   });
   if (!out.length) return null;
-  // aSc subject tabs have an empty first column (day in column B); the "Available teachers" tab has day in column A
+  // Subject tabs in the timetable export have an empty first column (day in column B); the "Available teachers" tab has day in column A
   if (!hasDayHdr && out.every(x => x.dayCol === 0)) return null;
   return out;
 }
@@ -4378,7 +4423,7 @@ async function saveImage() {
   } catch (e) { toast('Gagal simpan gambar (perlu internet kali pertama).'); }
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Gagal memuatkan pembaca Excel (perlu internet kali pertama).')); document.head.appendChild(s); }); }
-// v11 — Punca lag #1: eksport aSc ada dimensi kembung (cth A1:IQ10000 = 250 kol x 10000 baris).
+// v11 — Punca lag #1: eksport jadual ada dimensi kembung (cth A1:IQ10000 = 250 kol x 10000 baris).
 // Kod lama panggil sheet_to_json() atas !ref penuh itu, jadi setiap tab diproses 251 kolum
 // walaupun data sebenar cuma ~6-10 kolum x ~20-50 baris (diuji: 1407ms/tab -> 0ms/tab
 // bila dipotong). Potong dahulu kepada julat sebenar (sel terakhir berisi) SEBELUM parse.
@@ -4778,7 +4823,7 @@ async function importXlsxFile(file) {
   tamatDemo();
   try {
     log('⏳ Membaca fail ' + file.name + ' ...');
-    // v11: guna readXlsxTabs() yang sama — potong dimensi kembung aSc sebelum parse.
+    // v11: guna readXlsxTabs() yang sama — potong dimensi kembung eksport jadual sebelum parse.
     const tabs = await readXlsxTabs(file);
     log('• ' + Object.keys(tabs).length + ' tab dibaca');
     let tabsPakai = tabs;
@@ -4839,36 +4884,181 @@ function newFile() { if (!confirm('Padam semua data dan mula fail baharu?')) ret
    RELIEF (v13) — dibina atas Enjin Relief Naim (ReliefEngine).
    Data enjin dijana daripada kad jadual semasa, bukan fail berasingan.
    ========================================================= */
-let _reliefData = null, _reliefDay = '';
-// Tarikh Relief yang dipilih pengguna (kekal merentas render; bukan dalam DB).
+/* =========================================================
+   v46 — SUMBER RELIEF DUA HALA (Jadual Ganti Pro)
+   (a) Jadual semasa app ini (DB)  (b) Fail jadual yang
+   diupload, dihurai FailJadualParser.huraiFailJadual + ReliefEngine.
+   Data  fail jadual + keadaan relief  fail jadual disimpan BERASINGAN dalam
+   peranti ikut kod sekolah — tidak campur DB/sync jadual semasa,
+   supaya senang dipindah ke pelayan dalam fasa anti-clone nanti.
+   ========================================================= */
+var _reliefData = null, _reliefDay = '';
+var _reliefFailData = null, _reliefFailMeta = null, _reliefFailState = null, _reliefFailKodDimuat = null;
+const RELIEF_HARI_JS = ['AHAD', 'ISNIN', 'SELASA', 'RABU', 'KHAMIS', 'JUMAAT', 'SABTU'];
 let reliefDateSel = '';
-function namaGuru(short) { const t = DB.teachers.find(t => t.short === short); return t ? t.name : (short || ''); }
-// Data enjin: hari, guru, waktu, free (guru tidak mengajar slot itu),
-// kelas (kad dipecah setiap waktu, satu baris setiap guru), masa.
-function buildReliefData() {
+function reliefKodKunci() { return normKod(DB.settings.kodSekolah) || 'TANPA-KOD'; }
+function reliefFailDataKey() { return 'dt-relief-failjadual-data-v46:' + reliefKodKunci(); }
+function reliefFailStateKey() { return 'dt-relief-failjadual-state-v46:' + reliefKodKunci(); }
+function reliefSumberKey() { return 'dt-relief-sumber-v46:' + reliefKodKunci(); }
+function reliefStateKosong() { return { freeze: [], status: {}, rekod: [], draft: null, tel: {} }; }
+function reliefMuatFail() {
+  const kod = reliefKodKunci();
+  if (_reliefFailKodDimuat === kod) return;
+  _reliefFailKodDimuat = kod; _reliefFailData = null; _reliefFailMeta = null; _reliefFailState = reliefStateKosong();
+  try {
+    const j = JSON.parse(localStorage.getItem(reliefFailDataKey()) || 'null');
+    if (j && j.data && Array.isArray(j.data.guru) && Array.isArray(j.data.hari) && Array.isArray(j.data.kelas)) {
+      _reliefFailData = ReliefEngine.normalizeTimetable(j.data); _reliefFailMeta = j.meta || {};
+    }
+  } catch (e) {}
+  try {
+    const st = JSON.parse(localStorage.getItem(reliefFailStateKey()) || 'null');
+    if (st && typeof st === 'object') _reliefFailState = { ...reliefStateKosong(), ...st };
+  } catch (e) {}
+}
+function reliefSimpanFailData() {
+  if (demoMode) return;
+  try {
+    if (_reliefFailData) localStorage.setItem(reliefFailDataKey(), JSON.stringify({ data: _reliefFailData, meta: _reliefFailMeta || {} }));
+    else localStorage.removeItem(reliefFailDataKey());
+  } catch (e) { toast('Storan peranti penuh — data fail jadual tidak dapat disimpan dalam peranti.'); }
+}
+function reliefSimpanFailState() {
+  if (demoMode || !_reliefFailState || _reliefFailKodDimuat !== reliefKodKunci()) return;
+  try { localStorage.setItem(reliefFailStateKey(), JSON.stringify(_reliefFailState)); } catch (e) {}
+}
+function reliefSumber() {
+  reliefMuatFail();
+  if (demoMode) return 'semasa';
+  let s = '';
+  try { s = localStorage.getItem(reliefSumberKey()) || ''; } catch (e) {}
+  if (!s) s = (DB.relief && DB.relief.sumber) || 'semasa';
+  return (s === 'failjadual' && _reliefFailData) ? 'failjadual' : 'semasa';
+}
+function reliefState() {
+  reliefMuatFail();
+  if (reliefSumber() === 'failjadual') return _reliefFailState;
+  DB.relief = { freeze: [], status: {}, rekod: [], draft: null, sumber: 'semasa', ...(DB.relief || {}) };
+  return DB.relief;
+}
+function reliefTukarSumber(s) {
+  if (demoMode) return toast('Mod contoh guna jadual semasa sahaja — keluar dari contoh untuk guna fail jadual.');
+  reliefMuatFail();
+  if (s === 'failjadual' && !_reliefFailData) return toast('Upload fail jadual dahulu.');
+  try { localStorage.setItem(reliefSumberKey(), s); } catch (e) {}
+  DB.relief.sumber = s; reliefSlotAktif = null; _jadualPratonton = [];
+  save(); render();
+  toast(s === 'failjadual' ? 'Sumber relief: fail jadual.' : 'Sumber relief: jadual semasa app ini.');
+}
+async function reliefUploadFail(input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  if (demoMode) return toast('Mod contoh guna jadual semasa sahaja — keluar dari contoh untuk upload fail jadual.');
+  const statusEl = document.getElementById('relFailStatus');
+  const tunjuk = (m, kelas) => { if (statusEl) { statusEl.textContent = m; statusEl.className = 'rel-status' + (kelas ? ' ' + kelas : ''); statusEl.style.display = ''; } };
+  try {
+    if (!f.name.toLowerCase().endsWith('.' + 'r' + 'oz')) throw new Error('Fail ini bukan fail jadual. Sila pilih fail jadual yang dieksport dari jadual sekolah anda.');
+    tunjuk('Sedang membaca fail jadual…');
+    const buf = await f.arrayBuffer();
+    // Hurai dahulu; hanya ganti data lama selepas berjaya sepenuhnya.
+    const data = ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(buf)));
+    if (!data.guru.length || !data.kelas.length) throw new Error('Fail jadual ini tiada guru atau slot mengajar yang boleh dibaca.');
+    reliefMuatFail();
+    _reliefFailData = data;
+    _reliefFailMeta = { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') };
+    if (_reliefFailState) _reliefFailState.draft = null;
+    reliefSimpanFailData(); reliefSimpanFailState();
+    try { localStorage.setItem(reliefSumberKey(), 'failjadual'); } catch (e) {}
+    DB.relief.sumber = 'failjadual'; reliefSlotAktif = null; _jadualPratonton = [];
+    save(); render();
+    toast('✅ Fail jadual dimuatkan: ' + (data.sekolah || f.name));
+  } catch (err) {
+    const mesej = '❌ ' + (err && err.message ? err.message : err) + ' Data relief lama tidak diubah.';
+    tunjuk(mesej, 'ralat'); toast(mesej);
+  }
+}
+function reliefBuangFail() {
+  reliefMuatFail();
+  if (!_reliefFailData) return;
+  if (!confirm('Buang fail jadual yang disimpan dalam peranti ini? Rekod relief fail jadual kekal disimpan dan akan kembali bila fail diupload semula.')) return;
+  _reliefFailData = null; _reliefFailMeta = null;
+  if (_reliefFailState) _reliefFailState.draft = null;
+  reliefSimpanFailData(); reliefSimpanFailState();
+  try { localStorage.setItem(reliefSumberKey(), 'semasa'); } catch (e) {}
+  DB.relief.sumber = 'semasa'; reliefSlotAktif = null; _jadualPratonton = [];
+  save(); render(); toast('Fail jadual dibuang — sumber kembali ke jadual semasa.');
+}
+function reliefSumberHTML(data) {
+  reliefMuatFail();
+  const sumber = reliefSumber();
+  const failJ = _reliefFailData, meta = _reliefFailMeta || {};
+  const ring = failJ ? (failJ.ringkasan || {}) : {};
+  const statusFail = failJ
+    ? `✅ ${esc(failJ.sekolah || 'Fail jadual dimuatkan')}${failJ.tahun ? ' · Sesi ' + esc(failJ.tahun) : ''} — ${ring.guru ?? failJ.guru.length} guru · ${ring.kelas ?? (failJ.kelasSenarai || []).length} kelas · ${ring.bilik ?? (failJ.bilikSenarai || []).length} bilik khas${meta.namaFail ? ' · Fail: ' + esc(meta.namaFail.replace(/\.[^.]+$/, '')) : ''}${meta.dimuat ? ' · Dimuat: ' + esc(meta.dimuat) : ''}`
+    : 'Belum ada fail jadual dalam peranti ini. Upload fail jadual sekolah anda — guru, kelas, bilik khas, hari, waktu dan masa loceng dibaca terus dari fail.';
+  const amaran = failJ && failJ.amaran && failJ.amaran.length
+    ? `<div class="rel-status amaran">⚠️ ${failJ.amaran.map(a => esc(a)).join('<br>⚠️ ')}</div>` : '';
+  return `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
+    <p class="muted">Pilih sumber yang hendak digunakan. Data dua sumber <b>tidak dicampur</b> — status tidak hadir, draf, freeze dan rekod setiap sumber disimpan berasingan.</p>
+    <div class="rel-sumber">
+      <button class="btn ${sumber === 'semasa' ? 'aktif' : ''}" onclick="reliefTukarSumber('semasa')">▦ Jadual semasa app ini<br><small>${esc(DB.settings.namaSekolah || DB.settings.school || 'Sekolah semasa')} · ${DB.teachers.length} guru · ${DB.classes.length} kelas · ${DB.rooms.length} bilik</small></button>
+      <button class="btn ${sumber === 'failjadual' ? 'aktif' : ''}" onclick="reliefTukarSumber('failjadual')" ${failJ ? '' : 'disabled'}>📂 Fail jadual<br><small>${failJ ? esc(failJ.sekolah || 'Fail jadual') : 'Belum diupload'}</small></button>
+    </div>
+    <label class="rel-upload">📂 Tekan di sini untuk ${failJ ? 'ganti' : 'upload'} fail jadual
+      <small>Fail dibaca dalam peranti ini sahaja dan disimpan dalam peranti supaya kekal selepas refresh. Fail rosak atau bukan fail jadual akan ditolak tanpa mengubah data lama.</small>
+      <input type="file" id="relFailIn" style="display:none" onchange="reliefUploadFail(this)">
+    </label>
+    <div class="rel-status" id="relFailStatus">${statusFail}</div>${amaran}
+    ${failJ ? '<div class="row" style="margin-top:10px"><button class="btn danger" onclick="reliefBuangFail()">🗑️ Buang fail jadual dari peranti</button></div>' : ''}
+  </div>`;
+}
+function namaGuru(short) {
+  reliefMuatFail();
+  if (reliefSumber() === 'failjadual' && _reliefFailData) {
+    const g = _reliefFailData.guru.find(x => x.singkat === short);
+    if (g) return g.nama;
+  }
+  const t = DB.teachers.find(t => t.short === short);
+  return t ? t.name : (short || '');
+}
+function reliefTelAsal(short) {
+  reliefMuatFail();
+  if (reliefSumber() === 'failjadual') return ((_reliefFailState && _reliefFailState.tel) || {})[short] || '';
+  const t = DB.teachers.find(t => t.short === short);
+  return (t && t.tel) || '';
+}
+// Model data Jadual Ganti Pro daripada jadual semasa app ini:
+// {guru,hari,waktu,free,kelas,slotJadual,masa,masaKelas,labelJadual,
+//  labelMasaKelas,kelasSenarai,bilikSenarai,subjekSenarai,guruKelas,sekolah,tahun}
+function buildReliefDataSemasa() {
   const S = DB.settings;
-  const days = S.days;
+  const days = S.days.slice();
   const guru = DB.teachers.map(t => ({ singkat: t.short, nama: t.name }));
-  const waktu = {};
-  days.forEach(d => { waktu[d] = []; for (let p = 0; p < S.periods; p++) waktu[d].push(p + 1); });
-  const busy = {}, kelas = [];
-  // v23 — Sibuk ikut MASA SEBENAR: guru dikira sibuk pada waktu global p
-  // jika mana-mana kadnya bertindih dengan selang waktu global p (Set 1).
-  // Ini elak Relief beri guru yang sebenarnya mengajar di set lain.
   const ctxRelief = buildCtx(0);
   const selangGlobal = p => {
     const t = S.times[p]; if (!t) return null;
     const a = minitDariMasa(t.s), b = minitDariMasa(t.e);
     return (a == null || b == null) ? null : { mula: a, tamat: b };
   };
+  const busy = {}, kelasMentah = [], slotJadual = [], guruAdaKelas = new Set();
+  const waktuSet = {}; days.forEach(d => waktuSet[d] = new Set());
   DB.cards.forEach(c => {
     const l = lessonOf(c.lessonId); if (!l) return;
     const subjShort = subj(l.subjectId).short;
     const clsNames = l.classIds.map(id => klass(id).name).join(', ');
+    const bilik = l.roomId ? ((byId(DB.rooms, l.roomId) || {}).name || '') : '';
     const iv = selangKadCtx(ctxRelief, c);
     for (let k = 0; k < c.len; k++) {
       const p = c.period + k;
-      l.teacherIds.forEach(tid => kelas.push({ hari: days[c.day], waktu: p + 1, kelas: clsNames, subjek: subjShort, guru: teach(tid).short }));
+      if (days[c.day]) waktuSet[days[c.day]].add(p + 1);
+      if (!l.teacherIds.length) {
+        l.classIds.forEach(cid => slotJadual.push({ hari: days[c.day], waktu: p + 1, kelas: klass(cid).name, subjek: subjShort, guru: '', ...(bilik ? { bilik } : {}) }));
+      }
+      l.teacherIds.forEach(tid => {
+        const sh = teach(tid).short; guruAdaKelas.add(sh);
+        kelasMentah.push({ hari: days[c.day], waktu: p + 1, kelas: clsNames, subjek: subjShort, guru: sh, ...(bilik ? { bilik } : {}) });
+        l.classIds.forEach(cid => slotJadual.push({ hari: days[c.day], waktu: p + 1, kelas: klass(cid).name, subjek: subjShort, guru: sh, ...(bilik ? { bilik } : {}) }));
+      });
     }
     if (iv) {
       for (let p = 0; p < S.periods; p++) {
@@ -4882,16 +5072,70 @@ function buildReliefData() {
       }
     }
   });
-  const free = {};
+  // Kelas bergabung guru/subjek/bilik sama = satu slot relief.
+  const gabung = new Map();
+  kelasMentah.forEach(k => {
+    const kunci = [k.hari, k.waktu, k.subjek, k.guru, k.bilik || ''].join('|');
+    if (gabung.has(kunci)) {
+      const sedia = gabung.get(kunci);
+      k.kelas.split(', ').forEach(n => { if (!sedia.kelas.split(', ').includes(n)) sedia.kelas += ', ' + n; });
+    } else gabung.set(kunci, { ...k });
+  });
+  const kelas = [...gabung.values()];
+  const waktu = {};
+  const waktuSemua = [...new Set(days.flatMap(d => [...waktuSet[d]]))].sort((a, b) => a - b);
   days.forEach((d, di) => {
-    for (let p = 0; p < S.periods; p++) {
-      const b = busy[di + '|' + p] || new Set();
-      free[d + '|' + (p + 1)] = guru.map(g => g.singkat).filter(s => !b.has(s));
+    waktu[d] = [...waktuSet[d]].sort((a, b) => a - b);
+    if (!waktu[d].length && waktuSemua.length) waktu[d] = waktuSemua.slice();
+    if (!waktu[d].length) {
+      const st = (S.setWaktu && S.setWaktu[0]) || { periods: S.periods, rehatSlots: S.rehatSlots || [] };
+      for (let p = 0; p < st.periods; p++) if (!(st.rehatSlots || []).includes(p)) waktu[d].push(p + 1);
     }
   });
-  const masa = {};
-  S.times.forEach((t, i) => { masa[i + 1] = { mula: t.s, tamat: t.e }; });
-  return ReliefEngine.normalizeTimetable({ hari: days.slice(), guru, waktu, free, kelas, masa });
+  const free = {};
+  days.forEach((d, di) => {
+    waktu[d].forEach(w => {
+      const b = busy[di + '|' + (w - 1)] || new Set();
+      free[d + '|' + w] = guru.map(g => g.singkat).filter(sh => {
+        if (!guruAdaKelas.has(sh) || b.has(sh)) return false;
+        const t = DB.teachers.find(x => x.short === sh);
+        return !(t && t.off && t.off[di + '-' + (w - 1)]);
+      });
+    });
+  });
+  const masa = {}; S.times.forEach((t, i) => { masa[i + 1] = { mula: t.s, tamat: t.e }; });
+  const labelSet = st => {
+    const out = [], times = (st && st.times) || S.times;
+    ((st && st.rehatSlots) || []).forEach(p => {
+      if (times[p]) out.push({ nama: 'REHAT', penuh: 'REHAT', mula: times[p].s, tamat: times[p].e });
+    });
+    ((st && st.breaks) || []).forEach(p => {
+      if (times[p] && times[p + 1] && times[p].e < times[p + 1].s)
+        out.push({ nama: 'REHAT', penuh: 'REHAT', mula: times[p].e, tamat: times[p + 1].s });
+    });
+    return out.sort((a, b) => a.mula.localeCompare(b.mula));
+  };
+  const masaKelas = {}, labelMasaKelas = {}, guruKelas = {};
+  DB.classes.forEach(c => {
+    const st = setUntukKelas(c.id);
+    const mk = {}; ((st && st.times) || S.times).forEach((t, i) => { mk[i + 1] = { mula: t.s, tamat: t.e }; });
+    masaKelas[c.name] = mk; labelMasaKelas[c.name] = labelSet(st);
+    if (c.guruKelas) guruKelas[c.name] = c.guruKelas;
+  });
+  return ReliefEngine.normalizeTimetable({
+    hari: days, guru, waktu, free, kelas, slotJadual, masa, masaKelas, labelMasaKelas,
+    labelJadual: labelSet((S.setWaktu && S.setWaktu[0]) || null),
+    kelasSenarai: DB.classes.map(c => c.name),
+    bilikSenarai: DB.rooms.map(r => r.name),
+    subjekSenarai: DB.subjects.map(x => ({ nama: x.name, singkat: x.short })),
+    guruKelas, sekolah: S.namaSekolah || S.school || '', tahun: S.year || '',
+    alamat: (S.cetakan && S.cetakan.alamat) || '', sumber: 'semasa', amaran: []
+  });
+}
+function buildReliefData() {
+  reliefMuatFail();
+  if (reliefSumber() === 'failjadual' && _reliefFailData) return _reliefFailData;
+  return buildReliefDataSemasa();
 }
 function reliefSessions() {
   const S = DB.settings;
@@ -4900,62 +5144,95 @@ function reliefSessions() {
   return [{ kelas: '', masa }];
 }
 function reliefJulat(w, kelas) {
-  const se = ReliefEngine.sessionForClass(reliefSessions(), kelas);
-  const t = se && se.masa && se.masa[w];
+  const data = _reliefData || buildReliefData();
+  let t = null;
+  if (reliefSumber() === 'semasa' && DB.settings.sessions && DB.settings.sessions.length) {
+    const se = ReliefEngine.sessionForClass(reliefSessions(), kelas);
+    t = se && se.masa && se.masa[w];
+  }
+  if (!t) {
+    const namaKelas = String(kelas || '').split(' (')[0].split(', ')[0];
+    t = (data.masaKelas && data.masaKelas[namaKelas] && data.masaKelas[namaKelas][w]) || (data.masa && data.masa[w]);
+  }
   if (!t || !t.mula || !t.tamat) return null;
   const m = v => { const mm = /^(\d{1,2}):(\d{2})/.exec(v); return mm ? (+mm[1]) * 60 + (+mm[2]) : null; };
   const a = m(t.mula), b = m(t.tamat);
   return (a != null && b != null && b > a) ? [a, b] : null;
 }
-// Guru tidak boleh diberi relief jika masa bertindih dengan kelasnya dalam sesi lain.
+// Semak pertindihan MASA SEBENAR (set loceng berbeza ikut kelas):
+// guru tidak boleh diberi relief jika kelas/relief lain bertindih masa.
 function reliefClash(g, row, rows, ignore) {
-  if (reliefSessions().length < 2) return false;
+  const data = _reliefData || buildReliefData();
   const r = reliefJulat(row.waktu, row.kelas); if (!r) return false;
-  return (_reliefData.kelas || []).some(k => {
+  const bertindihJulat = j => j && j[0] < r[1] && r[0] < j[1];
+  if ((data.kelas || []).some(k => {
     if (k.guru !== g || k.hari !== _reliefDay) return false;
-    const j = reliefJulat(k.waktu, k.kelas);
-    return j && j[0] < r[1] && r[0] < j[1];
-  });
+    if (k.waktu === row.waktu && k.kelas === row.kelas && k.subjek === row.subjek) return false; // rakan sekelas
+    return bertindihJulat(reliefJulat(k.waktu, k.kelas));
+  })) return true;
+  return (rows || []).some((x, i) => i !== ignore && x.pengganti === g && bertindihJulat(reliefJulat(x.waktu, x.kelas)));
 }
 function reliefCtx(dateStr) {
   const data = buildReliefData();
   const jsDay = new Date(dateStr + 'T00:00:00').getDay();
-  const day = ReliefEngine.timetableDay(data.hari, jsDay, data.hari[0]);
+  const day = ReliefEngine.timetableDay(data.hari, jsDay, RELIEF_HARI_JS[jsDay]);
   _reliefData = data; _reliefDay = day;
-  const status = (DB.relief.status && DB.relief.status[dateStr]) || {};
-  const absent = Object.keys(status).filter(g => status[g] && status[g].reason && status[g].reason !== 'Hadir');
+  const st = reliefState();
+  const status = (st.status && st.status[dateStr]) || {};
+  const absent = Object.keys(status).filter(g => status[g] && status[g].reason && status[g].reason !== 'Hadir' && data.guru.some(x => x.singkat === g));
   const week = ReliefEngine.schoolWeek(data.hari, DB.settings.mingguSekolah || 'auto');
   return { data, day, date: dateStr, status, absent, clash: reliefClash,
-    frozen: (DB.relief.freeze || []).map(f => f.guru),
+    dibekukan: (st.freeze || []).map(f => f.guru),
     emergency: $('#relEmergency')?.checked || false,
-    weekly: ReliefEngine.weeklyCounts(DB.relief.rekod || [], dateStr, week ? week.startDay : 1),
-    history: ReliefEngine.historyCounts(DB.relief.rekod || [], dateStr) };
+    weekly: ReliefEngine.weeklyCounts(st.rekod || [], dateStr, week ? week.startDay : 1),
+    history: ReliefEngine.historyCounts(st.rekod || [], dateStr) };
 }
+
+function reliefTarikhSemasa() {
+  const st = reliefState();
+  return reliefDateSel || (st.draft && st.draft.tarikh) || new Date().toISOString().slice(0, 10);
+}
+function reliefTarikhBM(dateStr) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function reliefZumSimpan() {
+  try {
+    if (reliefZumSkala == null) localStorage.removeItem('dt-relief-zum-v46');
+    else localStorage.setItem('dt-relief-zum-v46', String(reliefZumSkala));
+  } catch (e) {}
+}
+function reliefZumBaca() {
+  try {
+    const v = parseFloat(localStorage.getItem('dt-relief-zum-v46'));
+    if (v >= .3 && v <= 2.2) reliefZumSkala = v;
+  } catch (e) {}
+}
+
 function reliefTukarTarikh(v) {
   reliefDateSel = v;
-  if (DB.relief.draft && DB.relief.draft.tarikh !== v) DB.relief.draft = null;
+  if (reliefState().draft && reliefState().draft.tarikh !== v) reliefState().draft = null;
   save(); render();
 }
 function reliefTandaGuru(short) {
   const dateStr = $('#relDate').value; if (!dateStr) return toast('Pilih tarikh dahulu.');
-  const st = DB.relief.status[dateStr] = DB.relief.status[dateStr] || {};
+  const st = reliefState().status[dateStr] = reliefState().status[dateStr] || {};
   if (st[short] && st[short].reason && st[short].reason !== 'Hadir') delete st[short];
   else st[short] = { reason: 'Tidak hadir', blocked: [], ajarSendiri: [] };
-  DB.relief.draft = null; save(); render();
+  reliefState().draft = null; save(); render();
 }
 function reliefSebab(short, reason) {
   const dateStr = $('#relDate').value;
-  const st = DB.relief.status[dateStr] = DB.relief.status[dateStr] || {};
+  const st = reliefState().status[dateStr] = reliefState().status[dateStr] || {};
   st[short] = { ...(st[short] || { blocked: [], ajarSendiri: [] }), reason };
-  DB.relief.draft = null; save(); render();
+  reliefState().draft = null; save(); render();
 }
 function reliefAjarSendiri(short, w, on) {
   const dateStr = $('#relDate').value;
-  const st = DB.relief.status[dateStr] && DB.relief.status[dateStr][short]; if (!st) return;
+  const st = reliefState().status[dateStr] && reliefState().status[dateStr][short]; if (!st) return;
   st.ajarSendiri = st.ajarSendiri || [];
   if (on && !st.ajarSendiri.includes(w)) st.ajarSendiri.push(w);
   if (!on) st.ajarSendiri = st.ajarSendiri.filter(x => x !== w);
-  DB.relief.draft = null; save(); render();
+  reliefState().draft = null; save(); render();
 }
 function reliefAuto() {
   const dateStr = $('#relDate').value; if (!dateStr) return toast('Pilih tarikh dahulu.');
@@ -4964,16 +5241,16 @@ function reliefAuto() {
   const rows = reliefBinaBaris(ctx);
   if (!rows.length) return toast('Tiada slot perlu relief pada hari ini.');
   const assigned = ReliefEngine.assign(ctx, rows);
-  DB.relief.draft = { tarikh: dateStr, rows: assigned };
+  reliefState().draft = { tarikh: dateStr, rows: assigned };
   reliefSlotAktif = null; save(); render();
   const kosong = assigned.filter(r => !r.pengganti).length;
   toast(kosong ? 'Susun automatik siap — ' + kosong + ' slot masih kosong (tiada guru sesuai).' : 'Susun automatik siap — semua slot ada pengganti.');
 }
 function reliefTukar(i, short) {
-  const d = DB.relief.draft; if (!d) return;
+  const d = reliefState().draft; if (!d) return;
   d.rows[i].pengganti = short; save(); render();
 }
-function reliefBuangDraf() { DB.relief.draft = null; save(); render(); }
+function reliefBuangDraf() { reliefState().draft = null; save(); render(); }
 function reliefRowsSheet() {
   const freeze = [['Guru', 'Sebab'], ...(DB.relief.freeze || []).map(f => [f.guru, f.sebab || ''])];
   const rekod = [['Tarikh', 'Hari', 'Waktu', 'Kelas', 'Subjek', 'Guru Asal', 'Pengganti'], ...(DB.relief.rekod || []).map(r => [r.tarikh, r.hari, r.waktu, r.kelas, r.subjek, r.guruAsal, r.pengganti])];
@@ -4985,25 +5262,28 @@ async function reliefSimpanSheet() {
   const parts = reliefRowsSheet();
   await sheetPost({ action: 'saveRelief', freeze: parts.freeze, rekod: parts.rekod, status: parts.status });
 }
-async function reliefSimpan() {
-  const d = DB.relief.draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk disimpan.');
+function reliefSimpan() { reliefSahkanBelum(() => reliefSimpanLaksana()); }
+async function reliefSimpanLaksana() {
+  const st = reliefState();
+  const d = st.draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk disimpan.');
   const tarikh = d.tarikh;
-  DB.relief.rekod = (DB.relief.rekod || []).filter(r => r.tarikh !== tarikh)
-    .concat(d.rows.filter(r => r.pengganti).map(r => ({ tarikh, hari: r.hari, waktu: r.waktu, kelas: r.kelas, subjek: r.subjek, guruAsal: r.guruAsal, pengganti: r.pengganti })));
-  DB.relief.draft = null; save();
+  st.rekod = (st.rekod || []).filter(r => r.tarikh !== tarikh)
+    .concat(d.rows.filter(r => r.pengganti).map(r => ({ tarikh, hari: r.hari, waktu: r.waktu, kelas: r.kelas, subjek: r.subjek, guruAsal: r.guruAsal, pengganti: r.pengganti, ...(r.bilik ? { bilik: r.bilik } : {}) })));
+  st.draft = null; save();
   if (demoMode) { toast('Rekod relief contoh disimpan untuk sesi ini sahaja — tutup app untuk kembali ke asal.'); render(); return; }
+  if (reliefSumber() === 'failjadual') { toast('Rekod relief ' + tarikh + ' disimpan dalam peranti ini (sumber fail jadual).'); render(); return; }
   try { await reliefSimpanSheet(); toast('Rekod relief ' + tarikh + ' disimpan ke Google Sheet.'); }
   catch (e) { toast('Rekod disimpan dalam peranti — gagal ke Google Sheet: ' + e.message); }
   render();
 }
 function reliefFreezeTambah() {
   const sel = $('#relFreezePilih'); const short = sel && sel.value; if (!short) return;
-  if (!(DB.relief.freeze || []).some(f => f.guru === short)) DB.relief.freeze.push({ guru: short, sebab: '' });
-  save(); reliefSimpanSheet().catch(() => {}); render();
+  if (!(reliefState().freeze || []).some(f => f.guru === short)) reliefState().freeze.push({ guru: short, sebab: '' });
+  save(); if (reliefSumber() === 'semasa' && !demoMode) reliefSimpanSheet().catch(() => {}); render();
 }
 function reliefFreezeBuang(short) {
-  DB.relief.freeze = (DB.relief.freeze || []).filter(f => f.guru !== short);
-  save(); reliefSimpanSheet().catch(() => {}); render();
+  reliefState().freeze = (reliefState().freeze || []).filter(f => f.guru !== short);
+  save(); if (reliefSumber() === 'semasa' && !demoMode) reliefSimpanSheet().catch(() => {}); render();
 }
 function reliefCetak() { return reliefCetakLaporan(); }
 
@@ -5032,11 +5312,14 @@ function reliefKumpul(rows) {
 }
 function reliefJam12(v) { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (!m) return v || ''; const h = +m[1]; return (h % 12 || 12) + '.' + m[2] + (h >= 12 ? ' PT' : ' PG'); }
 function reliefMasaSlot(w) {
-  const se = reliefSessions()[0];
-  const t = se && se.masa && se.masa[w];
+  const data = _reliefData || buildReliefData();
+  const t = data.masa && data.masa[w];
   if (t && t.mula && t.tamat) return reliefJam12(t.mula) + '–' + reliefJam12(t.tamat);
-  const s = DB.settings.times[w - 1];
-  return s ? reliefJam12(s.s) + '–' + reliefJam12(s.e) : '';
+  if (reliefSumber() === 'semasa') {
+    const s = DB.settings.times[w - 1];
+    return s ? reliefJam12(s.s) + '–' + reliefJam12(s.e) : '';
+  }
+  return '';
 }
 function reliefMasaWaktu(w, kelas) {
   const j = reliefJulat(w, kelas); if (!j) return '';
@@ -5054,7 +5337,8 @@ function reliefLabelTarikh(dateStr) {
 /* ---------- Kepala surat ---------- */
 function reliefKepala() {
   const S = DB.settings, k = S.kepalaSurat || {};
-  return { tajuk: k.tajuk || 'JADUAL RELIEF GURU', sekolah: k.sekolah || S.namaSekolah || S.school || '', alamat: k.alamat || '', kod: k.kod || S.kodSekolah || '', tel: k.tel || '', faks: k.faks || '', email: k.email || '', logo: k.logo || '' };
+  const data = buildReliefData();
+  return { tajuk: k.tajuk || 'JADUAL RELIEF GURU', sekolah: (reliefSumber() === 'failjadual' && data.sekolah) || k.sekolah || S.namaSekolah || S.school || '', alamat: k.alamat || data.alamat || '', kod: k.kod || S.kodSekolah || '', tel: k.tel || '', faks: k.faks || '', email: k.email || '', logo: k.logo || (S.cetakan && S.cetakan.logoSekolah) || '' };
 }
 function reliefInfoKepala(k) { return [k.kod && 'KOD SEK : ' + k.kod, k.tel && 'TEL : ' + k.tel, k.faks && 'FAX : ' + k.faks].filter(Boolean).join('     '); }
 function reliefKepalaHTML() {
@@ -5093,7 +5377,7 @@ function reliefLogoUpload(input) {
 function reliefBinaBaris(ctx) {
   return ctx.data.kelas.filter(k => ReliefEngine.needsRelief(k, ctx.day, ctx.absent, ctx.status))
     .sort((a, b) => a.waktu - b.waktu || a.kelas.localeCompare(b.kelas))
-    .map(k => ({ hari: ctx.day, waktu: k.waktu, kelas: k.kelas, subjek: k.subjek, guruAsal: k.guru, pengganti: '' }));
+    .map(k => ({ hari: ctx.day, waktu: k.waktu, kelas: k.kelas, subjek: k.subjek, guruAsal: k.guru, pengganti: '', ...(k.bilik ? { bilik: k.bilik } : {}) }));
 }
 function reliefManual() {
   const dateStr = $('#relDate').value; if (!dateStr) return toast('Pilih tarikh dahulu.');
@@ -5101,43 +5385,43 @@ function reliefManual() {
   if (!ctx.absent.length) return toast('Tanda guru tidak hadir dahulu.');
   const rows = reliefBinaBaris(ctx);
   if (!rows.length) return toast('Tiada slot perlu relief pada hari ini.');
-  DB.relief.draft = { tarikh: dateStr, rows };
+  reliefState().draft = { tarikh: dateStr, rows };
   reliefSlotAktif = null; save(); render();
   toast('Mod manual — tekan petak kuning dalam grid untuk beri relief.');
 }
 function reliefMingguUbah(v) { DB.settings.mingguSekolah = v; save(); render(); }
 function reliefSekat(short, w, on) {
   const dateStr = $('#relDate').value; if (!dateStr) return;
-  const hari = DB.relief.status[dateStr] = DB.relief.status[dateStr] || {};
+  const hari = reliefState().status[dateStr] = reliefState().status[dateStr] || {};
   const st = hari[short] = hari[short] || { reason: 'Hadir', blocked: [], ajarSendiri: [] };
   st.blocked = st.blocked || [];
   if (on && !st.blocked.includes(w)) st.blocked.push(w);
   if (!on) st.blocked = st.blocked.filter(x => x !== w);
-  DB.relief.draft = null; save(); render();
+  reliefState().draft = null; save(); render();
 }
 function reliefMulaSemula() {
   const dateStr = $('#relDate').value; if (!dateStr) return;
   if (!confirm('Mula semula untuk ' + dateStr + '? Draf dan tanda tidak hadir hari ini akan dipadam.')) return;
-  DB.relief.draft = null; reliefSlotAktif = null;
-  if (DB.relief.status[dateStr]) Object.values(DB.relief.status[dateStr]).forEach(s => { s.reason = 'Hadir'; s.ajarSendiri = []; s.blocked = []; });
+  reliefState().draft = null; reliefSlotAktif = null;
+  if (reliefState().status[dateStr]) Object.values(reliefState().status[dateStr]).forEach(s => { s.reason = 'Hadir'; s.ajarSendiri = []; s.blocked = []; });
   save(); render(); toast('↺ Mula semula — draf dan tanda hari ini dipadam.');
 }
 
 /* ---------- Ringkasan + jadual draf ---------- */
 function reliefRingkasanHTML(ctx) {
-  const d = DB.relief.draft && DB.relief.draft.tarikh === ctx.date ? DB.relief.draft : null;
+  const d = reliefState().draft && reliefState().draft.tarikh === ctx.date ? reliefState().draft : null;
   if (!d) return '';
   const diisi = d.rows.filter(b => b.pengganti).length;
   return `<div class="ringkas"><div><b>${ctx.absent.length}</b>Guru tidak hadir</div><div><b>${d.rows.length}</b>Waktu perlu relief</div><div><b>${diisi}</b>Sudah ada ganti</div><div><b>${d.rows.length - diisi}</b>Belum ada ganti</div></div>`;
 }
 function reliefDrafHTML(ctx) {
-  const d = DB.relief.draft && DB.relief.draft.tarikh === ctx.date ? DB.relief.draft : null;
+  const d = reliefState().draft && reliefState().draft.tarikh === ctx.date ? reliefState().draft : null;
   if (!d) return '<p class="muted" style="margin-top:10px">Tekan Susun Automatik atau Pilih Sendiri selepas menanda guru tidak hadir.</p>';
   const rows = d.rows.map((r, i) => {
     const calon = ReliefEngine.manualCandidates(ctx, r, d.rows, i);
     const opts = ['<option value="">— Tiada pengganti —</option>'].concat(calon.map(g => `<option value="${esc(g)}" ${r.pengganti === g ? 'selected' : ''}>${esc(namaGuru(g))} (${esc(g)})</option>`));
     if (r.pengganti && !calon.includes(r.pengganti)) opts.push(`<option value="${esc(r.pengganti)}" selected>${esc(namaGuru(r.pengganti))} (${esc(r.pengganti)}) — semasa</option>`);
-    return `<tr><td>W${r.waktu}</td><td>${esc(r.kelas)}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><select onchange="reliefTukar(${i},this.value)">${opts.join('')}</select></td></tr>`;
+    return `<tr><td>W${r.waktu}${reliefMasaWaktu(r.waktu, r.kelas) ? `<br><small class="muted">${esc(reliefMasaWaktu(r.waktu, r.kelas))}</small>` : ''}</td><td>${esc(r.kelas)}${r.bilik ? `<br><small class="muted">${esc(r.bilik)}</small>` : ''}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><select onchange="reliefTukar(${i},this.value)">${opts.join('')}</select></td></tr>`;
   }).join('');
   return `<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru Tidak Hadir</th><th>Pengganti (tekan untuk tukar)</th></tr>${rows}</table></div><p class="muted">${d.rows.filter(r => !r.pengganti).length} slot masih kosong — tukar manual atau biar kosong.</p>`;
 }
@@ -5145,34 +5429,34 @@ function reliefDrafHTML(ctx) {
 /* ---------- Grid interaktif (klon app asal) ---------- */
 function reliefGridHTML(ctx) {
   const data = ctx.data, day = ctx.day, status = ctx.status, absent = ctx.absent;
-  const draft = DB.relief.draft && DB.relief.draft.tarikh === ctx.date ? DB.relief.draft : null;
+  const draft = reliefState().draft && reliefState().draft.tarikh === ctx.date ? reliefState().draft : null;
   const rows = draft ? draft.rows : [];
   const W = data.waktu[day] || [];
   const ajar = (g, w) => data.kelas.filter(k => k.hari === day && k.waktu === w && k.guru === g);
   const perluW = new Set(rows.map(b => b.waktu));
   const kls = k => String(k || '').split(/\s*,\s*/).filter(Boolean).map(x => '<span class="kls">' + esc(x) + '</span>').join('');
-  let html = '<tr><th>Guru</th>' + W.map(w => `<th data-thw="${w}" title="Tekan untuk isi masa" class="${perluW.has(w) ? 'perlu' : ''}">${w}<span class="masa">${esc(reliefMasaSlot(w) || '＋ masa')}</span></th>`).join('') + '</tr>';
+  let html = '<tr><th>Guru</th>' + W.map(w => `<th ${reliefSumber() === 'semasa' ? `data-thw="${w}" title="Tekan untuk isi masa"` : 'title="Masa dari fail jadual"'} class="${perluW.has(w) ? 'perlu' : ''}">${w}</th>`).join('') + '</tr>';
   absent.filter(g => data.kelas.some(k => k.hari === day && k.guru === g)).forEach(g => {
     html += `<tr class="absen"><td class="nama">✖ ${esc(g)}</td>` + W.map(w => {
       const idx = rows.map((b, i) => i).filter(i => rows[i].waktu === w && rows[i].guruAsal === g);
       const pelajaran = ajar(g, w);
       if (!pelajaran.length) return '<td class="c-kosong"></td>';
       const sendiri = ((status[g] && status[g].ajarSendiri) || []).includes(w);
-      if (sendiri) return `<td class="c-sendiri" role="button" tabindex="0" data-keperluan="${esc(g)}" data-w="${w}" title="Tekan untuk perlukan relief semula">${pelajaran.map(k => esc(k.kelas)).join('<br>')}<br><small>AJAR SENDIRI</small></td>`;
+      if (sendiri) return `<td class="c-sendiri" role="button" tabindex="0" data-keperluan="${esc(g)}" data-w="${w}" title="Tekan untuk perlukan relief semula">${pelajaran.map(k => esc(k.kelas)).join('<br>')}<br><small>AJAR SENDIRI</small>${reliefMasaWaktu(w, pelajaran[0].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(w, pelajaran[0].kelas))}</small>` : ''}</td>`;
       return `<td class="c-perlu ${idx.length && idx.every(i => rows[i].pengganti) ? 'ok' : ''}" role="button" tabindex="0" data-keperluan="${esc(g)}" data-w="${w}" title="Tekan untuk batalkan keperluan relief; guru asal mengajar">` + idx.map(i => {
         const b = rows[i];
-        return `<div class="kotak-relief c-perlu ${b.pengganti ? 'ok' : ''} ${reliefSlotAktif === i ? 'aktif' : ''}">${kls(b.kelas)}<small class="subj">${esc(b.pengganti || '?')}</small><button class="pilih-slot" data-slot="${i}" aria-label="Pilih guru ganti" title="Pilih / tukar guru ganti">↗</button></div>`;
+        return `<div class="kotak-relief c-perlu rel-perlu ${b.pengganti ? 'ok' : ''} ${reliefSlotAktif === i ? 'aktif' : ''}" ${b.pengganti ? '' : 'data-belum="1"'}>${kls(b.kelas)}<small class="subj">${esc(b.pengganti || '?')}</small>${reliefMasaWaktu(b.waktu, b.kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(b.waktu, b.kelas))}</small>` : ''}${b.bilik ? `<small class="masa-kad">${esc(b.bilik)}</small>` : ''}<button class="pilih-slot" data-slot="${i}" aria-label="Pilih guru ganti" title="Pilih / tukar guru ganti">↗</button></div>`;
       }).join('') + '</td>';
     }).join('') + '</tr>';
   });
   const baki = data.guru.filter(g => !absent.includes(g.singkat));
-  const sejuk = baki.filter(g => ctx.frozen.includes(g.singkat));
-  [...sejuk, ...baki.filter(g => !ctx.frozen.includes(g.singkat))].forEach(g => {
-    html += `<tr><td class="nama" title="${esc(g.nama)}">${ctx.frozen.includes(g.singkat) ? '❄️ ' : ''}${esc(g.singkat)}</td>` + W.map(w => {
+  const sejuk = baki.filter(g => ctx.dibekukan.includes(g.singkat));
+  [...sejuk, ...baki.filter(g => !ctx.dibekukan.includes(g.singkat))].forEach(g => {
+    html += `<tr><td class="nama" title="${esc(g.nama)}">${ctx.dibekukan.includes(g.singkat) ? '❄️ ' : ''}${esc(g.singkat)}</td>` + W.map(w => {
       const rel = rows.map((b, i) => i).find(i => rows[i].waktu === w && rows[i].pengganti === g.singkat);
       if (rel !== undefined) {
         const rk = ReliefEngine.coTeachers(ctx, rows[rel]).includes(g.singkat);
-        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" title="${rk ? 'Rakan sekelas guru tidak hadir · ' : ''}Seret untuk pindah; tekan untuk pilih, tekan sekali lagi untuk batal"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}</td>`;
+        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" title="${rk ? 'Rakan sekelas guru tidak hadir · ' : ''}Seret untuk pindah; tekan untuk pilih, tekan sekali lagi untuk batal"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}${reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}</small>` : ''}${rows[rel].bilik ? `<small class="masa-kad">${esc(rows[rel].bilik)}</small>` : ''}</td>`;
       }
       const a = ajar(g.singkat, w);
       if (a.length) {
@@ -5181,7 +5465,7 @@ function reliefGridHTML(ctx) {
         return `<td class="c-ajar">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>').join('')}</td>`;
       }
       if (((status[g.singkat] && status[g.singkat].blocked) || []).includes(w)) return '<td class="c-tiada" title="Sekatan waktu">SEKAT</td>';
-      if ((data.free[day + '|' + w] || []).includes(g.singkat)) return `<td class="c-free" data-guru="${g.singkat}" data-w="${w}" title="${ctx.frozen.includes(g.singkat) ? 'Guru freeze · pilih secara manual' : 'Free'}">${ctx.frozen.includes(g.singkat) ? '❄️' : ''}</td>`;
+      if ((data.free[day + '|' + w] || []).includes(g.singkat)) return `<td class="c-free" data-guru="${g.singkat}" data-w="${w}" title="${ctx.dibekukan.includes(g.singkat) ? 'Guru freeze · pilih secara manual' : 'Free'}">${ctx.dibekukan.includes(g.singkat) ? '❄️' : ''}</td>`;
       return `<td class="c-tiada c-klik" data-guru="${g.singkat}" data-w="${w}" title="Tidak bertugas · tekan untuk letak relief secara manual"></td>`;
     }).join('') + '</tr>';
   });
@@ -5189,14 +5473,14 @@ function reliefGridHTML(ctx) {
 }
 function reliefGridLajurBelum(ctx) {
   const t = document.getElementById('relGrid'); if (!t) return;
-  const d = DB.relief.draft && DB.relief.draft.tarikh === ctx.date ? DB.relief.draft : null;
+  const d = reliefState().draft && reliefState().draft.tarikh === ctx.date ? reliefState().draft : null;
   if (!d) return;
   const W = ctx.data.waktu[ctx.day] || [];
   const belum = new Set(d.rows.filter(b => !b.pengganti).map(b => b.waktu));
   t.querySelectorAll('tr').forEach(tr => { [...tr.children].forEach((c, ci) => { if (ci > 0 && belum.has(W[ci - 1])) c.classList.add('lajur-belum'); }); });
 }
 function reliefSegarGrid() {
-  const dateStr = reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || '';
+  const dateStr = reliefDateSel || (reliefState().draft && reliefState().draft.tarikh) || '';
   if (!dateStr || current !== 'relief') return;
   const ctx = reliefCtx(dateStr);
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
@@ -5205,13 +5489,14 @@ function reliefSegarGrid() {
   set('relDraf', reliefDrafHTML(ctx));
   set('relTiket', reliefTiketHTML());
   set('relStat', reliefStatHTML());
+  set('relAnalisis', reliefAnalisisHTML(ctx));
   reliefGridLajurBelum(ctx);
   reliefZumPasang();
   reliefJanaGambar();
 }
 function reliefGridKlik(e) {
   if (reliefAbaikanKlik) return;
-  const th = e.target.closest('[data-thw]'); if (th) return reliefMasaDialog(+th.dataset.thw);
+  const th = e.target.closest('[data-thw]'); if (th) { if (reliefSumber() === 'failjadual') return toast('Masa loceng diambil dari fail jadual dan tidak diubah di sini.'); return reliefMasaDialog(+th.dataset.thw); }
   const pilih = e.target.closest('[data-slot]');
   if (pilih) { const i = +pilih.dataset.slot; reliefSlotAktif = reliefSlotAktif === i ? null : i; return reliefSegarGrid(); }
   const keperluan = e.target.closest('[data-keperluan]');
@@ -5219,18 +5504,18 @@ function reliefGridKlik(e) {
   const t = e.target.closest('[data-guru],[data-batal]'); if (!t) return;
   if (t.dataset.batal !== undefined) {
     const i = +t.dataset.batal;
-    if (reliefSlotAktif === i) { const d = DB.relief.draft; if (d) { d.rows[i].pengganti = ''; save(); } reliefSlotAktif = null; return reliefSegarGrid(); }
+    if (reliefSlotAktif === i) { const d = reliefState().draft; if (d) { d.rows[i].pengganti = ''; save(); } reliefSlotAktif = null; return reliefSegarGrid(); }
     reliefSlotAktif = i; return reliefSegarGrid();
   }
   const w = +t.dataset.w, g = t.dataset.guru;
-  const d = DB.relief.draft; if (!d) return;
+  const d = reliefState().draft; if (!d) return;
   if (reliefSlotAktif !== null && d.rows[reliefSlotAktif] && d.rows[reliefSlotAktif].waktu !== w) return toast('Pindahkan kad pada lajur waktu yang sama sahaja.');
   let i = reliefSlotAktif !== null ? reliefSlotAktif : d.rows.findIndex(b => b.waktu === w && !b.pengganti);
   if (i < 0) { const ada = d.rows.findIndex(b => b.waktu === w); if (ada < 0) return toast('Tiada kelas perlu relief pada waktu ' + w); i = ada; }
   reliefLetakManual(i, g, w);
 }
 function reliefLetakManual(i, g, w) {
-  const d = DB.relief.draft; if (!d || !d.rows[i]) return false;
+  const d = reliefState().draft; if (!d || !d.rows[i]) return false;
   const b = d.rows[i];
   if (b.waktu !== w) { toast('Pindahkan kad pada lajur waktu yang sama sahaja.'); return false; }
   const ctx = reliefCtx(d.tarikh);
@@ -5240,19 +5525,19 @@ function reliefLetakManual(i, g, w) {
   return true;
 }
 function reliefTukarKeperluan(g, w) {
-  const dateStr = reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || ''; if (!dateStr) return;
+  const dateStr = reliefDateSel || (reliefState().draft && reliefState().draft.tarikh) || ''; if (!dateStr) return;
   const ctx = reliefCtx(dateStr);
-  const st = DB.relief.status[dateStr] = DB.relief.status[dateStr] || {};
+  const st = reliefState().status[dateStr] = reliefState().status[dateStr] || {};
   st[g] = st[g] || { reason: 'Tidak hadir', blocked: [], ajarSendiri: [] };
   const sendiri = (st[g].ajarSendiri || []).includes(w);
   st[g].ajarSendiri = (st[g].ajarSendiri || []).filter(x => x !== w);
-  const d = DB.relief.draft;
+  const d = reliefState().draft;
   if (!sendiri) {
     st[g].ajarSendiri.push(w);
     if (d) d.rows = d.rows.filter(b => !(b.guruAsal === g && b.waktu === w));
   } else {
     ctx.data.kelas.filter(k => k.hari === ctx.day && k.guru === g && k.waktu === w).forEach(k => {
-      if (d && !d.rows.some(b => b.guruAsal === g && b.waktu === w && b.kelas === k.kelas)) d.rows.push({ hari: ctx.day, waktu: k.waktu, kelas: k.kelas, subjek: k.subjek, guruAsal: g, pengganti: '' });
+      if (d && !d.rows.some(b => b.guruAsal === g && b.waktu === w && b.kelas === k.kelas)) d.rows.push({ hari: ctx.day, waktu: k.waktu, kelas: k.kelas, subjek: k.subjek, guruAsal: g, pengganti: '', ...(k.bilik ? { bilik: k.bilik } : {}) });
     });
     if (d) d.rows.sort((a, b) => a.waktu - b.waktu || a.kelas.localeCompare(b.kelas));
   }
@@ -5262,19 +5547,23 @@ function reliefTukarKeperluan(g, w) {
 function reliefZumPasang() {
   const t = document.getElementById('relGrid'), wr = document.getElementById('relGridWrap');
   if (!t || !wr) return;
-  if (reliefZumSkala === null) {
-    t.style.zoom = 1;
-    const lebar = t.scrollWidth, ada = wr.clientWidth;
-    if (!ada || !lebar) return;
-    t.style.zoom = Math.min(1, Math.max(.3, ada / lebar));
-  } else t.style.zoom = reliefZumSkala;
+  reliefZumBaca();
+  if (reliefZumSkala !== null) { t.style.zoom = reliefZumSkala; return; }
+  // Telefon: saiz semula jadi + tatal (pilihan pengguna kekal statik).
+  // Komputer: muat skrin automatik.
+  if (window.innerWidth <= 760) { t.style.zoom = 1; return; }
+  t.style.zoom = 1;
+  const lebar = t.scrollWidth, ada = wr.clientWidth;
+  if (!ada || !lebar) return;
+  t.style.zoom = Math.min(1, Math.max(.3, ada / lebar));
 }
 function reliefZum(f) {
   const t = document.getElementById('relGrid');
   reliefZumSkala = Math.min(2.2, Math.max(.3, (parseFloat((t || {}).style?.zoom) || 1) * f));
   if (t) t.style.zoom = reliefZumSkala;
+  reliefZumSimpan();
 }
-function reliefZumMuat() { reliefZumSkala = null; reliefZumPasang(); }
+function reliefZumMuat() { reliefZumSkala = null; reliefZumSimpan(); reliefZumPasang(); }
 function reliefMasaDialog(w) {
   const sessions = (DB.settings.sessions && DB.settings.sessions.length) ? DB.settings.sessions
     : [{ nama: 'Semua kelas', masa: Object.fromEntries(DB.settings.times.map((t, i) => [i + 1, { mula: t.s, tamat: t.e }])) }];
@@ -5298,20 +5587,20 @@ function reliefUbahMasa(si, w, key, val) {
 
 /* ---------- Tiket + laporan + cetak ---------- */
 function reliefTiketHTML() {
-  const d = DB.relief.draft; if (!d || !d.rows.length) return '<p class="muted">Belum ada guru ganti dipilih.</p>';
+  const d = reliefState().draft; if (!d || !d.rows.length) return '<p class="muted">Belum ada guru ganti dipilih.</p>';
   const kumpul = reliefKumpul(d.rows);
   const tarikh = reliefLabelTarikh(d.tarikh).penuh;
   const e = Object.entries(kumpul);
   if (!e.length) return '<p class="muted">Belum ada guru ganti dipilih.</p>';
   return e.map(([g, l]) => `<div class="tiket">${reliefKepalaHTML()}<div class="tiket-badan"><div class="kepala">TIKET RELIEF · ${esc(tarikh)}</div>
     <div class="tiket-nama">${esc(namaGuru(g))}</div>
-    <table><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Ganti</th></tr>${l.map(b => `<tr><td><b>${b.waktu}</b><span class="masa">${esc(reliefMasaWaktu(b.waktu, b.kelas))}</span></td><td>${esc(b.kelas)}</td><td>${esc(b.subjek)}</td><td>${esc(namaGuru(b.guruAsal))}</td></tr>`).join('')}</table>
+    <table><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Ganti</th></tr>${l.map(b => `<tr><td><b>${b.waktu}</b><span class="masa">${esc(reliefMasaWaktu(b.waktu, b.kelas))}</span></td><td>${esc(b.kelas)}${b.bilik ? '<br><small>' + esc(b.bilik) + '</small>' : ''}</td><td>${esc(b.subjek)}</td><td>${esc(namaGuru(b.guruAsal))}</td></tr>`).join('')}</table>
     <div class="ttd"><span><span class="tiket-bil">${l.length}</span> waktu</span><span>T/T: ________________</span></div></div></div>`).join('');
 }
 function reliefLaporanHTML() {
-  const d = DB.relief.draft; if (!d) return '';
+  const d = reliefState().draft; if (!d) return '';
   const L = reliefLabelTarikh(d.tarikh);
-  const rows = d.rows.map(r => `<tr><td><b>W${r.waktu}</b></td><td>${esc(r.kelas)}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><b>${esc(namaGuru(r.pengganti) || '—')}</b></td></tr>`).join('');
+  const rows = d.rows.map(r => `<tr><td><b>W${r.waktu}</b>${reliefMasaWaktu(r.waktu, r.kelas) ? '<br><small>' + esc(reliefMasaWaktu(r.waktu, r.kelas)) + '</small>' : ''}</td><td>${esc(r.kelas)}${r.bilik ? '<br><small>' + esc(r.bilik) + '</small>' : ''}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><b>${esc(namaGuru(r.pengganti) || '—')}</b></td></tr>`).join('');
   return reliefKepalaHTML() + `<h2 style="text-align:center;letter-spacing:.2em">JADUAL RELIEF GURU — ${esc(L.penuh.toUpperCase())}</h2><table class="lap"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru Tidak Hadir</th><th>Pengganti</th></tr>${rows}</table>`;
 }
 const RELIEF_CETAK_CSS = 'body{font-family:sans-serif;color:#000;margin:16px}'
@@ -5335,8 +5624,8 @@ function reliefBukaCetak(judul, isiHtml) {
   w.document.write(`<html><head><title>${esc(judul)}</title><style>${RELIEF_CETAK_CSS}</style></head><body>${isiHtml}<script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close(); return true;
 }
-function reliefCetakLaporan() { const d = DB.relief.draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk dicetak.'); reliefBukaCetak('Jadual Relief ' + d.tarikh, reliefLaporanHTML()); }
-function reliefCetakTiket() { const d = DB.relief.draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk dicetak.'); reliefBukaCetak('Tiket Relief ' + d.tarikh, `<div class="tiket-grid">${reliefTiketHTML()}</div>`); }
+function reliefCetakLaporan() { const d = reliefState().draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk dicetak.'); reliefSahkanBelum(() => reliefBukaCetak('Jadual Relief ' + d.tarikh, reliefLaporanHTML())); }
+function reliefCetakTiket() { const d = reliefState().draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk dicetak.'); reliefSahkanBelum(() => reliefBukaCetak('Tiket Relief ' + d.tarikh, `<div class="tiket-grid">${reliefTiketHTML()}</div>`)); }
 
 /* ---------- Gambar tiket (kanvas, klon app asal) ---------- */
 function reliefRR(x, a, b, w, h, r) {
@@ -5347,7 +5636,7 @@ function reliefRR(x, a, b, w, h, r) {
 function reliefJanaGambar() {
   reliefGambarBlob = null;
   try {
-    const d = DB.relief.draft; if (!d || !d.rows.length) return false;
+    const d = reliefState().draft; if (!d || !d.rows.length) return false;
     const kumpul = reliefKumpul(d.rows); const e = Object.entries(kumpul); if (!e.length) return false;
     const lg = reliefKepala().logo;
     if (lg && (!reliefLogoImg || reliefLogoImg.src !== lg)) { reliefLogoImg = new Image(); reliefLogoImg.onload = () => reliefJanaGambar(); reliefLogoImg.src = lg; return false; }
@@ -5398,30 +5687,32 @@ function reliefJanaGambar() {
     return true;
   } catch (err) { reliefGambarBlob = null; return false; }
 }
-function reliefMuatGambar() {
+function reliefMuatGambar() { reliefSahkanBelum(() => reliefMuatGambarLaksana()); }
+function reliefMuatGambarLaksana() {
   if (!reliefGambarBlob) return toast('Tiada tiket relief untuk dijadikan gambar — tekan Susun Automatik dahulu.');
   const u = URL.createObjectURL(reliefGambarBlob), a = document.createElement('a');
   a.href = u; a.download = reliefGambarNama; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
-async function reliefKongsiGambar() {
+function reliefKongsiGambar() { reliefSahkanBelum(() => reliefKongsiGambarLaksana()); }
+async function reliefKongsiGambarLaksana() {
   if (!reliefGambarBlob) return toast('Tiada tiket relief untuk dijadikan gambar — tekan Susun Automatik dahulu.');
   const f = new File([reliefGambarBlob], reliefGambarNama, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f], title: reliefGambarNama.replace('.png', ''), text: 'Jadual Relief ' + reliefLabelTarikh(DB.relief.draft.tarikh).penuh }); return; }
+    try { await navigator.share({ files: [f], title: reliefGambarNama.replace('.png', ''), text: 'Jadual Relief ' + reliefLabelTarikh(reliefState().draft.tarikh).penuh }); return; }
     catch (err) { if (err.name === 'AbortError') return; }
   }
-  reliefMuatGambar(); toast('Peranti ini tidak menyokong kongsi terus — gambar dimuat turun.');
+  reliefMuatGambarLaksana(); toast('Peranti ini tidak menyokong kongsi terus — gambar dimuat turun.');
 }
 
 /* ---------- WhatsApp: teks kumpulan + kad setiap guru ---------- */
 function reliefTeksWAKumpulan() {
-  const d = DB.relief.draft; if (!d || !d.rows.length) return '';
+  const d = reliefState().draft; if (!d || !d.rows.length) return '';
   const K = reliefKepala(), L = reliefLabelTarikh(d.tarikh), kumpul = reliefKumpul(d.rows);
   let t = `🏫 *${(K.sekolah || 'SISTEM RELIEF GURU').toUpperCase()}*\n━━━━━━━━━━━━━━\n📅 *RELIEF · ${L.penuh.toUpperCase()}*\n━━━━━━━━━━━━━━\n`;
   Object.entries(kumpul).sort(([a], [b]) => a.localeCompare(b)).forEach(([g, l]) => {
     t += `\n👤 *${namaGuru(g).toUpperCase()}*\n`;
-    l.forEach(b => { t += `   ▸ W${b.waktu}${reliefMasaWaktu(b.waktu, b.kelas) ? ' (' + reliefMasaWaktu(b.waktu, b.kelas) + ')' : ''} · ${b.kelas} · ${b.subjek}\n`; });
+    l.forEach(b => { t += `   ▸ W${b.waktu}${reliefMasaWaktu(b.waktu, b.kelas) ? ' (' + reliefMasaWaktu(b.waktu, b.kelas) + ')' : ''} · ${b.kelas}${b.bilik ? ' · ' + b.bilik : ''} · ${b.subjek}\n`; });
   });
   const kosong = d.rows.filter(b => !b.pengganti);
   if (kosong.length) {
@@ -5431,14 +5722,15 @@ function reliefTeksWAKumpulan() {
   t += '\n━━━━━━━━━━━━━━\nTerima kasih cikgu 🙏';
   return t;
 }
-function reliefSalinWA() {
+function reliefSalinWA() { reliefSahkanBelum(() => reliefSalinWALaksana()); }
+function reliefSalinWALaksana() {
   const t = reliefTeksWAKumpulan(); if (!t) return toast('Tiada relief untuk dikongsi.');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('📋 Disalin! Tampal dalam WhatsApp.')).catch(() => prompt('Salin teks ini:', t));
   else prompt('Salin teks ini:', t);
 }
 function reliefTelNormal(n) { n = String(n || '').replace(/\D/g, ''); if (!n) return ''; if (n.startsWith('0')) n = '6' + n; else if (!n.startsWith('6')) n = '60' + n; return n; }
 function reliefKadWA(g, l, jenis) {
-  const K = reliefKepala(), L = reliefLabelTarikh(reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || new Date().toISOString().slice(0, 10));
+  const K = reliefKepala(), L = reliefLabelTarikh(reliefDateSel || (reliefState().draft && reliefState().draft.tarikh) || new Date().toISOString().slice(0, 10));
   const sek = (K.sekolah || 'Sistem Relief Guru').toUpperCase();
   const sapaan = () => { const h = new Date().getHours(); return h < 12 ? 'Selamat pagi' : h < 15 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; };
   let t = `🏫 *${sek}*\n`;
@@ -5451,10 +5743,11 @@ function reliefKadWA(g, l, jenis) {
 }
 function reliefWACap(l) { return l.map(b => b.waktu + '|' + b.kelas + '|' + b.subjek).sort().join(';'); }
 const RELIEF_WA_KEY = 'dt-relief-wa';
-function reliefWABaca() { if (demoMode) return reliefWAMem; try { return JSON.parse(localStorage.getItem(RELIEF_WA_KEY)) || {}; } catch (e) { return {}; } }
-function reliefWATulis(r) { if (demoMode) { reliefWAMem = r; return; } try { localStorage.setItem(RELIEF_WA_KEY, JSON.stringify(r)); } catch (e) {} }
+function reliefWAKey() { return reliefSumber() === 'failjadual' ? RELIEF_WA_KEY + '-failjadual:' + reliefKodKunci() : RELIEF_WA_KEY; }
+function reliefWABaca() { if (demoMode) return reliefWAMem; try { return JSON.parse(localStorage.getItem(reliefWAKey())) || {}; } catch (e) { return {}; } }
+function reliefWATulis(r) { if (demoMode) { reliefWAMem = r; return; } try { localStorage.setItem(reliefWAKey(), JSON.stringify(r)); } catch (e) {} }
 function reliefWASediakan() {
-  const d = DB.relief.draft; const tarikh = reliefDateSel || (d && d.tarikh) || '';
+  const d = reliefState().draft; const tarikh = reliefDateSel || (d && d.tarikh) || '';
   const rek = reliefWABaca(), lama = rek[tarikh] || {};
   const kumpul = d ? reliefKumpul(d.rows) : {};
   reliefWAAntrian = [];
@@ -5464,12 +5757,12 @@ function reliefWASediakan() {
   return reliefWAAntrian;
 }
 function reliefWARecod(x) {
-  const tarikh = reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || '';
+  const tarikh = reliefDateSel || (reliefState().draft && reliefState().draft.tarikh) || '';
   const r = reliefWABaca(); r[tarikh] = r[tarikh] || {}; r[tarikh][x.g] = x.c;
   Object.keys(r).sort().slice(0, -14).forEach(k => delete r[k]);
   reliefWATulis(r); x.jenis = 'sama'; x.dihantar = true;
 }
-function reliefTelGuru(short) { const t = DB.teachers.find(t => t.short === short); return reliefTelNormal(t && t.tel); }
+function reliefTelGuru(short) { return reliefTelNormal(reliefTelAsal(short)); }
 function reliefWAHantar(i) {
   const x = reliefWAAntrian[i]; if (!x) return false;
   const n = reliefTelGuru(x.g);
@@ -5478,8 +5771,9 @@ function reliefWAHantar(i) {
   window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(reliefKadWA(x.g, x.l, jenis)), '_blank');
   reliefWARecod(x); reliefWADialogSegar(); return true;
 }
-function reliefWADialog() {
-  const d = DB.relief.draft; if (!d || !d.rows.length) return toast('Tiada relief untuk dihantar.');
+function reliefWADialog() { reliefSahkanBelum(() => reliefWADialogLaksana()); }
+function reliefWADialogLaksana() {
+  const d = reliefState().draft; if (!d || !d.rows.length) return toast('Tiada relief untuk dihantar.');
   reliefWASediakan();
   openModal(`<h3>💬 Hantar Kad Relief</h3><p class="muted" id="waInfo"></p><div id="waSenarai"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="waMulaBtn" onclick="reliefWAHantarSeterusnya()">🚀 Hantar Seterusnya</button><button class="btn" onclick="reliefWAPratonton()">👁️ Pratonton</button><button class="btn" onclick="closeModal()">Tutup</button></div><pre id="waPra" class="wa-pra" hidden></pre>`);
   reliefWADialogSegar();
@@ -5509,6 +5803,10 @@ function reliefTelCiptaPin(pin) { if (!/^\d{4,8}$/.test(String(pin || ''))) retu
 function reliefTelKunci() { reliefTelBuka = false; render(); toast('🔒 Nombor telefon dikunci.'); }
 function reliefTelUbah(short, val) {
   if (!reliefTelBuka) return toast('Nombor dikunci — tekan Buka dengan PIN dahulu.');
+  if (reliefSumber() === 'failjadual') {
+    reliefMuatFail(); _reliefFailState.tel = _reliefFailState.tel || {};
+    _reliefFailState.tel[short] = String(val || '').trim(); reliefSimpanFailState(); return;
+  }
   const t = DB.teachers.find(t => t.short === short); if (!t) return;
   t.tel = String(val || '').trim(); save();
 }
@@ -5552,10 +5850,10 @@ function reliefTelTukarPinDialog() {
 
 /* ---------- Statistik + rekod lepas + backup/pulih ---------- */
 function reliefStatHTML() {
-  const r = DB.relief.rekod || [], tarikh = reliefDateSel || (DB.relief.draft && DB.relief.draft.tarikh) || '';
+  const r = reliefState().rekod || [], tarikh = reliefDateSel || (reliefState().draft && reliefState().draft.tarikh) || '';
   const c = {}, hari = {};
   r.forEach(x => { if (!x.pengganti) return; if (x.tarikh === tarikh) hari[x.pengganti] = (hari[x.pengganti] || 0) + 1; c[x.pengganti] = (c[x.pengganti] || 0) + 1; });
-  DB.teachers.forEach(t => { c[t.short] = c[t.short] || 0; });
+  buildReliefData().guru.forEach(g => { c[g.singkat] = c[g.singkat] || 0; });
   const e = Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   if (!e.length) return '<p class="muted">Belum ada rekod.</p>';
   const max = Math.max(1, ...e.map(x => x[1]));
@@ -5567,32 +5865,37 @@ function reliefResetStat() {
 function reliefResetStatLaksana() {
   const v = ($('#relResetInput') || {}).value || '';
   if (v !== 'RESET') { toast('Reset dibatalkan — taip RESET untuk sahkan.'); return; }
-  DB.relief.rekod = []; DB.relief.draft = null; reliefSlotAktif = null; save(); closeModal();
+  reliefState().rekod = []; reliefState().draft = null; reliefSlotAktif = null; save(); closeModal();
   if (!demoMode) reliefSimpanSheet().catch(() => {});
   render(); toast('🗑️ Statistik relief telah direset.');
 }
 function reliefRekodLepasHTML() {
   const byDate = {};
-  (DB.relief.rekod || []).forEach(r => { (byDate[r.tarikh] = byDate[r.tarikh] || []).push(r); });
+  (reliefState().rekod || []).forEach(r => { (byDate[r.tarikh] = byDate[r.tarikh] || []).push(r); });
   const dates = Object.keys(byDate).sort().reverse();
   if (!dates.length) return '<p class="muted">Belum ada rekod.</p>';
   return dates.map(d => `<div class="row" style="justify-content:space-between"><span><b>${esc(d)}</b> · ${byDate[d].length} slot · ${new Set(byDate[d].map(r => r.pengganti)).size} guru ganti</span><span><button class="btn sm" onclick="reliefLihatRekod('${esc(d)}')">Lihat</button> <button class="btn sm danger" onclick="reliefBuangRekod('${esc(d)}')">Buang</button></span></div>`).join('');
 }
 function reliefLihatRekod(d) {
-  const rows = (DB.relief.rekod || []).filter(r => r.tarikh === d).sort((a, b) => a.waktu - b.waktu);
+  const rows = (reliefState().rekod || []).filter(r => r.tarikh === d).sort((a, b) => a.waktu - b.waktu);
   openModal(`<h3>📅 Rekod relief ${esc(d)}</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru Asal</th><th>Pengganti</th></tr>${rows.map(r => `<tr><td>W${r.waktu}</td><td>${esc(r.kelas)}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><b>${esc(namaGuru(r.pengganti) || '—')}</b></td></tr>`).join('')}</table></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" onclick="closeModal()">Tutup</button></div>`);
 }
 function reliefBuangRekod(d) {
   if (!confirm('Buang rekod relief ' + d + '?')) return;
-  DB.relief.rekod = (DB.relief.rekod || []).filter(r => r.tarikh !== d);
-  save(); if (!demoMode) reliefSimpanSheet().catch(() => {});
+  reliefState().rekod = (reliefState().rekod || []).filter(r => r.tarikh !== d);
+  save(); if (!demoMode && reliefSumber() === 'semasa') reliefSimpanSheet().catch(() => {});
   render(); toast('Rekod ' + d + ' dibuang.');
 }
 function reliefBackupJSON() {
-  return { jenis: 'digital-timetable-relief', versi: 1, kod: DB.settings.kodSekolah, tarikh: new Date().toISOString().slice(0, 10),
+  reliefMuatFail();
+  return { jenis: 'digital-timetable-relief', versi: 2, kod: DB.settings.kodSekolah, tarikh: new Date().toISOString().slice(0, 10),
+    sumber: reliefSumber(),
     relief: JSON.parse(JSON.stringify(DB.relief)), kepalaSurat: JSON.parse(JSON.stringify(DB.settings.kepalaSurat || {})),
     telefon: Object.fromEntries(DB.teachers.map(t => [t.short, t.tel || ''])),
-    times: DB.settings.times, sessions: DB.settings.sessions || [] };
+    times: DB.settings.times, sessions: DB.settings.sessions || [],
+    designJadual: DB.settings.cetakan.designJadual, warnaDesign: DB.settings.cetakan.warnaDesign || {},
+    failJadual: _reliefFailData ? { data: JSON.parse(JSON.stringify(_reliefFailData)), meta: _reliefFailMeta || {},
+      state: JSON.parse(JSON.stringify(_reliefFailState || reliefStateKosong())) } : null };
 }
 function reliefBackup() {
   download('backup-relief-' + (DB.settings.kodSekolah || 'sekolah') + '-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(reliefBackupJSON(), null, 2), 'application/json');
@@ -5602,13 +5905,23 @@ function reliefPulihJSON(j) {
   if (!j || (j.jenis && j.jenis !== 'digital-timetable-relief') || !j.relief) throw new Error('Fail backup relief tidak sah.');
   if (j.kod && DB.settings.kodSekolah && j.kod !== DB.settings.kodSekolah) throw new Error('Backup ini untuk sekolah ' + j.kod + ', bukan ' + DB.settings.kodSekolah + '.');
   const sesiKekal = DB.settings.sessions;
-  DB.relief = { freeze: j.relief.freeze || [], status: j.relief.status || {}, rekod: j.relief.rekod || [], draft: null };
+  DB.relief = { freeze: j.relief.freeze || [], status: j.relief.status || {}, rekod: j.relief.rekod || [], draft: null, sumber: j.sumber || 'semasa' };
   if (j.kepalaSurat) DB.settings.kepalaSurat = j.kepalaSurat;
   if (j.telefon) DB.teachers.forEach(t => { if (j.telefon[t.short] !== undefined) t.tel = j.telefon[t.short]; });
   if (Array.isArray(j.times) && j.times.length) DB.settings.times = j.times;
   if (Array.isArray(j.sessions) && j.sessions.length) DB.settings.sessions = j.sessions;
   else if (sesiKekal && sesiKekal.length) DB.settings.sessions = sesiKekal;
-  reliefSlotAktif = null; normalize(); save(); render();
+  if (j.designJadual) DB.settings.cetakan.designJadual = j.designJadual;
+  if (j.warnaDesign) DB.settings.cetakan.warnaDesign = j.warnaDesign;
+  reliefMuatFail();
+  if (j.failJadual && j.failJadual.data) {
+    _reliefFailData = ReliefEngine.normalizeTimetable(j.failJadual.data);
+    _reliefFailMeta = j.failJadual.meta || {};
+    _reliefFailState = { ...reliefStateKosong(), ...(j.failJadual.state || {}) };
+    reliefSimpanFailData(); reliefSimpanFailState();
+  }
+  try { localStorage.setItem(reliefSumberKey(), (j.sumber === 'failjadual' && _reliefFailData) ? 'failjadual' : 'semasa'); } catch (e) {}
+  reliefSlotAktif = null; _jadualPratonton = []; normalize(); save(); render();
 }
 function reliefPulihFail(input) {
   const f = input.files && input.files[0]; if (!f) return;
@@ -5617,6 +5930,421 @@ function reliefPulihFail(input) {
   r.readAsText(f); input.value = '';
 }
 
+/* =========================================================
+   v46 — JADUAL GURU / KELAS / BILIK KHAS + 21 DESIGN
+   (helaianJadual + design Jadual Ganti Pro; data ikut sumber
+   relief aktif: jadual semasa atau fail jadual)
+   ========================================================= */
+var DATA_JADUAL = null, _jadualPratonton = [];
+function jadualData() { DATA_JADUAL = buildReliefData(); return DATA_JADUAL; }
+function jadualKepala() {
+  const c = DB.settings.cetakan || {};
+  return { logo: c.logoSekolah || '', sekolah: c.namaSekolah || '' };
+}
+const SENARAI_DESIGN_JADUAL = [
+  ['pelangi','🌈 Pelangi Ceria'],['lautan','🌊 Lautan Biru'],['matahari','☀️ Matahari Jingga'],
+  ['rimba','🌿 Rimba Hijau'],['gulagula','🍭 Gula-gula Pink'],['hitamputih','⬛ Hitam Putih'],
+  ['abstrak','🔷 Abstrak Berani'],['gelombang','〰️ Gelombang Laut'],['angkasa','🚀 Angkasa Ungu'],
+  ['komik','💥 Komik Pop'],['emas','👑 Emas Diraja'],['sijil','📜 Sijil Klasik'],
+  ['akhbar','📰 Akhbar Retro'],['tiket','🎟️ Tiket Panggung'],['puzzle','🧩 Puzzle Ceria'],
+  ['batik','🪡 Batik Canting'],['kawalan','🕹️ Bilik Kawalan'],['papanhitam','🏫 Papan Hitam'],
+  ['catair','🎨 Cat Air Pastel'],['sukan','🏆 Sukan Juara'],['islam','🕌 Islamik Geometrik']
+];
+const SWATCH_WARNA_JADUAL = ['#ff3b6b','#0369a1','#dc2626','#166534','#a21caf','#111111','#f59e0b','#0d9488','#7c3aed','#db2777'];
+function jadualDesignHTML(data) {
+  const bilik = (data.bilikSenarai && data.bilikSenarai.length) ? data.bilikSenarai
+    : [...new Set((data.slotJadual || []).map(k => k.bilik).filter(Boolean))];
+  return `<div class="card"><h3>🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design</h3>
+    <p class="muted">Jadual dibina daripada sumber aktif di atas (<b>${reliefSumber() === 'failjadual' ? 'fail jadual' : 'jadual semasa app ini'}</b>). Pilih jenis dan nama, tukar design/warna, pratonton, kemudian Simpan PDF (A4 melintang, satu jadual satu muka).</p>
+    <div class="row">
+      <select id="jdJenis" onchange="jadualTukarJenis(this.value)" aria-label="Jenis jadual">
+        <option value="guru">Jadual Guru</option><option value="kelas">Jadual Kelas</option><option value="bilik">Jadual Bilik Khas</option>
+      </select>
+      <select id="jdPilih" onchange="jadualTukarPilihan()" aria-label="Pilih guru, kelas atau bilik" style="flex:1;min-width:180px"></select>
+      <button class="btn" onclick="jadualPratontonPilihan()">👁️ Pratonton</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="jdBtnDesign" aria-expanded="false" onclick="jadualTogolDesign()">🎨 Design &amp; Warna</button>
+      <button class="btn" onclick="jadualSemua('guru')">👥 Semua Guru</button>
+      <button class="btn" onclick="jadualSemua('kelas')">🏫 Semua Kelas</button>
+      <button class="btn" onclick="jadualSemua('bilik')">🚪 Semua Bilik Khas</button>
+    </div>
+    <div id="jdPanelDesign" hidden style="margin-top:12px">
+      <div class="row"><label>Design <select id="jdDesign" onchange="jadualTukarDesign(this.value)">
+        ${SENARAI_DESIGN_JADUAL.map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}
+      </select></label>
+      <label>Warna templet <input type="color" id="jdWarna" oninput="jadualTetapkanWarna(this.value)"></label>
+      <button class="btn" onclick="jadualTetapkanWarna('')">↺ Warna asal</button></div>
+      <div class="row" style="margin-top:8px">${SWATCH_WARNA_JADUAL.map(w => `<button class="swatch" style="background:${w}" title="Warna ${w}" onclick="jadualTetapkanWarna('${w}')"></button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><label class="btn" style="cursor:pointer">🖼️ Logo sekolah pada jadual<input type="file" id="jdLogo" accept="image/*" style="display:none" onchange="jadualLogoUbah(this)"></label></div>
+    </div>
+    ${bilik.length ? '' : '<p class="muted" style="margin-top:10px">ℹ️ Tiada bilik khas dalam sumber jadual ini.</p>'}
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri" id="jdBtnPDF" onclick="jadualSimpanPDF()" disabled>📄 Simpan PDF</button>
+      <button class="btn" id="jdBtnPDFBerasingan" onclick="jadualSimpanPDFBerasingan()" disabled>📄 Simpan PDF Berasingan</button>
+    </div>
+    <p class="muted" id="jdInfo">Pilih guru, kelas atau bilik khas untuk pratonton.</p>
+    <div id="pratontonJadual" hidden></div>
+  </div>`;
+}
+function jadualSegarPratonton() {
+  if (_jadualPratonton.length) pratontonJadual(_jadualPratonton[0].jenis, _jadualPratonton.map(x => x.id), false);
+}
+function jadualTogolDesign() {
+  const p = document.getElementById('jdPanelDesign'); if (!p) return;
+  p.hidden = !p.hidden;
+  const b = document.getElementById('jdBtnDesign');
+  if (b) b.setAttribute('aria-expanded', String(!p.hidden));
+}
+function jadualTukarJenis(jenis) {
+  isiPilihanJadual();
+  const sel = document.getElementById('jdPilih');
+  if (jenis === 'bilik' && !(sel && sel.value)) { toast('Tiada bilik khas dalam sumber jadual ini'); return; }
+  if (sel && sel.value) pratontonJadual(jenis, [sel.value]);
+}
+function jadualTukarPilihan() {
+  const jenis = document.getElementById('jdJenis').value;
+  const id = document.getElementById('jdPilih').value;
+  if (id) pratontonJadual(jenis, [id]);
+}
+function jadualPratontonPilihan() { jadualTukarPilihan(); }
+function jadualSemua(jenis) {
+  const data = jadualData();
+  document.getElementById('jdJenis').value = jenis; isiPilihanJadual();
+  const ids = jenis === 'guru' ? data.guru.map(g => g.singkat)
+    : jenis === 'bilik' ? senaraiBilikJadual() : senaraiKelasJadual();
+  if (jenis === 'bilik' && !ids.length) return toast('Tiada bilik khas dalam sumber jadual ini');
+  if (!ids.length) return toast('Tiada data untuk jadual ini dalam sumber semasa.');
+  pratontonJadual(jenis, ids);
+}
+function jadualTukarDesign(v) {
+  DB.settings.cetakan.designJadual = v; save(); lukisPilihDesign(); jadualSegarPratonton();
+}
+function jadualTetapkanWarna(w) {
+  DB.settings.cetakan.warnaDesign = DB.settings.cetakan.warnaDesign || {};
+  if (w) DB.settings.cetakan.warnaDesign[designJadual()] = w;
+  else delete DB.settings.cetakan.warnaDesign[designJadual()];
+  save(); lukisPilihDesign(); jadualSegarPratonton();
+}
+function jadualLogoUbah(input) {
+  const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const m = 240, sk = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * sk); c.height = Math.round(im.height * sk);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    DB.settings.cetakan.logoSekolah = c.toDataURL('image/png'); save(); jadualSegarPratonton();
+    toast('✅ Logo sekolah disimpan');
+  }; im.src = r.result; };
+  r.readAsDataURL(f);
+}
+function jadualSimpanPDF() {
+  if (!_jadualPratonton.length) return toast('Pratonton jadual dahulu.');
+  const tajuk = _jadualPratonton.length === 1 ? namaFailPdf(_jadualPratonton[0]) : namaFailPdf(null);
+  cetakHelaian([...document.querySelectorAll('#pratontonJadual .helaian')], tajuk);
+}
+function jadualSimpanPDFBerasingan() {
+  if (!_jadualPratonton.length) return toast('Pratonton jadual dahulu.');
+  const helaian = [...document.querySelectorAll('#pratontonJadual .helaian')];
+  let i = 0;
+  const seterusnya = () => {
+    if (i >= helaian.length) { toast('✅ Siap simpan ' + helaian.length + ' PDF berasingan'); return; }
+    const item = _jadualPratonton[i];
+    toast('📄 PDF ' + (i + 1) + '/' + helaian.length + ': ' + namaFailPdf(item));
+    cetakHelaian([helaian[i]], namaFailPdf(item), () => { i++; setTimeout(seterusnya, 500); });
+  };
+  seterusnya();
+}
+function jadualPanelMula() {
+  if (!document.getElementById('jdJenis')) return;
+  jadualData(); isiPilihanJadual(); lukisPilihDesign();
+  const kotak = document.getElementById('pratontonJadual');
+  if (_jadualPratonton.length && kotak) {
+    kotak.innerHTML = _jadualPratonton.map(x => helaianJadual(x.jenis, x.id)).join('');
+    kotak.hidden = false; fitHelaian(kotak); muatLebarPratonton();
+    const b1 = document.getElementById('jdBtnPDF'), b2 = document.getElementById('jdBtnPDFBerasingan');
+    if (b1) b1.disabled = false; if (b2) b2.disabled = false;
+    const info = document.getElementById('jdInfo');
+    if (info) info.textContent = 'Pratonton ' + _jadualPratonton.length + ' jadual — tekan Simpan PDF. Dalam tetingkap PDF pilih “Save as PDF”, A4, melintang (landscape).';
+  }
+}
+/* ===== v46: analisis bawah matrik + popup kad belum relief ===== */
+function reliefAnalisisHTML(ctx) {
+  const st = reliefState();
+  const draft = st.draft && st.draft.tarikh === ctx.date ? st.draft : null;
+  if (!ctx.absent.length && !draft) return '';
+  const rows = draft ? draft.rows : [];
+  const belum = rows.filter(r => !r.pengganti);
+  const beban = {};
+  rows.forEach(r => { if (r.pengganti) beban[r.pengganti] = (beban[r.pengganti] || 0) + 1; });
+  const senaraiBeban = Object.entries(beban).sort((a, b) => b[1] - a[1])
+    .map(([g, n]) => `${esc(namaGuru(g))} (${esc(g)}): <b>${n}</b>`).join(' · ');
+  return `<div class="rel-analisis"><h4>📊 Analisis relief ${esc(ctx.day)} ${esc(reliefTarikhBM(ctx.date))}</h4>
+    <p>${ctx.absent.length} guru tidak hadir · ${rows.length} waktu perlu relief · <b>${rows.length - belum.length} sudah ada ganti</b> · <b>${belum.length} belum ada ganti</b>.</p>
+    ${ctx.absent.length ? `<p>Tidak hadir: ${ctx.absent.map(g => `${esc(namaGuru(g))} (${esc(g)})${ctx.status[g] && ctx.status[g].reason ? ' — ' + esc(ctx.status[g].reason) : ''}`).join('; ')}</p>` : ''}
+    ${belum.length ? `<p>⚠️ Belum ada ganti: ${belum.map(r => `Waktu ${r.waktu} ${esc(r.kelas)} ${esc(r.subjek)} (asal ${esc(r.guruAsal)})`).join('; ')}</p>` : (rows.length ? '<p>✅ Semua waktu sudah ada pengganti.</p>' : '')}
+    ${senaraiBeban ? `<p>Beban relief hari ini: ${senaraiBeban}</p>` : ''}
+  </div>`;
+}
+function reliefBelumGanti() {
+  const st = reliefState();
+  const dateStr = reliefTarikhSemasa();
+  const draft = st.draft && st.draft.tarikh === dateStr ? st.draft : null;
+  return draft ? draft.rows.filter(r => !r.pengganti) : [];
+}
+function reliefSahkanBelum(teruskan) {
+  const belum = reliefBelumGanti();
+  if (!belum.length) { teruskan(); return; }
+  openModal(`<h3>⚠️ Masih ada ${belum.length} waktu belum ada pengganti</h3>
+    <p class="muted">${belum.map(r => `Waktu ${r.waktu} · ${esc(r.kelas)} · ${esc(r.subjek)} (asal ${esc(namaGuru(r.guruAsal))})`).join('<br>')}</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" onclick="reliefPergiBelum()">Pergi ke kad belum relief</button>
+      <button class="btn" id="relTerusBelum">Teruskan juga</button>
+      <button class="btn" onclick="closeModal()">Batal</button>
+    </div>`);
+  document.getElementById('relTerusBelum').onclick = () => { closeModal(); teruskan(); };
+}
+function reliefPergiBelum() {
+  closeModal();
+  const kad = document.querySelector('#relGrid .rel-perlu[data-belum="1"]');
+  if (kad) {
+    kad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    kad.classList.add('rel-serlah');
+    setTimeout(() => kad.classList.remove('rel-serlah'), 2400);
+  } else toast('Kad belum relief tidak dijumpai dalam grid.');
+}
+const PALET_SUBJEK=['#e8f1fc','#fdeeda','#e6f6ec','#fde8f1','#efe9fb','#e2f5f5','#fdf6da','#f3e9e2','#e9eefb','#fdeaea'];
+function warnaSubjek(sj){let h=0;for(const c of String(sj))h=(h*31+c.charCodeAt(0))>>>0;return PALET_SUBJEK[h%PALET_SUBJEK.length];}
+function slotJadualData(){return (DATA_JADUAL&&DATA_JADUAL.slotJadual&&DATA_JADUAL.slotJadual.length)?DATA_JADUAL.slotJadual:(DATA_JADUAL?DATA_JADUAL.kelas:[]);}
+function senaraiKelasJadual(){
+ if(DATA_JADUAL&&DATA_JADUAL.kelasSenarai&&DATA_JADUAL.kelasSenarai.length)return DATA_JADUAL.kelasSenarai;
+ return [...new Set(slotJadualData().map(k=>k.kelas.split(' (')[0].split(', ')[0]))].sort();
+}
+function senaraiBilikJadual(){
+ if(DATA_JADUAL&&DATA_JADUAL.bilikSenarai&&DATA_JADUAL.bilikSenarai.length)return DATA_JADUAL.bilikSenarai;
+ return [...new Set(slotJadualData().map(k=>k.bilik).filter(Boolean))].sort();
+}
+function isiPilihanJadual(){ jadualData();
+ const jenis=document.getElementById('jdJenis').value,sel=document.getElementById('jdPilih');
+ if(!DATA_JADUAL){sel.innerHTML='';return;}
+ const item=jenis==='guru'?DATA_JADUAL.guru.map(g=>({id:g.singkat,label:g.nama+' ('+g.singkat+')'}))
+   :jenis==='bilik'?senaraiBilikJadual().map(k=>({id:k,label:k}))
+   :senaraiKelasJadual().map(k=>({id:k,label:k}));
+ const lama=sel.value;
+ sel.innerHTML=item.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+ if(item.some(x=>x.id===lama))sel.value=lama;
+}
+function selJadual(jenis,id){
+ // Peta hari|waktu -> {subjek, detail, kunci} ; guru bersama / kelas bergabung digabung dalam satu sel.
+ const peta=new Map();
+ const tambah=(hari,waktu,subjek,detail)=>{
+  const k=hari+'|'+waktu;
+  if(!peta.has(k))peta.set(k,new Map());
+  const dalam=peta.get(k);
+  if(!dalam.has(subjek))dalam.set(subjek,new Set());
+  if(detail)dalam.get(subjek).add(detail);
+ };
+ slotJadualData().forEach(k=>{
+  if(jenis==='guru'){ if(k.guru===id)tambah(k.hari,k.waktu,k.subjek,k.kelas+(k.bilik?' · '+k.bilik:'')); }
+  else if(jenis==='bilik'){ if(k.bilik===id)tambah(k.hari,k.waktu,k.subjek,[k.kelas,k.guru].filter(Boolean).join(' · ')); }
+  else if(k.kelas===id||k.kelas.startsWith(id+' (')){
+   const kumpulan=k.kelas===id?'':k.kelas.slice(id.length+2,-1).replace(/^PELAJAR\s+/i,'');
+   tambah(k.hari,k.waktu,k.subjek,[k.guru,kumpulan,k.bilik].filter(Boolean).join(' · '));
+  }
+ });
+ const hasil=new Map();
+ peta.forEach((dalam,k)=>{
+  const bahagian=[...dalam.entries()].map(([sj,det])=>({sj,dt:[...det].join(' / ')}));
+  hasil.set(k,{bahagian,kunci:bahagian.map(b=>b.sj+'|'+b.dt).join(';;')});
+ });
+ return hasil;
+}
+function helaianJadual(jenis,id){ jadualData();
+ const k=jadualKepala();
+ const sekolah=(DATA_JADUAL.sekolah||k.sekolah||'SEKOLAH').toUpperCase();
+ const sesi=DATA_JADUAL.tahun||'';
+ const guru=jenis==='guru'?DATA_JADUAL.guru.find(g=>g.singkat===id):null;
+ const tajukJenis=jenis==='guru'?'JADUAL GURU':jenis==='bilik'?'JADUAL BILIK KHAS':'JADUAL KELAS';
+ const nama=jenis==='guru'?(guru?guru.nama:id):id;
+ const sel=selJadual(jenis,id);
+ const lajur=[...new Set(Object.values(DATA_JADUAL.waktu||{}).flat())].sort((a,b)=>a-b);
+ const jumlahWaktu=[...sel.keys()].length;
+ const subjekAda=[...new Set([...sel.values()].flatMap(x=>x.bahagian.map(b=>b.sj)))].sort();
+ const namaSubjek={};(DATA_JADUAL.subjekSenarai||[]).forEach(x=>{namaSubjek[x.singkat]=x.nama;});
+ const namaGuru={};DATA_JADUAL.guru.forEach(g=>{namaGuru[g.singkat]=g.nama;});
+ const guruAda=jenis==='kelas'?[...new Set(slotJadualData().filter(x=>(x.kelas===id||x.kelas.startsWith(id+' ('))&&x.guru).map(x=>x.guru))].sort():jenis==='bilik'?[...new Set(slotJadualData().filter(x=>x.bilik===id&&x.guru).map(x=>x.guru))].sort():[];
+ // Label jadual bermasa dari fail jadual (cth. KARAKTER): print sahaja, bukan relief.
+ const adaRehatKad=[...sel.values()].some(x=>x.bahagian.some(b=>/REHAT/i.test(namaSubjek[b.sj]||b.sj)));
+ const namaLabelIkutTahun=label=>{
+  if(jenis!=='kelas')return label.nama;
+  const tahun=(id.match(/^(\d)/)||[])[1];
+  if(!tahun||!label.penuh)return label.nama;
+  for(const seg of label.penuh.split('/')){
+   const m=seg.match(/^\s*(.+?)\s*\(T([0-9 ]+)\)\s*$/i);
+   if(m&&m[2].replace(/\s/g,'').includes(tahun))return m[1].trim().toUpperCase();
+  }
+  return label.nama;
+ };
+ const labelUntukKelasIni=l=>{
+  if(/^REHAT$/i.test(l.nama)&&adaRehatKad)return false;
+  // Label rehat ikut tahun pada label penuh: REHAT TAHUN 1 hanya Tahun 1,
+  // REHAT TAHUN 2 & 3 hanya Tahun 2-3, REHAT TAHUN 4,5 & 6 hanya Tahun 4-6.
+  // Kelas PRA dan jadual guru tidak tunjuk label rehat tahun lain.
+  const m=(l.penuh||'').match(/TAHUN\s*([0-9,&\s]+)/i);
+  if(m&&/REHAT/i.test(l.nama)){
+   if(jenis!=='kelas')return false;
+   const tahunKelas=(id.match(/^(\d)/)||[])[1];
+   return !!tahunKelas&&m[1].replace(/[^0-9]/g,'').includes(tahunKelas);
+  }
+  return true;
+ };
+ const masaCetak=(jenis==='kelas'&&DATA_JADUAL.masaKelas&&DATA_JADUAL.masaKelas[id])||DATA_JADUAL.masa||{};
+ const labelCetak=((jenis==='kelas'&&DATA_JADUAL.labelMasaKelas&&DATA_JADUAL.labelMasaKelas[id])||DATA_JADUAL.labelJadual||[])
+  .filter(labelUntukKelasIni)
+  .map(l=>({...l,namaCetak:namaLabelIkutTahun(l)}));
+ const minitMasa=t=>{const[a,b]=String(t||'').split(':').map(Number);return a*60+(b||0);};
+ const lajurGabungan=[
+  ...lajur.map(w=>({jenis:'waktu',w,mula:minitMasa(masaCetak[w]?masaCetak[w].mula:'99:99')})),
+  ...labelCetak.map(l=>({jenis:'label',label:l,mula:minitMasa(l.mula)}))
+ ].sort((a,b)=>a.mula-b.mula||(a.jenis==='label'?-1:1));
+ let baris='',gridHtml='';
+ const selHtml=c=>{const rehat=c.bahagian.some(b=>/REHAT/i.test(namaSubjek[b.sj]||b.sj));const warna=rehat?'#fde68a':c.bahagian.length===1?warnaSubjek(c.bahagian[0].sj):'#f1f5fa';
+  return `style="background:${warna}">`+c.bahagian.map(b=>`<span class="sj">${esc(b.sj)}</span>${b.dt?`<span class="dt">${esc(b.dt)}</span>`:''}`).join('');};
+ if(lajur.length>13){
+  // Sekolah menengah banyak waktu: waktu jadi baris, hari jadi lajur.
+  const langkau=new Set();
+  lajurGabungan.forEach((item,wi)=>{
+   if(item.jenis==='label'){
+    baris+=`<tr><td class="hari">${esc(item.label.namaCetak)}<br><small>${esc(item.label.mula.replace(/^0/,''))}–${esc(item.label.tamat.replace(/^0/,''))}</small></td><td class="label-lajur" colspan="${DATA_JADUAL.hari.length}">${esc(item.label.penuh||item.label.namaCetak)}</td></tr>`;
+    return;
+   }
+   const w=item.w;
+   baris+=`<tr><td class="hari">${w}${masaCetak[w]?`<br><small>${esc(masaCetak[w].mula.replace(/^0/,''))}–${esc(masaCetak[w].tamat.replace(/^0/,''))}</small>`:''}</td>`;
+   DATA_JADUAL.hari.forEach(hari=>{
+    if(langkau.has(hari+'|'+w))return;
+    const c=sel.get(hari+'|'+w);
+    if(!c){baris+='<td></td>';return;}
+    let span=1;
+    while(wi+span<lajurGabungan.length&&lajurGabungan[wi+span].jenis==='waktu'&&lajurGabungan[wi+span].w===w+span){
+     const n=sel.get(hari+'|'+lajurGabungan[wi+span].w);
+     if(!n||n.kunci!==c.kunci)break;langkau.add(hari+'|'+lajurGabungan[wi+span].w);span++;
+    }
+    baris+=`<td rowspan="${span}" ${selHtml(c)}</td>`;
+   });
+   baris+='</tr>';
+  });
+  gridHtml=`<table class="jgrid transpos"><tr><th style="width:110px">WAKTU</th>${DATA_JADUAL.hari.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${baris}</table>`;
+ }else{
+ DATA_JADUAL.hari.forEach((hari,hi)=>{
+  baris+=`<tr><td class="hari">${esc(hari.toUpperCase())}</td>`;
+  for(let i=0;i<lajurGabungan.length;i++){
+   const item=lajurGabungan[i];
+   if(item.jenis==='label'){
+    if(hi===0)baris+=`<td class="label-lajur" rowspan="${DATA_JADUAL.hari.length}"><span>${esc(item.label.penuh||item.label.namaCetak)}</span></td>`;
+    continue;
+   }
+   const w=item.w,c=sel.get(hari+'|'+w);
+   if(!c){baris+='<td></td>';continue;}
+   let span=1;
+   while(i+span<lajurGabungan.length&&lajurGabungan[i+span].jenis==='waktu'&&lajurGabungan[i+span].w===w+span){
+    const n=sel.get(hari+'|'+lajurGabungan[i+span].w);
+    if(!n||n.kunci!==c.kunci)break;span++;
+   }
+   baris+=`<td colspan="${span}" ${selHtml(c)}</td>`;
+   i+=span-1;
+  }
+  baris+='</tr>';
+ });
+ }
+ const kepalaLajur=lajurGabungan.map(item=>item.jenis==='label'
+  ?`<th>${esc(item.label.namaCetak)}<small>${esc(item.label.mula.replace(/^0/,''))}–${esc(item.label.tamat.replace(/^0/,''))}</small></th>`
+  :`<th>${item.w}${masaCetak[item.w]?`<small>${esc(masaCetak[item.w].mula.replace(/^0/,''))}–${esc(masaCetak[item.w].tamat.replace(/^0/,''))}</small>`:''}</th>`).join('');
+ let ringkasanGuru='';
+ if(jenis==='guru'){
+  const kumpulan=new Map();
+  slotJadualData().filter(x=>x.guru===id).forEach(x=>{
+   if(!kumpulan.has(x.subjek))kumpulan.set(x.subjek,{subjek:x.subjek,waktu:new Set(),kelas:new Map()});
+   const r=kumpulan.get(x.subjek);
+   r.waktu.add(x.hari+'|'+x.waktu);
+   if(!r.kelas.has(x.kelas))r.kelas.set(x.kelas,new Set());
+   r.kelas.get(x.kelas).add(x.hari+'|'+x.waktu);
+  });
+  const senarai=[...kumpulan.values()].sort((a,b)=>a.subjek.localeCompare(b.subjek));
+  const barisR=senarai.map(r=>{
+   const kelas=[...r.kelas.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ms',{numeric:true}))
+     .map(([k,w])=>esc(k)+' ('+w.size+')').join(', ');
+   return `<tr><td><b>${esc(r.subjek)}</b>${namaSubjek[r.subjek]?' — '+esc(namaSubjek[r.subjek].toUpperCase()):''}</td><td>${kelas}</td><td><b>${r.waktu.size}</b></td></tr>`;
+  });
+  const tengah=Math.ceil(barisR.length/2);
+  const jadualR=b=>`<table><tr><th>MATA PELAJARAN</th><th>KELAS (WAKTU)</th><th>JUMLAH WAKTU</th></tr>${b.join('')}</table>`;
+  ringkasanGuru=`<div class="ringkasan-guru">${jadualR(barisR.slice(0,tengah))}${barisR.length>1?jadualR(barisR.slice(tengah)):''}</div>
+  <div class="ringkasan-guru" style="margin-top:0"><table><tr class="jumlah"><td>JUMLAH KESELURUHAN WAKTU MENGAJAR SEMINGGU</td><td></td><td>${jumlahWaktu} WAKTU</td></tr></table></div>`;
+ }
+ const barisLegenda=(senarai,nama)=>senarai.map(k=>`<tr><td class="singkatan">${esc(k)}</td><td>${esc((nama[k]||k).toUpperCase())}</td></tr>`);
+ const jadualLegenda=(tajuk,baris,lajur=3)=>{if(!baris.length)return'';const t=Math.ceil(baris.length/lajur);let jadual='';for(let i=0;i<lajur;i++)jadual+=`<table>${baris.slice(i*t,(i+1)*t).join('')}</table>`;return `<div class="kumpulan" style="grid-template-columns:repeat(${lajur},1fr)"><div class="tajuk">${tajuk}</div>${jadual}</div>`;};
+ const adaRehatLegenda=subjekAda.some(sj=>/REHAT/i.test(namaSubjek[sj]||sj));const legendaSubjek=jenis==='kelas'?jadualLegenda('MATA PELAJARAN',[...barisLegenda(subjekAda.filter(sj=>!/REHAT/i.test(namaSubjek[sj]||sj)&&namaSubjek[sj]&&namaSubjek[sj].toUpperCase()!==sj.toUpperCase()),namaSubjek),...(adaRehatLegenda?['<tr><td class="singkatan">R E H A T</td><td>REHAT</td></tr>']:[])],3):'';
+ const legendaGuru=jadualLegenda('GURU',barisLegenda(guruAda,namaGuru),2);
+ const legendaHtml=(legendaSubjek||legendaGuru)?`<div class="legenda-jadual${legendaSubjek&&legendaGuru?'':' satu'}">${legendaSubjek}${legendaGuru}</div>`:'';
+ return `<div class="helaian tema tema-${designJadual()}${lajur.length>13?' padat':''}${jenis==='guru'?' jenis-guru':''}"${gayaWarnaDesign()}><div class="isi">
+  <div class="lh">${k.logo?`<img src="${k.logo}" alt="Logo sekolah">`:''}
+   <div class="teks"><div class="sek">${esc(sekolah)}</div></div>
+   ${sesi?`<div class="sesi"><small>SESI</small><b>${esc(sesi)}</b></div>`:''}</div>
+  <div class="garis"></div>
+  <div class="banner"><div><div class="jenis">${tajukJenis}</div><div class="nama">${esc(nama)}${jenis==='guru'&&guru?' <span style="color:#f5b942;font-size:15px">('+esc(guru.singkat)+')</span>':''}</div>${jenis==='kelas'&&DATA_JADUAL.guruKelas&&DATA_JADUAL.guruKelas[id]?`<div style="font-size:12px;font-weight:700;opacity:.92">GURU KELAS: ${esc(DATA_JADUAL.guruKelas[id])}</div>`:''}</div>
+   <div class="bil">Jumlah waktu seminggu<br><b>${jumlahWaktu} waktu</b></div></div>
+  ${gridHtml||`<table class="jgrid"><tr><th style="width:86px">HARI</th>${kepalaLajur}</tr>${baris}</table>`}
+  ${ringkasanGuru}
+  ${legendaHtml}
+  <div class="kakiH"><span>${esc(sekolah)}${sesi?' · SESI '+esc(sesi):''}</span><span>${tajukJenis} · ${esc(nama.toUpperCase())}</span></div>
+ </div></div>`;
+}
+function designJadual(){return ['pelangi','lautan','matahari','rimba','gulagula','hitamputih','abstrak','gelombang','angkasa','komik','emas','sijil','akhbar','tiket','puzzle','batik','kawalan','papanhitam','catair','sukan','islam'].includes(DB.settings.cetakan.designJadual)?DB.settings.cetakan.designJadual:'pelangi';}
+const WARNA_ASAL={pelangi:'#ff3b6b',lautan:'#0369a1',matahari:'#dc2626',rimba:'#166534',gulagula:'#a21caf',hitamputih:'#111111',abstrak:'#111827',gelombang:'#075985',angkasa:'#4c1d95',komik:'#dc2626',emas:'#713f12',sijil:'#7c2d12',akhbar:'#111111',tiket:'#be123c',puzzle:'#7c3aed',batik:'#134e4a',kawalan:'#0f172a',papanhitam:'#14532d',catair:'#0369a1',sukan:'#991b1b',islam:'#065f46'};
+function teduhWarna(hex,f){const n=parseInt(hex.slice(1),16);const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');return '#'+c((n>>16)*f)+c(((n>>8)&255)*f)+c((n&255)*f);}
+function cerahWarna(hex,f){const n=parseInt(hex.slice(1),16);const c=v=>Math.max(0,Math.min(255,Math.round(v+(255-v)*f))).toString(16).padStart(2,'0');return '#'+c(n>>16)+c((n>>8)&255)+c(n&255);}
+function gayaWarnaDesign(){const w=(DB.settings.cetakan.warnaDesign||{})[designJadual()];if(!w)return'';return ` style="--t1:${teduhWarna(w,.72)};--t2:${w};--t3:${cerahWarna(w,.45)}"`;}
+function lukisPilihDesign(){const sel=document.getElementById('jdDesign');if(sel)sel.value=designJadual();const inp=document.getElementById('jdWarna');if(inp)inp.value=(DB.settings.cetakan.warnaDesign||{})[designJadual()]||WARNA_ASAL[designJadual()];}
+function fitHelaian(kotak){
+ // Skala kandungan setiap helaian supaya muat tepat satu muka A4 melintang.
+ kotak.querySelectorAll('.helaian .isi').forEach(isi=>{
+  isi.style.zoom=1;isi.style.width='971px';
+  const skala=Math.min(1,673/isi.scrollHeight);
+  if(skala<1)isi.style.width=(971/skala)+'px';
+  isi.style.zoom=skala;
+ });
+}
+function muatLebarPratonton(){
+ const kotak=document.getElementById('pratontonJadual');if(kotak.hidden)return;
+ const lebar=kotak.clientWidth-20;if(lebar<100)return;
+ kotak.querySelectorAll('.helaian').forEach(h=>{h.style.zoom=Math.min(1,lebar/1047);});
+}
+if (!window._jdResize) { window._jdResize = true; window.addEventListener('resize', muatLebarPratonton); }
+function pratontonJadual(jenis,ids,skrol=true){
+ jadualData();
+ if(!DATA_JADUAL || !DATA_JADUAL.guru.length){toast('Tiada data jadual untuk sumber ini');return;}
+ _jadualPratonton=ids.map(id=>({jenis,id}));
+ const kotak=document.getElementById('pratontonJadual');
+ kotak.innerHTML=ids.map(id=>helaianJadual(jenis,id)).join('');
+ kotak.hidden=false;
+ fitHelaian(kotak);
+ muatLebarPratonton();
+ const _bPdf=document.getElementById('jdBtnPDF'),_bPdfB=document.getElementById('jdBtnPDFBerasingan');if(_bPdf)_bPdf.disabled=!ids.length;if(_bPdfB)_bPdfB.disabled=!ids.length;
+ const _infoJ=document.getElementById('jdInfo');if(_infoJ)_infoJ.textContent='Pratonton '+ids.length+' '+(jenis==='guru'?'jadual guru':jenis==='bilik'?'jadual bilik khas':'jadual kelas')+' — semak dahulu, kemudian tekan Simpan PDF. Dalam tetingkap PDF pilih “Save as PDF”, A4, melintang (landscape).';
+ if(skrol)kotak.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function namaFailPdf(item){
+ const sekolah=(DATA_JADUAL&&DATA_JADUAL.sekolah?DATA_JADUAL.sekolah:'Jadual').replace(/[\\/:*?"<>|]/g,'').trim();
+ const sesi=DATA_JADUAL&&DATA_JADUAL.tahun?' '+DATA_JADUAL.tahun:'';
+ if(!item)return sekolah+sesi+' - Jadual '+(_jadualPratonton[0]&&_jadualPratonton[0].jenis==='guru'?'Guru':_jadualPratonton[0].jenis==='bilik'?'Bilik Khas':'Kelas');
+ return sekolah+sesi+' - Jadual '+(item.jenis==='guru'?'Guru ':item.jenis==='bilik'?'Bilik Khas ':'Kelas ')+item.id;
+}
+function cetakHelaian(helaan,tajuk,selesai){
+ const tajukAsal=document.title;document.title=tajuk;
+ document.getElementById('cetakJadual').innerHTML='';
+ helaan.forEach(h=>{const k=h.cloneNode(true);k.style.zoom=1;document.getElementById('cetakJadual').appendChild(k);});
+ document.body.classList.add('cetak-jadual');
+ setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('cetak-jadual');document.getElementById('cetakJadual').innerHTML='';document.title=tajukAsal;if(selesai)selesai();},300);},60);
+}
 /* =========================================================
    PWA + STARTUP
    ========================================================= */
@@ -5628,6 +6356,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 (function start() {
+  laluanLink = bacaLaluanDari(location.pathname, location.search);
+  if (laluanLink.jenis === 'sekolah') {
+    const ses = getSession();
+    if (ses && ses.peranan !== 'master' && normKod(ses.kod) !== laluanLink.kod) setSession(null);
+    if (normKod(DB.settings.kodSekolah) !== laluanLink.kod) { DB = blank(); demoMode = false; demoBackup = null; }
+  }
+  if (laluanLink.jenis === 'tidak-sah') { DB = blank(); demoMode = false; demoBackup = null; }
   // v17 — URL Apps Script tetap (DEFAULT_API). Parameter ?sheet= / ?api= lama
   // diabaikan — semua pengguna baca dari SATU Google Sheet yang sama.
   // v14 — kod contoh tidak pernah disimpan; jika tersimpan (versi lama),
@@ -5638,7 +6373,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // save) supaya bendera paksa kekal. Kelip sudah nampak pada render pertama
   // kerana bendera sudah diset dalam memori sebelum go() di bawah.
   if (paksaDikesanMula) save();
-  go(DB.cards.length ? 'view' : 'home');
+  if (laluanLink.jenis === 'pemilik' || laluanLink.jenis === 'tidak-sah') go(getSession() && laluanLink.jenis !== 'pemilik' ? 'gate' : 'auth');
+  else if (laluanLink.jenis === 'sekolah' && normKod(DB.settings.kodSekolah) !== laluanLink.kod) go(getSession() ? 'gate' : 'auth');
+  else go(DB.cards.length ? 'view' : 'home');
   if (getSession() && DB.settings.autoSync && navigator.onLine) syncSheet(false);
 })();
 </script>

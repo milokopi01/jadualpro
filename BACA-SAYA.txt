@@ -1,0 +1,117 @@
+JadualPro v46 — Relief Jadual Ganti Pro + 21 Design + Link Sekolah/Pemilik
+========================================================================
+
+App live: https://milokopi01.github.io/jadualpro/
+Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
+              (contoh: https://milokopi01.github.io/jadualpro/KBA1008)
+Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v46
+---------------------
+1. Relief guna kod Jadual Ganti Pro yang terbukti stabil:
+   - Enjin relief (relief-engine.js) dan pembaca fail jadual
+     (fail-jadual-parser.js) sebagai modul berasingan.
+   - Susun Automatik, Pilih Sendiri/Manual, grid interaktif tekan/seret
+     kad, ajar sendiri, sekat (freeze), tiket relief, laporan cetak,
+     kongsi/simpan gambar, WhatsApp, statistik, rekod lepas,
+     backup/pulih, nombor telefon berkunci PIN.
+   - Analisis relief bawah matrik grid.
+   - Popup amaran kad belum ada pengganti sebelum cetak/kongsi/simpan/
+     WhatsApp/simpan rekod (pergi ke kad / teruskan juga / batal).
+   - Zoom grid telefon statik ikut pilihan pengguna (cubit dua jari,
+     butang -/+, Ctrl+roda); pilihan kekal selepas refresh.
+   - Kepala grid nombor waktu sahaja; masa sebenar kecil satu baris
+     pada setiap kad; relief semak pertindihan masa sebenar.
+
+2. Dua sumber data relief (tidak dicampur):
+   a) Jadual semasa app ini — relief jalan terus dari jadual yang
+      dijana/dimuat dalam app, tanpa fail luar.
+   b) Fail jadual yang diupload — guru, kelas, bilik khas, hari, waktu
+      dan masa loceng dibaca terus dari fail; disimpan dalam peranti
+      (kekal selepas refresh), boleh ganti/buang, status fail dipapar,
+      fail rosak/bukan fail jadual ditolak tanpa mengubah data lama.
+   Status tidak hadir, draf, freeze, rekod dan telefon setiap sumber
+   disimpan berasingan. Data relief lama pengguna kekal.
+
+3. Jadual guru, kelas dan bilik khas dengan 21 design:
+   Pelangi Ceria, Lautan Biru, Matahari Jingga, Rimba Hijau,
+   Gula-gula Pink, Hitam Putih, Abstrak Berani, Gelombang Laut,
+   Angkasa Ungu, Komik Pop, Emas Diraja, Sijil Klasik, Akhbar Retro,
+   Tiket Panggung, Puzzle Ceria, Batik Canting, Bilik Kawalan,
+   Papan Hitam, Cat Air Pastel, Sukan Juara, Islamik Geometrik.
+   - Pilihan design + warna templet (termasuk hitam putih) di belakang
+     satu butang "Design & Warna".
+   - Pratonton satu / semua guru / semua kelas / semua bilik khas.
+   - Simpan PDF A4 melintang, satu jadual satu muka; PDF berasingan.
+   - Berfungsi untuk kedua-dua sumber data. Jadual guru senaraikan
+     subjek pecahan kelas + jumlah; bilik khas papar
+     hari/waktu/masa/kelas/subjek/guru; tiada bilik khas dimaklumkan.
+   - Logo sekolah boleh dimuat naik untuk helaian jadual.
+
+4. Link sekolah dan link pemilik:
+   - /jadualpro/KODSEKOLAH membuka app dengan kod sekolah dibaca
+     automatik dari link (guru tidak perlu taip kod). Kod dari link
+     mengatasi kod lama; sesi/data kod sekolah lain tidak dicampur
+     atau dibocorkan — pengguna log masuk untuk sekolah link itu.
+   - /jadualpro/pemilik membuka laluan Pemilik (Master Admin sedia
+     ada) — kata laluan tetap wajib; link sahaja tidak beri akses.
+   - 404.html mengendalikan laluan ini di GitHub Pages; kod kekal
+     bila refresh/tutup-buka. Laluan tidak sah tunjuk mesej jelas.
+   - Link asas /jadualpro/ kekal berfungsi seperti biasa.
+
+5. Paparan neutral: tiada perkataan nama perisian/fail luar pada
+   mana-mana permukaan app — semua disebut "jadual" / "fail jadual".
+   Fungsi asal tidak berubah; fail jadual sebenar pengguna tetap
+   diterima dan dihurai seperti biasa, import Excel/Google Sheet
+   format sedia ada kekal berfungsi.
+
+6. Versi naik v46: cache "digital-timetable-v46"; modul baharu
+   dimasukkan dalam senarai aset luar talian.
+
+FAIL DALAM ZIP / UNTUK UPLOAD KE REPO jadualpro
+----------------------------------------------
+- index.html              (app utama; URL Web App baris ke-5 tidak berubah)
+- relief-engine.js        (BAHARU — enjin relief Jadual Ganti Pro)
+- fail-jadual-parser.js   (BAHARU — pembaca fail jadual)
+- 404.html                (BAHARU — link sekolah + link pemilik)
+- sw.js                   (cache v46 + aset baharu)
+- manifest.json           (keterangan v46)
+- tests.cjs               (harness dibaiki + ujian integrasi v46)
+- Code.gs                 (TIDAK BERUBAH — jangan deploy semula backend;
+                           tiada deploy baharu diperlukan untuk v46)
+- BACA-SAYA.txt           (fail ini)
+
+CARA PUBLISH
+------------
+Upload semua fail di atas ke root repo milokopi01/jadualpro
+(menggantikan fail lama, menambah fail baharu). Code.gs dalam zip
+sama seperti sedia ada — tidak perlu deploy semula Apps Script.
+Selepas publish, buka https://milokopi01.github.io/jadualpro/
+dan tekan Ctrl+Shift+R sekali jika paparan lama masih tersimpan.
+
+LANGKAH UJI DI PERANTI
+----------------------
+1. Buka link sekolah anda, cth /jadualpro/KBA1008 — kod sekolah
+   mesti terpapar dan terisi automatik; log masuk seperti biasa.
+2. Buka /jadualpro/pemilik — laluan Pemilik mesti terpapar dan
+   kata laluan tetap diminta.
+3. Relief: cuba sumber "Jadual semasa app ini" — tanda guru tidak
+   hadir, Susun Automatik, semak grid + analisis bawah matrik.
+4. Upload fail jadual sekolah anda — status nama sekolah/guru/kelas
+   mesti terpapar; tanda guru tidak hadir dan Susun Automatik.
+   Refresh halaman — fail jadual mesti kekal.
+5. Jadual 21 design: pratonton guru, kelas dan bilik khas; tukar
+   beberapa design dan warna; Simpan PDF (A4 melintang).
+6. Cuba cetak/kongsi semasa ada kad belum ada pengganti — popup
+   amaran mesti keluar dahulu.
+7. Telefon: cubit grid relief untuk zoom; saiz mesti kekal statik
+   selepas refresh.
+
+NOTA KOMERSIAL / ANTI-CLONE
+---------------------------
+v46 ini fasa fungsi dahulu. Kod parser fail jadual, enjin relief dan
+penjana disusun modular supaya senang dipindah ke pelayan dalam fasa
+anti-clone kemudian (otak di pelayan + lesen ikut kod sekolah +
+login gaya Jadual Ganti Pro + panel pemilik penuh).
+Versi v46 ini BELUM anti-clone dan BELUM sesuai dijual/dikongsi luas
+selagi repo awam, kerana kod dalam pelayar boleh disalin.

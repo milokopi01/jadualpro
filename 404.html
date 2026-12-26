@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JadualPro</title>
+<script>
+// Link sekolah /jadualpro/KODSEKOLAH dan link pemilik /jadualpro/pemilik:
+// bawa segmen terakhir laluan ke app sebagai ?laluan=... (kod kekal bila refresh).
+(function () {
+  var bahagian = location.pathname.split('/').filter(Boolean);
+  var seg = bahagian.length ? bahagian[bahagian.length - 1] : '';
+  var asas = '/jadualpro/';
+  if (seg && seg.toLowerCase() !== 'jadualpro' && seg.toLowerCase() !== 'index.html') {
+    location.replace(asas + '?laluan=' + encodeURIComponent(seg));
+  } else {
+    location.replace(asas);
+  }
+})();
+</script>
+</head>
+<body>
+<p>Membuka JadualPro… <a href="/jadualpro/">Tekan di sini jika tidak bergerak.</a></p>
+</body>
+</html>

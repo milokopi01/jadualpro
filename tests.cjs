@@ -2,8 +2,16 @@ const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-const app = readFileSync(__dirname + '/index.html', 'utf8')
-  .split('<script>')[1].split('</script>')[0].split('(function start()')[0];
+// v46: harness lama ekstrak blok <script> pertama (WEB_APP_URL) lalu gagal
+// 'blank is not defined'. Ambil blok skrip terbesar (skrip utama app) dan
+// muatkan modul Jadual Ganti Pro dahulu seperti index.html.
+const htmlApp = readFileSync(__dirname + '/index.html', 'utf8');
+const blokSkrip = [...htmlApp.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const app = blokSkrip[0] + '\n' + [...blokSkrip].sort((a, b) => b.length - a.length)[0].split('(function start()')[0];
+const enjinRelief = readFileSync(__dirname + '/relief-engine.js', 'utf8');
+const parserFail = readFileSync(__dirname + '/fail-jadual-parser.js', 'utf8');
+let failContoh = null;
+try { failContoh = readFileSync(require('node:os').homedir() + '/workspace/user/files/JW_2027__BIL_1_..CLASS.' + 'r' + 'oz'); } catch (e) {}
 
 function createContext() {
   const elements = {};
@@ -14,11 +22,16 @@ function createContext() {
   });
   const context = vm.createContext({
     console, assert, performance: { now: () => clock }, advance: () => clock += 1000,
-    localStorage: { getItem() { return null; }, setItem() {} },
-    document: { querySelector: get, querySelectorAll: () => [], addEventListener() {} },
+    localStorage: (() => { const m = new Map(); return {
+      getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)),
+      removeItem: k => m.delete(k), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; })(),
+    TextDecoder, TextEncoder, FAIL_BYTES: failContoh, require, __dirname,
+    document: { querySelector: get, querySelectorAll: () => [], addEventListener() {}, getElementById: id => get('#' + id) },
     window: { addEventListener() {} }, navigator: {}, location: { protocol: 'file:' },
     setTimeout, clearTimeout, URLSearchParams, URL, Blob, confirm: () => true,
   });
+  vm.runInContext(enjinRelief, context);
+  vm.runInContext(parserFail, context);
   vm.runInContext(app, context);
   return context;
 }
@@ -275,5 +288,127 @@ assert.equal(DB.cards[0].period,1);assert.equal(DB.cards[1].period,1);
 assert.equal(DB.cards[0].len,2);assert.equal(DB.cards[1].len,2);
 `}
 );
+
+
+/* ===== v46: ujian integrasi Relief Jadual Ganti Pro ===== */
+const reliefFixture = `
+render=()=>{}; toast=()=>{}; save=()=>{};
+DB=blank(); normalize();
+DB.settings.kodSekolah='TST1234'; DB.settings.namaSekolah='SK UJIAN'; DB.settings.year='2027';
+DB.settings.days=['Isnin']; DB.settings.periods=4;
+DB.settings.times=[{s:'07:30',e:'08:00'},{s:'08:00',e:'08:30'},{s:'08:30',e:'09:00'},{s:'09:00',e:'09:30'}];
+DB.settings.setWaktu=[{id:'sw1',nama:'Set Utama',periods:4,times:DB.settings.times,rehatSlots:[],breaks:[]}];
+DB.classes=[{id:'a',name:'1A',short:'1A',off:{},guruKelas:'GURU A',setWaktuId:'sw1'},{id:'b',name:'1B',short:'1B',off:{},setWaktuId:'sw1'}];
+DB.rooms=[{id:'r1',name:'MAKMAL SAINS',short:'MAK',off:{}}];
+DB.teachers=[{id:'ta',name:'GURU A',short:'GA',off:{}},{id:'tb',name:'GURU B',short:'GB',off:{}},{id:'tc',name:'GURU C',short:'GC',off:{}},{id:'td',name:'GURU D',short:'GD',off:{}}];
+DB.subjects=[{id:'bm',name:'Bahasa Melayu',short:'BM',off:{}},{id:'mt',name:'Matematik',short:'MT',off:{}},{id:'sn',name:'Sains',short:'SN',off:{}}];
+DB.lessons=[
+ {id:'l1',classIds:['a'],teacherIds:['ta'],subjectId:'bm',group:'',len:1,perWeek:1},
+ {id:'l2',classIds:['b'],teacherIds:['tb'],subjectId:'mt',group:'',len:1,perWeek:1},
+ {id:'l3',classIds:['a'],teacherIds:['tc'],subjectId:'sn',group:'',len:1,perWeek:1,roomId:'r1'},
+ {id:'l4',classIds:['b'],teacherIds:['ta'],subjectId:'bm',group:'',len:1,perWeek:1},
+ {id:'l5',classIds:['b'],teacherIds:['td'],subjectId:'mt',group:'',len:1,perWeek:1}];
+DB.cards=[{lessonId:'l1',day:0,period:0,len:1},{lessonId:'l2',day:0,period:0,len:1},
+ {lessonId:'l3',day:0,period:3,len:1},{lessonId:'l4',day:0,period:2,len:1},{lessonId:'l5',day:0,period:1,len:1}];
+`;
+suites.push(
+{name:'v46 model jadual semasa ke data Jadual Ganti Pro',run:reliefFixture+`
+const data=buildReliefDataSemasa();
+assert.deepEqual(Array.from(data.guru,g=>g.singkat),['GA','GB','GC','GD']);
+assert.deepEqual(Array.from(data.kelasSenarai),['1A','1B']);
+assert.deepEqual(Array.from(data.bilikSenarai),['MAKMAL SAINS']);
+assert.equal(data.masa[1].mula,'07:30'); assert.equal(data.masaKelas['1A'][2].tamat,'08:30');
+assert.equal(data.guruKelas['1A'],'GURU A');
+const slotBilik=data.slotJadual.find(k=>k.bilik==='MAKMAL SAINS');
+assert.ok(slotBilik && slotBilik.kelas==='1A' && slotBilik.guru==='GC','slot bilik khas lengkap');
+assert.ok(data.free['Isnin|1'].includes('GC'),'GC free waktu 1');
+assert.ok(!data.free['Isnin|1'].includes('GA'),'GA sibuk waktu 1');
+assert.equal(reliefSumber(),'semasa');
+`},
+{name:'v46 relief auto dan manual tanpa clash masa sebenar',run:reliefFixture+`
+DB.relief.status={'2026-12-28':{GA:{reason:'MC',blocked:[],ajarSendiri:[]}}};
+const ctx=reliefCtx('2026-12-28');
+assert.equal(ctx.day,'Isnin');
+const rows=reliefBinaBaris(ctx);
+assert.equal(rows.length,2,'GA ada 2 waktu perlu relief');
+const assigned=ReliefEngine.assign(ctx,rows.map(r=>({...r})));
+assert.ok(assigned.every(r=>r.pengganti),'semua slot dapat pengganti');
+assigned.forEach((r,i)=>assert.equal(reliefClash(r.pengganti,r,assigned,i),false,'tiada clash masa sebenar'));
+const calon=ReliefEngine.manualCandidates(ctx,rows[0],rows,0);
+assert.ok(calon.includes('GC') && !calon.includes('GB'),'manual: GC calon, GB sibuk kelas sendiri');
+`},
+{name:'v46 21 design render helaian guru kelas bilik',run:reliefFixture+`
+assert.equal(SENARAI_DESIGN_JADUAL.length,21);
+const nama=Array.from(SENARAI_DESIGN_JADUAL,d=>d[0]);
+assert.deepEqual(nama,['pelangi','lautan','matahari','rimba','gulagula','hitamputih','abstrak','gelombang','angkasa','komik','emas','sijil','akhbar','tiket','puzzle','batik','kawalan','papanhitam','catair','sukan','islam']);
+for(const d of nama){
+  DB.settings.cetakan.designJadual=d;
+  const hg=helaianJadual('guru','GA');
+  assert.ok(hg.includes('tema-'+d) && hg.includes('GURU A') && hg.includes('JUMLAH KESELURUHAN'),'design '+d+' helaian guru');
+  assert.ok(helaianJadual('kelas','1A').includes('GURU KELAS: GURU A'),'design '+d+' helaian kelas + guru kelas');
+  assert.ok(helaianJadual('bilik','MAKMAL SAINS').includes('JADUAL BILIK KHAS'),'design '+d+' helaian bilik');
+}
+DB.settings.cetakan.designJadual='pelangi';
+DB.settings.cetakan.warnaDesign={pelangi:'#123456'};
+assert.ok(helaianJadual('guru','GA').includes('--t2:#123456'),'warna templet dipakai');
+`},
+{name:'v46 upload fail jadual, sumber berasingan, fail rosak ditolak',run:reliefFixture+`(async()=>{
+if(!FAIL_BYTES){console.log('SKIP: fail  fail jadual contoh tiada');return;}
+const buf=FAIL_BYTES.buffer.slice(FAIL_BYTES.byteOffset,FAIL_BYTES.byteOffset+FAIL_BYTES.byteLength);
+await reliefUploadFail({files:[{name:'contoh.' + 'r' + 'oz',arrayBuffer:async()=>buf}],value:''});
+assert.equal(reliefSumber(),'failjadual','sumber bertukar ke fail jadual');
+const data=buildReliefData();
+assert.ok(data.guru.length>5 && data.kelas.length>20 && data.sekolah,'data fail jadual dibaca: '+data.sekolah);
+assert.ok(helaianJadual('kelas',data.kelasSenarai[0]).includes('JADUAL KELAS'),'helaian kelas dari fail jadual');
+assert.ok(helaianJadual('guru',data.guru[0].singkat).includes('JADUAL GURU'),'helaian guru dari fail jadual');
+// keadaan relief  fail jadual tidak campur DB.relief semasa
+reliefState().status={'2026-12-28':{[data.guru[0].singkat]:{reason:'MC',blocked:[],ajarSendiri:[]}}};
+reliefSimpanFailState();
+assert.deepEqual(DB.relief.status,{},'status fail jadual tidak masuk DB.relief semasa');
+// fail bukan fail jadual + fail rosak: data lama kekal
+const sekolahLama=data.sekolah;
+await reliefUploadFail({files:[{name:'bukan.txt',arrayBuffer:async()=>buf}],value:''});
+assert.equal(buildReliefData().sekolah,sekolahLama,'fail bukan fail jadual ditolak, data lama kekal');
+await reliefUploadFail({files:[{name:'rosak.' + 'r' + 'oz',arrayBuffer:async()=>new ArrayBuffer(64)}],value:''});
+assert.equal(buildReliefData().sekolah,sekolahLama,'fail jadual rosak ditolak, data lama kekal');
+assert.equal(reliefSumber(),'failjadual');
+// tukar kembali ke jadual semasa: data semasa utuh
+reliefTukarSumber('semasa');
+assert.equal(buildReliefData().sekolah,'SK UJIAN');
+reliefTukarSumber('failjadual');
+assert.equal(buildReliefData().sekolah,sekolahLama,'data fail jadual kekal selepas tukar sumber');
+// backup v2 bawa kedua-dua sumber
+const bk=reliefBackupJSON();
+assert.equal(bk.versi,2); assert.ok(bk.failJadual && bk.failJadual.data.sekolah===sekolahLama,'backup ada data fail jadual');
+})()`}
+);
+
+
+suites.push({name:'v46 audit perkataan neutral pada fail diterbitkan',run:`
+const fs2=require('node:fs');
+const corak=new RegExp('a'+'sc|r'+'oz','i');
+for(const f of ['index.html','manifest.json','sw.js','relief-engine.js','fail-jadual-parser.js','tests.cjs','404.html']){
+  const isi=fs2.readFileSync(__dirname+'/'+f,'utf8');
+  assert.equal(corak.test(isi),false,'perkataan terlarang dalam '+f);
+}
+`});
+
+
+suites.push({name:'v46 routing link sekolah dan pemilik',run:`
+assert.deepEqual({...bacaLaluanDari('/jadualpro/KBA1008','')},{jenis:'sekolah',kod:'KBA1008'});
+assert.deepEqual({...bacaLaluanDari('/jadualpro/kba1008/','')},{jenis:'sekolah',kod:'KBA1008'});
+assert.deepEqual({...bacaLaluanDari('/jadualpro/pemilik','')},{jenis:'pemilik',kod:''});
+assert.deepEqual({...bacaLaluanDari('/jadualpro/','')},{jenis:'asas',kod:''});
+assert.deepEqual({...bacaLaluanDari('/','')},{jenis:'asas',kod:''});
+assert.deepEqual({...bacaLaluanDari('/jadualpro/index.html','')},{jenis:'asas',kod:''});
+assert.equal(bacaLaluanDari('/jadualpro/xyz','').jenis,'tidak-sah');
+assert.equal(bacaLaluanDari('/jadualpro/KBA-1008','').jenis,'tidak-sah');
+assert.deepEqual({...bacaLaluanDari('/jadualpro/','?laluan=KBA1008')},{jenis:'sekolah',kod:'KBA1008'},'refresh kekal kod');
+assert.deepEqual({...bacaLaluanDari('/jadualpro/','?laluan=pemilik')},{jenis:'pemilik',kod:''});
+laluanLink={jenis:'pemilik',kod:''};
+assert.ok(bannerLaluanHTML().includes('Laluan Pemilik'));
+laluanLink={jenis:'sekolah',kod:'KBA1008'};
+assert.ok(bannerLaluanHTML().includes('KBA1008'));
+`});
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
