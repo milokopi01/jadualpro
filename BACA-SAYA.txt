@@ -1,10 +1,33 @@
-JadualPro v50 — Panel 21 Design Dalam Jadual Waktu
+JadualPro v51 — Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v51
+---------------------
+1. PEMBENTUKAN KARAKTER JADI KAD KHAS TANPA GURU:
+   - Label masa asal fail (cth 09:45-10:00) jadi kad sebenar dalam
+     jadual setiap kelas setiap hari, nama ikut tahap kelas dari
+     label asal: KARAKTER (Tahun 1), NILAM (Tahun 2-3),
+     KHATAM (Tahun 4-6). Kelas PRA tiada kad ini.
+   - Papar dalam grid Jadual Waktu, keseluruhan, cetakan dan
+     jadual kelas 21 design/PDF.
+2. REHAT JADI KAD PENUH TANPA GURU:
+   - Kad huruf R/E/H/A/T asal digabung jadi kad REHAT penuh pada
+     masa rehat asal setiap kelas, tiada pendua, tiada huruf lagi.
+3. KEDUA-DUANYA KAD KHAS:
+   - Tiada guru, tidak dikira beban/penapis guru, tidak perlu
+     relief, terkunci lalai, Jana tidak mengalihnya walaupun
+     kunci dibuka. Butang Kunci kad khas kira kad ini.
+   - Contoh SK Tandop: 595 kad asal + 90 kad karakter = 685 kad;
+     kad khas 198 (perhimpunan 18 + REHAT 90 + karakter 90).
+     Subjek 38 asal menjadi 27 (15 huruf rehat digabung, tambah
+     REHAT/KARAKTER/NILAM/KHATAM).
+   - Data lama dalam peranti/awan dinaik taraf automatik tanpa
+     hilang susunan; upload/restore berulang tidak menduakan.
 
 APA BERUBAH DALAM v50
 ---------------------
@@ -70,10 +93,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v50 — jangan deploy semula backend.
-- Cache app: digital-timetable-v50. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v51 — jangan deploy semula backend.
+- Cache app: digital-timetable-v51. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v50 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v51 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------

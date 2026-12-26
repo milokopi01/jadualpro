@@ -85,10 +85,12 @@ table.tt .slot-toggle:focus-visible{outline:2px solid var(--cyan)}
 table.tt td.off{background:repeating-linear-gradient(45deg,#2a1620,#2a1620 6px,#1d1220 6px,#1d1220 12px)}
 table.tt td.drop-ok{outline:2px dashed var(--green)}
 table.tt td.drop-bad{outline:2px dashed var(--red)}
-table.tt th.brk,table.tt td.brk{width:40px;min-width:40px;max-width:40px;background:#fdf3d7;border:1px solid #e8d9a8;text-align:center;vertical-align:middle}
+table.tt th.brk,table.tt td.brk{width:56px;min-width:56px;max-width:56px;background:#fdf3d7;border:1px solid #e8d9a8;text-align:center;vertical-align:middle}
 table.tt th.brk span{display:block;font-size:10px;font-weight:700;color:#8a6d1b}
 table.tt th.brk small{display:block;font-size:9px;font-weight:400;color:#8a6d1b}
 table.tt td.brk span{writing-mode:vertical-rl;font-size:10px;font-weight:700;color:#8a6d1b;letter-spacing:2px}
+table.tt td.brk .kad-khas-masa{position:absolute;inset:2px;border-radius:8px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:default}
+table.tt td.brk{position:relative}
 .cc{position:absolute;inset:0;border-radius:10px;padding:6px 8px;color:#0b1220;font-size:12px;line-height:1.25;cursor:grab;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 /* v35 — Kad dipaksa letak (langgar penapis): garis ambar berkelip PERLAHAN supaya
    pengguna sedar dan boleh susun semula. Isi kad kekal jelas dibaca (hanya garis
@@ -535,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=50"></script>
-<script src="fail-jadual-parser.js?v=50"></script>
+<script src="relief-engine.js?v=51"></script>
+<script src="fail-jadual-parser.js?v=51"></script>
 
 <script>
 'use strict';
@@ -572,6 +574,128 @@ function defaultTeacherFilters() {
   return { minEnabled: false, minDay: 1, maxEnabled: false, maxDay: 6,
     consecutiveEnabled: false, consecutiveMax: 4, consecutiveRest: 1,
     restEnabled: false, classRest: 1 };
+}
+
+// v51 — Kad khas tanpa guru: pembentukan karakter (label masa asal
+// KARAKTER/NILAM/KHATAM) dan REHAT penuh. Karakter duduk pada jurang
+// masa antara waktu (cth 09:45-10:00 selepas W4) sebagai kad sebenar
+// dalam DB.cards (khasMasa, len 0 supaya nombor waktu asal kekal),
+// terkunci, tiada guru, tidak dikira beban/relief, Jana tidak alih.
+// REHAT: kad huruf R/E/H/A/T asal digabung jadi kad REHAT penuh.
+function namaLabelIkutTahunKelas(label, namaKelas) {
+  const penuh = String((label && label.penuh) || '');
+  const segmen = penuh.split('/').map(x => x.trim()).filter(Boolean);
+  const adaTahap = segmen.some(x => /\(T[0-9 ]+\)/i.test(x));
+  if (!adaTahap) return String((label && label.nama) || '').trim().toUpperCase();
+  const tahun = (String(namaKelas || '').match(/^(\d)/) || [])[1];
+  if (!tahun) return null; // cth PRA: label tahap Tahun 1-6 tidak terpakai
+  for (const seg of segmen) {
+    const m = seg.match(/^(.+?)\s*\(T([0-9 ]+)\)\s*$/i);
+    if (m && m[2].replace(/\s/g, '').includes(tahun)) return m[1].trim().toUpperCase();
+  }
+  return null;
+}
+function naikTarafKadKhasMasa(db) {
+  db = db || DB;
+  if (!db || !Array.isArray(db.lessons) || !Array.isArray(db.cards)) return 0;
+  const S = db.settings || {};
+  let berubah = 0;
+  const subjekIkutId = id => db.subjects.find(x => x.id === id) || {};
+  const pastikanSubjek = (nama, warna) => {
+    let x = db.subjects.find(y => y.short === nama && y.name === nama);
+    if (!x) { x = { id: 's-khas-' + nama.toLowerCase(), name: nama, short: nama, off: {}, color: warna }; db.subjects.push(x); berubah++; }
+    if (x.color !== warna) { /* kekalkan warna pilihan pengguna */ }
+    return x;
+  };
+  // 1) REHAT: gabung pelajaran huruf R/E/H/A/T (subjek REHAT...) tanpa
+  // guru jadi satu pelajaran REHAT setiap kelas; kad kekal kedudukan asal.
+  const pelajaranRehat = db.lessons.filter(l => !l.khasRehat && !l.teacherIds.length && /^REHAT\s/i.test(subjekIkutId(l.subjectId).name || ''));
+  if (pelajaranRehat.length) {
+    const subjekRehat = pastikanSubjek('REHAT', '#fde68a');
+    const ikutKelas = new Map();
+    pelajaranRehat.forEach(l => {
+      const kunci = l.classIds.join('+');
+      if (!ikutKelas.has(kunci)) {
+        let gabung = db.lessons.find(x => x.id === 'p-khas-rehat-' + kunci);
+        if (!gabung) {
+          gabung = { id: 'p-khas-rehat-' + kunci, classIds: l.classIds.slice(), teacherIds: [], subjectId: subjekRehat.id,
+            roomId: '', group: '', len: 1, perWeek: 0, minBlok: 1, maxBlok: 1, single: false, khasRehat: true };
+          db.lessons.push(gabung);
+        }
+        ikutKelas.set(kunci, gabung);
+      }
+      const gabung = ikutKelas.get(kunci);
+      db.cards.forEach(c => { if (c.lessonId === l.id) { c.lessonId = gabung.id; c.locked = true; c.khas = 'rehat'; berubah++; } });
+    });
+    const idLama = new Set(pelajaranRehat.map(l => l.id));
+    db.lessons = db.lessons.filter(l => !idLama.has(l.id));
+    ikutKelas.forEach(g => { g.perWeek = db.cards.filter(c => c.lessonId === g.id).reduce((a, c) => a + c.len, 0); });
+    // Buang subjek huruf rehat yang sudah tidak dipakai.
+    const dipakai = new Set(db.lessons.map(l => l.subjectId));
+    db.subjects = db.subjects.filter(x => dipakai.has(x.id) || !/^REHAT\b/i.test(x.name || ''));
+  }
+  // Kad REHAT sedia ada (data v51): pastikan terkunci + bertanda khas.
+  db.cards.forEach(c => {
+    const l = db.lessons.find(x => x.id === c.lessonId);
+    if (l && !l.teacherIds.length && /^REHAT$/i.test(subjekIkutId(l.subjectId).name || '')) {
+      if (!c.locked || c.khas !== 'rehat') { c.locked = true; c.khas = 'rehat'; berubah++; }
+      l.khasRehat = true;
+    }
+  });
+  // Kad perhimpunan tanpa guru turut terkunci lalai.
+  db.cards.forEach(c => {
+    const l = db.lessons.find(x => x.id === c.lessonId);
+    if (l && !l.teacherIds.length && /PERHIMPUNAN/i.test(subjekIkutId(l.subjectId).name || '') && !c.locked) { c.locked = true; berubah++; }
+  });
+  // 2) KARAKTER/NILAM/KHATAM dari label masa asal fail sahaja.
+  const labelKarakter = (S.labelJadualAsal || []).filter(l =>
+    /KARAKTER|NILAM|KHATAM/i.test(String(l.nama || '') + ' ' + String(l.penuh || '')) && !/REHAT/i.test(String(l.nama || '')));
+  const setUntuk = kelas => {
+    const semua = S.setWaktu || [];
+    return semua.find(x => x.nama === kelas.setWaktu) || semua[0] ||
+      { periods: S.periods, times: S.times, breaks: S.breaks, rehatSlots: S.rehatSlots };
+  };
+  labelKarakter.forEach(label => {
+    db.classes.forEach(kelas => {
+      const nama = namaLabelIkutTahunKelas(label, kelas.name);
+      if (!nama) return;
+      const st = setUntuk(kelas), times = st.times || S.times || [];
+      let jurang = -1, waktuPenuh = -1;
+      times.forEach((t, p) => {
+        if (t.s === label.mula && t.e === label.tamat) waktuPenuh = p;
+        if (times[p + 1] && t.e === label.mula && times[p + 1].s === label.tamat) jurang = p;
+      });
+      if (jurang < 0 && waktuPenuh < 0) return; // label tidak sepadan set masa kelas ini
+      const subjek = pastikanSubjek(nama, '#a7f3d0');
+      const idPelajaran = 'p-khas-masa-' + kelas.id + '-' + nama.toLowerCase();
+      let pelajaran = db.lessons.find(x => x.id === idPelajaran);
+      if (!pelajaran) {
+        pelajaran = { id: idPelajaran, classIds: [kelas.id], teacherIds: [], subjectId: subjek.id, roomId: '',
+          group: '', len: 0, perWeek: 0, minBlok: 1, maxBlok: 1, single: false, khasMasa: true,
+          mula: label.mula, tamat: label.tamat };
+        db.lessons.push(pelajaran); berubah++;
+      }
+      (S.days || []).forEach((hari, di) => {
+        const sedia = db.cards.filter(c => c.lessonId === idPelajaran && c.day === di);
+        if (!sedia.length) {
+          db.cards.push({ lessonId: idPelajaran, day: di,
+            period: jurang >= 0 ? jurang : waktuPenuh, len: jurang >= 0 ? 0 : 1,
+            jurang: jurang >= 0 ? jurang : null, locked: true, khasMasa: true, khas: 'karakter',
+            mula: label.mula, tamat: label.tamat, asal: true });
+          berubah++;
+        } else {
+          sedia.slice(1).forEach(c => { db.cards.splice(db.cards.indexOf(c), 1); berubah++; });
+          const c = sedia[0];
+          if (!c.locked || !c.khasMasa) { c.locked = true; c.khasMasa = true; c.khas = 'karakter'; berubah++; }
+        }
+      });
+    });
+  });
+  return berubah;
+}
+function kadKhasMasaUntuk(kelasId, hari, jurang) {
+  return DB.cards.find(c => c.khasMasa && c.day === hari && c.jurang === jurang &&
+    (lessonOf(c.lessonId) || {}).classIds && lessonOf(c.lessonId).classIds.includes(kelasId)) || null;
 }
 function blank() {
   return {
@@ -762,7 +886,7 @@ function normalize() {
     if (!Array.isArray(l.classIds)) l.classIds = l.classId ? [l.classId] : [];
     if (!Array.isArray(l.teacherIds)) l.teacherIds = l.teacherId ? [l.teacherId] : [];
     delete l.classId; delete l.teacherId;
-    l.perWeek = Math.max(1, +l.perWeek || 1); l.len = Math.max(1, +l.len || 1); l.roomId = l.roomId || '';
+    l.perWeek = l.khasMasa ? 0 : Math.max(1, +l.perWeek || 1); l.len = l.khasMasa ? 0 : Math.max(1, +l.len || 1); l.roomId = l.roomId || '';
     // v25 — Min/Max Blok (1-4 waktu serentak sehari): jika tiada, ikut len (serasi data lama).
     l.minBlok = Math.min(4, Math.max(1, +l.minBlok || +l.len || 1));
     l.maxBlok = Math.min(4, Math.max(l.minBlok, +l.maxBlok || +l.len || 1));
@@ -771,6 +895,9 @@ function normalize() {
   });
   const ids = new Set(DB.lessons.map(l => l.id));
   DB.cards = (DB.cards || []).filter(c => ids.has(c.lessonId) && c.day >= 0 && c.day < S.days.length && c.period >= 0 && c.period + c.len <= S.periods);
+  // v51 — Data lama (peranti/awan) dinaik taraf: kad karakter dari label
+  // masa asal + kad REHAT penuh, tanpa hilang susunan sedia ada.
+  naikTarafKadKhasMasa(DB);
   // v37 — Kesan automatik kad lama yang dipaksa letak (tanpa bendera paksa).
   // Pulangkan bilangan kad yang benderanya berubah (untuk simpan di mula app).
   return kesanKadPaksaLama();
@@ -1504,6 +1631,7 @@ function padamWaktuSet(si, i) {
 function buangKadBertindihRehat() {
   let buang = 0;
   DB.cards = DB.cards.filter(c => {
+    if (c.khasMasa || c.khas === 'rehat') return true;
     const l = lessonOf(c.lessonId); if (!l) return true;
     const salah = l.classIds.some(cid => {
       const st = setUntukKelas(cid);
@@ -2111,6 +2239,7 @@ function bolehPecahBlok(n, mn, mx) {
   return m * mn <= n;
 }
 function splitUnits(l) {
+  if (l.khasMasa) return []; // v51 kad label masa: tetap, bukan unit Jana
   // v38 — Kad single berturutan: belah kepada unit len=1 semuanya (abaikan
   // min/max blok untuk pembelahan — maxBlok hanya jadi had turutan).
   if (l.single) { const out = []; for (let i = 0; i < l.perWeek; i++) out.push(1); return out; }
@@ -2168,6 +2297,10 @@ function selangDariSet(st, period, len) {
 }
 function selangKadCtx(ctx, card) {
   const l = ctx.lmap[card.lessonId]; if (!l || !l.classIds.length) return null;
+  if (card.khasMasa && card.mula && card.tamat) {
+    const a = minitDariMasa(card.mula), b = minitDariMasa(card.tamat);
+    return (a == null || b == null) ? null : { mula: a, tamat: b };
+  }
   return selangDariSet(ctx.setByClass[l.classIds[0]], card.period, card.len);
 }
 function selangCalonCtx(ctx, lessonId, len, p) {
@@ -2176,6 +2309,10 @@ function selangCalonCtx(ctx, lessonId, len, p) {
 }
 function selangKad(card) {
   const l = lessonOf(card.lessonId); if (!l || !l.classIds.length) return null;
+  if (card.khasMasa && card.mula && card.tamat) {
+    const a = minitDariMasa(card.mula), b = minitDariMasa(card.tamat);
+    return (a == null || b == null) ? null : { mula: a, tamat: b };
+  }
   return selangDariSet(setUntukKelas(l.classIds[0]), card.period, card.len);
 }
 function bertindih(a, b) { return !!(a && b && a.mula < b.tamat && b.mula < a.tamat); }
@@ -3311,7 +3448,7 @@ async function runGenerate(untilComplete = false) {
   const _errs = checkData().filter(i => i.lvl === 'err');
   if (_errs.length && !analisis.mustahil.length && !await sahDalamApp('Teruskan jana?', teksSah('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun.'), 'Teruskan jana')) return;
   const secs = Math.max(2, parseInt($('#g_time').value) || 10);
-  const locked = DB.cards.filter(c => c.locked);
+  const locked = DB.cards.filter(c => c.locked || c.khasMasa || kadKhas(c)); // v51 kad khas Jana tidak alih
   const bebanKelas = {}; DB.classes.forEach(c => bebanKelas[c.id] = classUnits(c));
   const bebanBilik = {}; DB.rooms.forEach(r => bebanBilik[r.id] = sumPeriods(DB.lessons.filter(l => l.roomId === r.id)));
   const units = [];
@@ -3415,6 +3552,7 @@ async function runGenerate(untilComplete = false) {
 // v49 — Kad khas: perhimpunan, rehat, pembentukan karakter (termasuk
 // label NILAM/KHATAM). Dikenal dari nama/singkatan subjek pelajaran kad.
 function kadKhas(c) {
+  if (c.khasMasa || c.khas === 'rehat' || c.khas === 'karakter') return true;
   const l = lessonOf(c.lessonId); if (!l) return false;
   const s = subj(l.subjectId);
   const teks = ((s.name || '') + ' ' + (s.short || '')).toUpperCase();
@@ -3434,23 +3572,25 @@ function kunciKadKhas() {
 }
 function bukaKunciKadKhas() {
   if (generating) return toast('Tekan Berhenti dahulu.');
-  const khas = DB.cards.filter(c => kadKhas(c) && c.locked);
-  if (!khas.length) return toast('Tiada kad khas yang dikunci.');
+  // Kad karakter + REHAT kekal terkunci (kedudukan masa asal); yang lain
+  // (cth perhimpunan) boleh dibuka kunci.
+  const khas = DB.cards.filter(c => kadKhas(c) && c.locked && !c.khasMasa && c.khas !== 'rehat');
+  if (!khas.length) return toast('Kad karakter dan REHAT kekal terkunci pada masa asal; tiada kad khas lain yang dikunci.');
   khas.forEach(c => c.locked = false);
   save(); render();
-  toast('🔓 ' + khas.length + ' kad khas dibuka kunci.');
+  toast('🔓 ' + khas.length + ' kad khas dibuka kunci. Kad karakter dan REHAT kekal terkunci.');
 }
 async function unlockAll() {
   if (generating) return toast('Tekan Berhenti dahulu.');
-  const n = DB.cards.filter(c => c.locked).length;
-  if (!n) return toast('Tiada kad yang dikunci.');
-  if (!await sahDalamApp('Buka kunci kad?', teksSah(`Buka kunci ${n} kad subjek?`), 'Buka kunci')) return;
-  DB.cards.forEach(c => c.locked = false); save(); render(); toast(`${n} kad dibuka kunci 🔓`);
+  const n = DB.cards.filter(c => c.locked && !c.khasMasa && c.khas !== 'rehat').length;
+  if (!n) return toast('Tiada kad yang boleh dibuka kunci (kad karakter/REHAT kekal terkunci).');
+  if (!await sahDalamApp('Buka kunci kad?', teksSah(`Buka kunci ${n} kad subjek? Kad karakter dan REHAT kekal terkunci.`), 'Buka kunci')) return;
+  DB.cards.forEach(c => { if (!c.khasMasa && c.khas !== 'rehat') c.locked = false; }); save(); render(); toast(`${n} kad dibuka kunci 🔓`);
 }
 async function clearCards(all) {
   if (generating) return toast('Tekan Berhenti sebelum mengosongkan jadual.');
   if (!await sahDalamApp('Kosongkan jadual?', teksSah(all ? 'Kosongkan semua slot termasuk yang dikunci?' : 'Kosongkan semua slot yang tidak dikunci?'), 'Kosongkan', true)) return;
-  DB.cards = all ? [] : DB.cards.filter(c => c.locked); save(); render(); toast('Jadual dikosongkan.');
+  DB.cards = DB.cards.filter(c => c.khasMasa || c.khas === 'rehat' || (!all && c.locked)); save(); render(); toast('Jadual dikosongkan. Kad karakter dan REHAT kekal.');
 }
 
 /* =========================================================
@@ -3484,7 +3624,13 @@ function gridHTML(type, id, interactive) {
   const times = st ? st.times : S.times, breaks = st ? st.breaks : S.breaks, P = st ? st.periods : S.periods;
   // v26 — Waktu rehat (waktu itu sendiri jadi REHAT, bukan waktu mengajar).
   const rehatSlots = st ? (st.rehatSlots || []) : (S.rehatSlots || []);
-  const at = {}, more = {}; cards.forEach(c => { const k = c.day + '-' + c.period; if (!at[k]) at[k] = c; else (more[k] = more[k] || []).push(c); });
+  const at = {}, more = {}; cards.filter(c => !c.khasMasa).forEach(c => { const k = c.day + '-' + c.period; if (!at[k]) at[k] = c; else (more[k] = more[k] || []).push(c); });
+  const kadJurang = {}; cards.filter(c => c.khasMasa && c.jurang != null).forEach(c => { kadJurang[c.day + '-' + c.jurang] = c; });
+  const namaJurang = p => { const c = Object.values(kadJurang).find(x => x.jurang === p); return c ? subj(lessonOf(c.lessonId).subjectId).short : 'REHAT'; };
+  const selJurang = (di, p) => { const c = kadJurang[di + '-' + p];
+    if (!c) return `<td class="brk"><span>REHAT</span></td>`;
+    const l = lessonOf(c.lessonId), s = subj(l.subjectId);
+    return `<td class="brk"><div class="kad-khas-masa" data-idx="${DB.cards.indexOf(c)}" style="background:${s.color};color:${contrast(s.color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — Tanpa guru — ${esc(c.mula)}–${esc(c.tamat)}">${esc(s.short)}</div></td>`; };
   Object.keys(more).forEach(k => { const m = more[k].reduce((a, x) => x.len > a.len ? x : a, at[k]); if (m !== at[k]) { more[k] = [at[k], ...more[k].filter(x => x !== m)]; at[k] = m; } });
   const covered = {}; cards.forEach(c => { if (at[c.day + '-' + c.period] !== c) return; for (let k = 1; k < c.len; k++) covered[c.day + '-' + (c.period + k)] = c; });
   const obj = type === 'teacher' ? byId(DB.teachers, id) : type === 'class' ? byId(DB.classes, id) : null;
@@ -3492,7 +3638,7 @@ function gridHTML(type, id, interactive) {
   times.forEach((tm, p) => {
     // v26 — Waktu rehat: lajur ini sendiri REHAT (masa waktu itu), bukan nombor waktu.
     if (rehatSlots.includes(p)) { h += `<th class="brk"><span>REHAT</span><small>${tm.s}–${tm.e}</small></th>`; return; }
-    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaks.includes(p)) h += `<th class="brk"><span>REHAT</span><small>${tm.e}–${times[p + 1].s}</small></th>`;
+    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaks.includes(p)) h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`;
   });
   h += '</tr>';
   S.days.forEach((d, di) => {
@@ -3500,7 +3646,7 @@ function gridHTML(type, id, interactive) {
     let spanEnd = -1;
     for (let p = 0; p < P; p++) {
       const k = di + '-' + p;
-      if (covered[k] && p <= spanEnd) { if (breaks.includes(p) && p === spanEnd) h += `<td class="brk"><span>REHAT</span></td>`; continue; }
+      if (covered[k] && p <= spanEnd) { if (breaks.includes(p) && p === spanEnd) h += selJurang(di, p); continue; }
       // v26 — Waktu rehat: sel ini sendiri REHAT (tiada kad, tiada butang blok).
       if (rehatSlots.includes(p)) { h += `<td class="brk"><span>REHAT</span></td>`; continue; }
       const c = at[k];
@@ -3514,11 +3660,11 @@ function gridHTML(type, id, interactive) {
         const color = type === 'room' && tc ? tc.color : s.color;
         const line2 = type === 'class' ? lTeachersShort(l) : type === 'teacher' ? lClassesShort(l) : lClassesShort(l) + ' · ' + lTeachersShort(l);
         const idx = DB.cards.indexOf(c);
-        h += `<div class="cc${c.paksa ? ' paksa' : ''}" ${interactive ? `draggable="true" data-idx="${idx}"` : ''} style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${esc(line2)}${r && type !== 'room' ? '<br>' + esc(r.short) : ''}${c.locked && interactive ? '<span class="lk">🔒</span>' : ''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
+        h += `<div class="cc${c.paksa ? ' paksa' : ''}" ${interactive && !c.khasMasa && c.khas !== 'rehat' ? `draggable="true"` : ''} data-idx="${idx}" style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${esc(line2)}${r && type !== 'room' ? '<br>' + esc(r.short) : ''}${c.locked && interactive ? '<span class="lk">🔒</span>' : ''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
       });
       if (!c && obj && interactive) h += `<button class="slot-toggle" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔓' : ''}</button>`;
       h += '</td>';
-      if (breaks.includes(p) && !(c && c.len > 1)) h += `<td class="brk"><span>REHAT</span></td>`;
+      if (breaks.includes(p) && !(c && c.len > 1)) h += selJurang(di, p);
     }
     h += '</tr>';
   });
@@ -3600,7 +3746,11 @@ function overviewHTML(type, list) {
     const cards = cardsFor(type,obj.id);
     h += `<tr><th class="entity" title="${esc(obj.name)}">${esc(obj.short || obj.name)}</th>`;
     S.days.forEach((day,d) => {
-      const active = Array.from({length:S.periods},(_,p) => cards.filter(c => c.day===d && p>=c.period && p<c.period+c.len));
+      const active = Array.from({length:S.periods},(_,p) => cards.filter(c => !c.khasMasa && c.day===d && p>=c.period && p<c.period+c.len));
+      const selJurangOv = p => { const c = cards.find(x => x.khasMasa && x.day === d && x.jurang === p);
+        if (!c) return '<td class="brk"><span>REHAT</span></td>';
+        const s = subj(lessonOf(c.lessonId).subjectId);
+        return `<td class="brk" title="${esc(s.name)} ${esc(c.mula)}–${esc(c.tamat)}"><span>${esc(s.short)}</span></td>`; };
       for(let p=0;p<S.periods;) {
         // v26 — Waktu rehat: sel ini REHAT (tiada kad).
         if ((S.rehatSlots || []).includes(p)) { h += '<td class="brk"><span>REHAT</span></td>'; p++; continue; }
@@ -3613,7 +3763,7 @@ function overviewHTML(type, list) {
           h += `<div class="cc${c.paksa ? ' paksa' : ''}" draggable="true" data-idx="${DB.cards.indexOf(c)}" style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${c.locked?'<span class="lk">🔒</span>':''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
         });
         if(!cs.length) h += `<button type="button" class="slot-toggle" data-slot-toggle aria-label="${esc(obj.name)}, ${esc(day)}, waktu ${p+1}">${off?'×':''}</button>`;
-        h += '</td>'; if (S.breaks.includes(p+span-1)) h += '<td class="brk"><span>REHAT</span></td>'; p+=span;
+        h += '</td>'; if (S.breaks.includes(p+span-1)) h += selJurangOv(p+span-1); p+=span;
       }
     });
     h += '</tr>';
@@ -4503,6 +4653,11 @@ function bindGrid() {
 function cardMenu(c) {
   if (!c) return;
   const l = lessonOf(c.lessonId), s = subj(l.subjectId);
+  if (c.khasMasa || c.khas === 'rehat') {
+    const masa = c.khasMasa ? (c.mula + '–' + c.tamat) : ((DB.settings.times[c.period] || {}).s + '–' + (DB.settings.times[c.period] || {}).e);
+    openModal(`<h3>${esc(s.name)}</h3><p class="muted">${esc(lClasses(l))} · Tanpa guru<br>${esc(DB.settings.days[c.day])}, ${esc(masa)}</p><p>Kad khas ini kekal pada masa asal — tidak dikira beban guru, tidak perlu relief, dan Jana tidak mengalihnya.</p><div class="actions"><button class="btn" onclick="closeModal()">Tutup</button></div>`);
+    return;
+  }
   // v36 — Kad paksa: tunjuk filter yang dilanggar + butang cadangan betulkan.
   const langgar = c.paksa ? sebabLanggar(c) : [];
   const sebabTeks = langgar.map(v=>v.teks).join('; ') || c.paksaSebab || '';
@@ -4627,12 +4782,16 @@ function padamLogoCetakan(mana) {
 }
 // Lajur untuk satu kelas: waktu mengajar + lajur REHAT (waktu rehat yang
 // ditick dan jurang rehat selepas waktu). Setiap lajur: {rehat, p, label, masa}.
-function lajurKelas(st) {
+function lajurKelas(st, kelasId) {
   const cols = [];
   (st.times || []).forEach((t, p) => {
     if ((st.rehatSlots || []).includes(p)) { cols.push({ rehat: true, p, label: 'REHAT', masa: t.s + '–' + t.e }); return; }
     cols.push({ rehat: false, p, label: String(p + 1), masa: t.s + '–' + t.e });
-    if ((st.breaks || []).includes(p) && st.times[p + 1]) cols.push({ rehat: true, p: p + 0.5, label: 'REHAT', masa: t.e + '–' + st.times[p + 1].s });
+    if ((st.breaks || []).includes(p) && st.times[p + 1]) {
+      const kad = kelasId ? DB.cards.find(c => c.khasMasa && c.jurang === p && (lessonOf(c.lessonId) || {}).classIds && lessonOf(c.lessonId).classIds.includes(kelasId)) : null;
+      const label = kad ? subj(lessonOf(kad.lessonId).subjectId).short : 'REHAT';
+      cols.push({ rehat: true, jurang: p, p: p + 0.5, label, masa: t.e + '–' + st.times[p + 1].s });
+    }
   });
   return cols;
 }
@@ -4666,9 +4825,13 @@ function gridCetakHTML(jenis, id) {
     if (idx < 0) idx = cols.findIndex(x => x.mula >= iv.mula);
     return idx;
   };
-  cols = jenis === 'class' ? lajurKelas(setUntukKelas(id)) : lajurGuru();
+  cols = jenis === 'class' ? lajurKelas(setUntukKelas(id), id) : lajurGuru();
   const at = {}, covered = {};
   cards.forEach(c => {
+    if (jenis === 'class' && c.khasMasa && c.jurang != null) {
+      const a = cols.findIndex(x => x.jurang === c.jurang); if (a < 0) return;
+      at[c.day + '-' + a] = { c, span: 1 }; return;
+    }
     if (jenis === 'class') {
       const a = colIndexOfPeriod(c.period); if (a < 0) return;
       const b = colIndexOfPeriod(c.period + c.len - 1); if (b < 0) return;
@@ -4698,7 +4861,7 @@ function gridCetakHTML(jenis, id) {
     let n = 0;
     cols.forEach(c => { if (!c.rehat) c.label = String(++n); });
   }
-  cols.forEach(col => { h += col.rehat ? `<th class="ct-rehat-h"><span>REHAT</span><small>${esc(col.masa)}</small></th>` : `<th><span>${esc(col.label)}</span><small>${esc(col.masa)}</small></th>`; });
+  cols.forEach(col => { h += col.rehat ? `<th class="ct-rehat-h"><span>${esc(col.label || 'REHAT')}</span><small>${esc(col.masa)}</small></th>` : `<th><span>${esc(col.label)}</span><small>${esc(col.masa)}</small></th>`; });
   h += '</tr></thead><tbody>';
   S.days.forEach((hari, di) => {
     h += `<tr><th class="ct-hari">${esc(hari.toUpperCase())}</th>`;
@@ -4706,7 +4869,7 @@ function gridCetakHTML(jenis, id) {
       if (covered[di + '-' + j]) continue;
       const col = cols[j];
       const sel = at[di + '-' + j];
-      if (col.rehat && !sel) { h += '<td class="ct-rehat"><span>REHAT</span></td>'; continue; }
+      if (col.rehat && !sel) { h += `<td class="ct-rehat"><span>${esc(col.label || 'REHAT')}</span></td>`; continue; }
       if (!sel) { h += '<td></td>'; continue; }
       const l = lessonOf(sel.c.lessonId), s = subj(l.subjectId);
       const besar = jenis === 'teacher' ? lClassesShort(l) : s.short;
@@ -4739,14 +4902,15 @@ function ringkasanCetakHTML(jenis, id) {
       const gurus = l.teacherIds.map(t => teach(t).name).join(' & ') || 'Tanpa guru';
       const k = s.name + '|' + gurus;
       const r = rows[k] = rows[k] || { mata: s.name, kol2: gurus, jumlah: 0 };
-      r.jumlah += c.len;
+      r.jumlah += c.khasMasa ? 1 : c.len;
     }
   });
   const senarai = Object.values(rows).sort((a, b) => (a.mata < b.mata ? -1 : a.mata > b.mata ? 1 : (a.kol2 < b.kol2 ? -1 : a.kol2 > b.kol2 ? 1 : 0)));
   let jumlah = senarai.reduce((a, r) => a + r.jumlah, 0);
-  if (jenis === 'class') {
+  if (jenis === 'class' && !senarai.some(r => /^REHAT$/i.test(r.mata))) {
     const st = setUntukKelas(id);
-    const rehat = ((st.rehatSlots || []).length + (st.breaks || []).length) * S.days.length;
+    const jurangBukanKarakter = (st.breaks || []).filter(p => !DB.cards.some(c => c.khasMasa && c.jurang === p && (lessonOf(c.lessonId) || {}).classIds && lessonOf(c.lessonId).classIds.includes(id))).length;
+    const rehat = ((st.rehatSlots || []).length + jurangBukanKarakter) * S.days.length;
     if (rehat > 0) { senarai.push({ mata: 'REHAT', kol2: '', jumlah: rehat }); jumlah += rehat; }
   }
   const kol2 = jenis === 'teacher' ? 'KELAS' : 'GURU';
@@ -5951,6 +6115,7 @@ function sahUploadFailJadual(data, namaFail) {
   const isi = `<p><b>${esc(data.sekolah || namaFail || 'Fail jadual')}</b>${data.tahun ? ' · Sesi ' + esc(data.tahun) : ''}</p>` +
     `<p>${ring.guru ?? data.guru.length} guru · ${ring.kelas ?? (data.kelasSenarai || []).length} kelas · ${ring.subjek ?? (data.subjekSenarai || []).length} subjek · ${ring.bilik ?? (data.bilikSenarai || []).length} bilik khas · ${ring.kad ?? (data.kadAsal || []).length} kad · ${ring.slot ?? data.kelas.length} slot</p>` +
     `<p>Susunan jadual semasa app ini akan diganti <b>TEPAT seperti susunan asal fail ini</b>, kad demi kad, tanpa sebarang kad diubah. Jika susunan semasa sudah berterabur selepas Jana, tindakan ini memulihkannya kepada asal.</p>` +
+    `<p>Label pembentukan karakter dalam fail menjadi <b>kad khas tanpa guru</b> dan kad huruf rehat menjadi <b>kad REHAT penuh</b> — bilangan kad dalam jadual utama boleh melebihi bilangan kad asal fail.</p>` +
     `<p>Penapis guru akan ditetapkan kepada <b>penapis setara susunan asal</b> fail ini supaya kad asal tidak ditanda paksa. Laraskan semula (cth penapis mesra guru) sebelum Jana jika mahu.</p>`;
   return sahDalamApp('Upload fail jadual?', isi, 'Teruskan');
 }
@@ -6131,6 +6296,8 @@ function binaDBDariFailJadual(data) {
   db.cards = (data.kadAsal || []).filter(k => idPelajaran[k.pelajaran] && indeksHari[String(k.hari).toUpperCase()] != null)
     .map(k => ({ lessonId: idPelajaran[k.pelajaran], day: indeksHari[String(k.hari).toUpperCase()],
       period: k.waktu - 1, len: k.tempoh, locked: false, asal: true }));
+  // v51 — Kad karakter (label masa asal) + kad REHAT penuh tanpa guru.
+  naikTarafKadKhasMasa(db);
   return db;
 }
 
@@ -6310,6 +6477,7 @@ function buildReliefDataSemasa() {
   const busy = {}, kelasMentah = [], slotJadual = [], guruAdaKelas = new Set();
   const waktuSet = {}; days.forEach(d => waktuSet[d] = new Set());
   DB.cards.forEach(c => {
+    if (c.khasMasa) return; // kad karakter: bukan kelas relief
     const l = lessonOf(c.lessonId); if (!l) return;
     const subjShort = subj(l.subjectId).short;
     const clsNames = l.classIds.map(id => klass(id).name).join(', ');
@@ -6371,13 +6539,20 @@ function buildReliefDataSemasa() {
     });
   });
   const masa = {}; S.times.forEach((t, i) => { masa[i + 1] = { mula: t.s, tamat: t.e }; });
-  const labelSet = st => {
+  const labelSet = (st, namaKelas) => {
     const out = [], times = (st && st.times) || S.times;
     ((st && st.rehatSlots) || []).forEach(p => {
       if (times[p]) out.push({ nama: 'REHAT', penuh: 'REHAT', mula: times[p].s, tamat: times[p].e });
     });
+    // Label asal fail (karakter dll) kekal untuk design/PDF; jurang tanpa
+    // label asal ditanda REHAT.
+    const labelAsal = (S.labelJadualAsal || []).filter(l => times.some((t, p) => times[p + 1] && t.e === l.mula && times[p + 1].s === l.tamat) || times.some(t => t.s === l.mula && t.e === l.tamat));
+    labelAsal.forEach(l => {
+      const nama = namaKelas ? namaLabelIkutTahunKelas(l, namaKelas) : l.nama;
+      if (nama) out.push({ nama, penuh: l.penuh || nama, mula: l.mula, tamat: l.tamat });
+    });
     ((st && st.breaks) || []).forEach(p => {
-      if (times[p] && times[p + 1] && times[p].e < times[p + 1].s)
+      if (times[p] && times[p + 1] && times[p].e < times[p + 1].s && !labelAsal.some(l => l.mula === times[p].e && l.tamat === times[p + 1].s))
         out.push({ nama: 'REHAT', penuh: 'REHAT', mula: times[p].e, tamat: times[p + 1].s });
     });
     return out.sort((a, b) => a.mula.localeCompare(b.mula));
@@ -6386,7 +6561,7 @@ function buildReliefDataSemasa() {
   DB.classes.forEach(c => {
     const st = setUntukKelas(c.id);
     const mk = {}; ((st && st.times) || S.times).forEach((t, i) => { mk[i + 1] = { mula: t.s, tamat: t.e }; });
-    masaKelas[c.name] = mk; labelMasaKelas[c.name] = labelSet(st);
+    masaKelas[c.name] = mk; labelMasaKelas[c.name] = labelSet(st, c.name);
     if (c.guruKelas) guruKelas[c.name] = c.guruKelas;
   });
   return ReliefEngine.normalizeTimetable({
@@ -7205,7 +7380,18 @@ function reliefPulihFail(input) {
    relief aktif: jadual semasa atau fail jadual)
    ========================================================= */
 var DATA_JADUAL = null, _jadualPratonton = [];
-function jadualData() { DATA_JADUAL = buildReliefData(); return DATA_JADUAL; }
+function jadualData() {
+  DATA_JADUAL = buildReliefData();
+  // v51 — Sumber fail: kad huruf R/E/H/A/T dipapar sebagai kad REHAT penuh.
+  const namaIkutSingkat = {};
+  (DATA_JADUAL.subjekSenarai || []).forEach(x => { if (/^REHAT\b/i.test(x.nama || '')) namaIkutSingkat[x.singkat] = true; });
+  if (Object.keys(namaIkutSingkat).length) {
+    DATA_JADUAL = { ...DATA_JADUAL,
+      slotJadual: (DATA_JADUAL.slotJadual || []).map(k => namaIkutSingkat[k.subjek] && !k.guru ? { ...k, subjek: 'REHAT' } : k),
+      subjekSenarai: [...(DATA_JADUAL.subjekSenarai || []), { nama: 'REHAT', singkat: 'REHAT' }] };
+  }
+  return DATA_JADUAL;
+}
 function jadualKepala() {
   const c = DB.settings.cetakan || {};
   return { logo: c.logoSekolah || '', sekolah: c.namaSekolah || '' };
@@ -7466,6 +7652,7 @@ function helaianJadual(jenis,id){ jadualData();
   return label.nama;
  };
  const labelUntukKelasIni=l=>{
+  if(/KARAKTER|NILAM|KHATAM/i.test(String(l.nama||'')+' '+String(l.penuh||''))&&jenis!=='kelas')return false;
   if(/^REHAT$/i.test(l.nama)&&adaRehatKad)return false;
   // Label rehat ikut tahun pada label penuh: REHAT TAHUN 1 hanya Tahun 1,
   // REHAT TAHUN 2 & 3 hanya Tahun 2-3, REHAT TAHUN 4,5 & 6 hanya Tahun 4-6.
@@ -7520,7 +7707,7 @@ function helaianJadual(jenis,id){ jadualData();
   for(let i=0;i<lajurGabungan.length;i++){
    const item=lajurGabungan[i];
    if(item.jenis==='label'){
-    if(hi===0)baris+=`<td class="label-lajur" rowspan="${DATA_JADUAL.hari.length}"><span>${esc(item.label.penuh||item.label.namaCetak)}</span></td>`;
+    baris+=`<td class="label-lajur"><span>${esc(item.label.namaCetak)}</span></td>`;
     continue;
    }
    const w=item.w,c=sel.get(hari+'|'+w);
@@ -7562,7 +7749,7 @@ function helaianJadual(jenis,id){ jadualData();
  }
  const barisLegenda=(senarai,nama)=>senarai.map(k=>`<tr><td class="singkatan">${esc(k)}</td><td>${esc((nama[k]||k).toUpperCase())}</td></tr>`);
  const jadualLegenda=(tajuk,baris,lajur=3)=>{if(!baris.length)return'';const t=Math.ceil(baris.length/lajur);let jadual='';for(let i=0;i<lajur;i++)jadual+=`<table>${baris.slice(i*t,(i+1)*t).join('')}</table>`;return `<div class="kumpulan" style="grid-template-columns:repeat(${lajur},1fr)"><div class="tajuk">${tajuk}</div>${jadual}</div>`;};
- const adaRehatLegenda=subjekAda.some(sj=>/REHAT/i.test(namaSubjekUntuk(sj)||sj));const namaLegenda={};subjekAda.forEach(sj=>namaLegenda[sj]=namaSubjekUntuk(sj));const legendaSubjek=jenis==='kelas'?jadualLegenda('MATA PELAJARAN',[...barisLegenda(subjekAda.filter(sj=>!/REHAT/i.test(namaSubjekUntuk(sj)||sj)&&namaLegenda[sj]&&namaLegenda[sj].toUpperCase()!==sj.toUpperCase()),namaLegenda),...(adaRehatLegenda?['<tr><td class="singkatan">R E H A T</td><td>REHAT</td></tr>']:[])],3):'';
+ const adaRehatLegenda=subjekAda.some(sj=>/REHAT/i.test(namaSubjekUntuk(sj)||sj));const namaLegenda={};subjekAda.forEach(sj=>namaLegenda[sj]=namaSubjekUntuk(sj));const legendaSubjek=jenis==='kelas'?jadualLegenda('MATA PELAJARAN',[...barisLegenda(subjekAda.filter(sj=>!/REHAT/i.test(namaSubjekUntuk(sj)||sj)&&namaLegenda[sj]&&namaLegenda[sj].toUpperCase()!==sj.toUpperCase()),namaLegenda),...(adaRehatLegenda?['<tr><td class="singkatan">REHAT</td><td>REHAT</td></tr>']:[])],3):'';
  const legendaGuru=jadualLegenda('GURU',barisLegenda(guruAda,namaGuru),2);
  const legendaHtml=(legendaSubjek||legendaGuru)?`<div class="legenda-jadual${legendaSubjek&&legendaGuru?'':' satu'}">${legendaSubjek}${legendaGuru}</div>`:'';
  return `<div class="helaian tema tema-${designJadual()}${lajur.length>13?' padat':''}${jenis==='guru'?' jenis-guru':''}"${gayaWarnaDesign()}><div class="isi">
