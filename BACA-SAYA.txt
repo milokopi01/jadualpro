@@ -1,3 +1,77 @@
+JadualPro v48 — Modal Pengesahan Dalam App + Import Fail Peranti
+================================================================
+
+App live: https://milokopi01.github.io/jadualpro/
+Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
+              (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
+Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v48
+---------------------
+1. MODAL PENGESAHAN DALAM APP (tiada lagi dialog natif pelayar):
+   - Upload fail jadual kini buka popup tengah dalam app: nama
+     sekolah, sesi, bilangan guru/kelas/subjek/bilik khas/kad/slot,
+     amaran susunan semasa diganti TEPAT seperti susunan asal fail,
+     butang besar Batal / Teruskan. Batal (atau klik luar / Escape)
+     = data lama tidak berubah.
+   - Sebab dibaiki: ujian live SK Tandop Besar KBA7010 — fail ada
+     dalam peranti (40 guru, 20 kelas, 38 subjek, 595 kad, 899
+     slot) tetapi jadual utama kosong kerana dialog pengesahan natif
+     pelayar ditolak automatik ("Upload dibatalkan").
+   - SEMUA pengesahan lain turut diganti modal dalam app yang sama:
+     Jana dengan ralat data, kosongkan jadual, buka kunci semua,
+     padam kelas/bilik/guru/subjek/pelajaran/set waktu/peraturan
+     universal, pratetap masa, muat data contoh, fail baharu, log
+     keluar, tukar sekolah, migrasi/kosong/ganti/pulih data simpanan
+     awan, buang fail jadual dari peranti, Mula Semula relief, buang
+     rekod relief. Salin pautan/teks (bila papan keratan gagal) kini
+     modal kotak teks boleh dipilih. Tiada dialog yang mendedah nama
+     domain; tiada dialog boleh ditolak automatik.
+   - Fungsi setiap tindakan tidak berubah — hanya cara sahkan.
+
+2. IMPORT FAIL PERANTI SEDIA ADA (migrasi fail lama):
+   - Jika fail jadual sudah ada dalam peranti tetapi jadual utama app
+     masih kosong (0 guru / 0 kelas), paparan Relief tunjuk butang
+     besar "Import fail ini ke jadual utama (pulih susunan asal)".
+   - Tekan butang -> modal pengesahan sama -> jadual utama dibina
+     tepat seperti susunan asal fail, TANPA upload semula.
+   - Tiada import senyap: mesti sahkan dahulu. Batal = tiada berubah.
+   - Butang hilang sendiri selepas jadual utama terisi. Upload fail
+     baharu / upload semula fail asal untuk restore kekal seperti v47.
+
+3. Semua fungsi v47 kekal: otak penjana + analisis mustahil +
+   cadangan pelonggaran, penapis mesra guru, penapis universal enam
+   jenis + contoh/kegunaan, pulih susunan asal tepat, relief dua
+   sumber, jadual guru/kelas/bilik 21 design, link kod sekolah dan
+   link pemilik.
+
+CARA UJI DI PERANTI
+------------------
+1. Buka /jadualpro/KBA7010, log masuk, pergi Relief. Jika fail
+   SK Tandop sudah dalam peranti dan jadual utama kosong, tekan
+   "Import fail ini ke jadual utama (pulih susunan asal)".
+2. Modal mesti papar SK TANDOP BESAR, Sesi 2027, 40 guru, 20 kelas,
+   38 subjek, 0 bilik khas, 595 kad, 899 slot. Tekan Teruskan.
+3. Semak Jadual Waktu/Kelas/Guru: 40 guru, 20 kelas, 595 kad
+   susunan asal (contoh 1 WAJA guru kelas ANISAH BINTI ABD RAHMAN,
+   KARAKTER 9:45-10:00, REHAT 10:00-10:30).
+4. Uji Batal sekali: upload fail sama, tekan Batal dalam modal —
+   data semasa mesti tidak berubah.
+5. Log keluar / tukar sekolah / kosongkan jadual: popup dalam app
+   mesti keluar (bukan dialog pelayar).
+6. Telefon: butang Batal/Teruskan besar dan senang ditekan.
+
+NOTA
+----
+- Code.gs TIDAK berubah dalam v48 — jangan deploy semula backend.
+- Cache app: digital-timetable-v48. Jika paparan lama, refresh
+  (Ctrl+Shift+R) atau tutup-buka app.
+- v48 belum fasa anti-clone dan belum sesuai dijual selagi repo
+  awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
+
+---------------------------------------------------------------------
+SEJARAH v47 (kekal berfungsi)
+---------------------------------------------------------------------
 JadualPro v47 — Otak Penjana + Pulih Susunan Asal + Penapis Universal
 =====================================================================
 

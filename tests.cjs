@@ -17,8 +17,9 @@ function createContext() {
   const elements = {};
   let clock = 0;
   const get = selector => elements[selector] || (elements[selector] = {
-    value: selector === '#g_time' ? '2' : '0', style: {}, textContent: '',
-    classList: { add() {}, remove() {} }, addEventListener() {}, querySelector() {},
+    value: selector === '#g_time' ? '2' : '0', style: {}, textContent: '', innerHTML: '',
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    addEventListener() {}, querySelector: () => null, focus() {}, select() {}, click() {},
   });
   const context = vm.createContext({
     console, assert, performance: { now: () => clock }, advance: () => clock += 1000,
@@ -28,7 +29,17 @@ function createContext() {
     TextDecoder, TextEncoder, FAIL_BYTES: failContoh, require, __dirname,
     document: { querySelector: get, querySelectorAll: () => [], addEventListener() {}, getElementById: id => get('#' + id) },
     window: { addEventListener() {} }, navigator: {}, location: { protocol: 'file:' },
-    setTimeout, clearTimeout, URLSearchParams, URL, Blob, confirm: () => true,
+    setTimeout, clearTimeout, URLSearchParams, URL, Blob,
+    HTML_APP: htmlApp, SW_JS: readFileSync(__dirname + '/sw.js', 'utf8'),
+    // v48: jawab modal pengesahan dalam app seperti pengguna tekan butang.
+    jawabModal: async ok => {
+      for (let i = 0; i < 200; i++) {
+        const b = get(ok ? '#sahOkBtn' : '#sahBatalBtn');
+        if (b.onclick) { const f = b.onclick; b.onclick = null; f(); return; }
+        await new Promise(r => setTimeout(r, 1));
+      }
+      throw new Error('modal pengesahan tidak muncul');
+    },
   });
   vm.runInContext(enjinRelief, context);
   vm.runInContext(parserFail, context);
@@ -99,7 +110,7 @@ assert.equal(classUnits(DB.classes[0]),2,'combined same-subject not counted as e
  attempt=async()=>{stopGenerate();return {placed:[],missing:999}}; await runGenerate(true);assert.equal(DB.cards[0],card,'manual stop preserves locked and best cards');
  console.log('PASS: continuous mode, timed mode, manual stop preserves best timetable');
 })()` },
-  { name: "group", fixture: false, run: `
+  { name: "group", fixture: false, run: `(async()=>{
 render = () => {}; toast = () => {};
 DB = blank(); DB.settings.days = ['Isnin']; DB.settings.periods = 3; DB.settings.times = defaultTimes(3);
 DB.classes = [{id:'c',name:'1 AL RAZI',off:{}}];
@@ -123,10 +134,10 @@ assert.equal(DB.cards[1].period,1,'grouped PM card moves with PAI');
 DB.cards[0].period=0;DB.cards[1].period=0;DB.cards.pop();
 assert.equal(classUnits(DB.classes[0]),3,'parallel groups count once toward class load');
 assert.equal(normGroup('Entire class'),'');
-DB.cards[0].locked=true;unlockAll();assert.equal(DB.cards.every(c=>!c.locked),true,'unlock all removes every lock');
+DB.cards[0].locked=true;{const p=unlockAll();await jawabModal(true);await p;}assert.equal(DB.cards.every(c=>!c.locked),true,'unlock all removes every lock');
 {const ctx=buildCtx(0);const units=[{lessonId:'a',len:2,diff:1},{lessonId:'b',len:2,diff:1},{lessonId:'w',len:1,diff:1}];
 for(let i=0;i<20;i++){const b=bundleUnits(ctx,units);assert.equal(b.filter(u=>u.members).length,1,'PAI and PM generated as one combination');}}
-` },
+})()` },
   { name: "ignore", fixture: true, run: `(async()=>{
  let move=fixture(); const others=DB.cards.slice(1);
  assert.equal(placeDroppedCard(move,0,2,false,true),true);assert.equal(DB.cards.length,3);assert.equal(move.card.period,2);assert.notEqual(move.card.locked,true,'drag does not auto-lock');assert.equal(DB.cards[1],others[0]);assert.equal(DB.cards[2],others[1],'manual Ignore retains every colliding card');
@@ -152,9 +163,13 @@ for(let i=0;i<20;i++){const b=bundleUnits(ctx,units);assert.equal(b.filter(u=>u.
 
 async function main() {
   for (const suite of suites) {
+    if (process.env.SUITE && !suite.name.includes(process.env.SUITE)) continue;
     const context = createContext();
     if (suite.fixture) vm.runInContext(fixture, context);
-    await vm.runInContext(suite.run, context, { filename: suite.name + '-suite' });
+    await Promise.race([
+      vm.runInContext(suite.run, context, { filename: suite.name + '-suite' }),
+      new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('suite tergantung >180s: ' + suite.name)), 180000); if (t.unref) t.unref(); }),
+    ]);
     console.log('PASS suite: ' + suite.name);
   }
   console.log('PASS: all ' + suites.length + ' suites completed');
@@ -355,7 +370,7 @@ assert.ok(helaianJadual('guru','GA').includes('--t2:#123456'),'warna templet dip
 {name:'v46 upload fail jadual, sumber berasingan, fail rosak ditolak',run:reliefFixture+`(async()=>{
 if(!FAIL_BYTES){console.log('SKIP: fail  fail jadual contoh tiada');return;}
 const buf=FAIL_BYTES.buffer.slice(FAIL_BYTES.byteOffset,FAIL_BYTES.byteOffset+FAIL_BYTES.byteLength);
-await reliefUploadFail({files:[{name:'contoh.' + 'r' + 'oz',arrayBuffer:async()=>buf}],value:''});
+{const p=reliefUploadFail({files:[{name:'contoh.' + 'r' + 'oz',arrayBuffer:async()=>buf}],value:''});await jawabModal(true);await p;}
 assert.equal(reliefSumber(),'failjadual','sumber bertukar ke fail jadual');
 const data=buildReliefData();
 assert.ok(data.guru.length>5 && data.kelas.length>20 && data.sekolah,'data fail jadual dibaca: '+data.sekolah);
@@ -523,7 +538,7 @@ const tupleDB=()=>DB.cards.map(c=>{const l=lessonOf(c.lessonId);
   return [l.classIds.map(id=>klass(id).name).join('+'),
     l.teacherIds.map(id=>teach(id).short).join('+'),subj(l.subjectId).short,
     DB.settings.days[c.day].toUpperCase(),c.period+1,c.len].join('|');});
-await reliefUploadFail(fail());
+{const p=reliefUploadFail(fail());await jawabModal(true);await p;}
 assert.equal(DB.teachers.length,40);assert.equal(DB.classes.length,20);
 assert.equal(DB.subjects.length,38);assert.equal(DB.cards.length,595);
 assert.equal(DB.settings.school,'SK TANDOP BESAR');
@@ -536,13 +551,11 @@ const hashAsal=hashKad(tupleDB());
 // serakkan susunan seperti selepas Jana/seret
 DB.cards.forEach((c,i)=>{c.period=(c.period+3)%11;c.day=(c.day+1)%5;});
 assert.notEqual(hashKad(tupleDB()),hashAsal);
-// batal upload: data berterabur kekal tidak berubah
-confirm=()=>false;
-await reliefUploadFail(fail());
+// batal upload dalam modal: data berterabur kekal tidak berubah
+{const p=reliefUploadFail(fail());await jawabModal(false);await p;}
 assert.notEqual(hashKad(tupleDB()),hashAsal,'batal = data lama tidak berubah');
-// upload semula fail asal: pulih tepat
-confirm=()=>true;
-await reliefUploadFail(fail());
+// upload semula fail asal + Teruskan dalam modal: pulih tepat
+{const p=reliefUploadFail(fail());await jawabModal(true);await p;}
 assert.equal(hashKad(tupleDB()),hashAsal,'upload semula pulihkan susunan asal tepat');
 assert.ok(DB.cards.every(c=>!c.locked),'kad pulih tidak dikunci lalai');
 // penapis setara susunan asal
@@ -562,7 +575,7 @@ assert.ok(helaian1.includes('PENDIDIKAN JASMANI THP 1'),'legenda PJ THP 1 untuk 
 assert.ok(helaian1.includes('TASMIK THP 1'),'legenda TSK THP 1 untuk Tahun 1');
 console.log('  pulih asal: 40 guru 20 kelas 38 subjek 595 kad hash sama; penapis asal maks9 berturut6 bebanMaks29');
 })()`},
-{name:'v47 tarikh tempatan mula semula design sumber',run:reliefFixture+`
+{name:'v47 tarikh tempatan mula semula design sumber',run:reliefFixture+`(async()=>{
 assert.equal(tarikhTempatan(new Date(2026,11,27,2,47)),'2026-12-27','tarikh tempatan bukan UTC');
 assert.equal(tarikhTempatan(new Date(2026,0,1,0,5)),'2026-01-01');
 const label=Array.from(SENARAI_DESIGN_JADUAL,d=>d[1]);
@@ -572,11 +585,10 @@ reliefTukarSumber('semasa');
 document.querySelector('#relDate').value='2026-12-27';
 reliefState().status={'2026-12-27':{GA:{reason:'MC',blocked:[1],ajarSendiri:[2]}}};
 reliefState().draft={tarikh:'2026-12-27',rows:[{pengganti:'GB'}]};
-confirm=()=>true;
-reliefMulaSemula();
+{const p=reliefMulaSemula();await jawabModal(true);await p;}
 assert.equal(reliefState().draft,null);
 assert.equal(reliefState().status['2026-12-27'],undefined,'tanda hari itu dipadam sepenuhnya');
-`},
+})()`},
 {name:'v47 penapis universal enam jenis solver import CRUD contoh',run:`
 render=()=>{}; toast=()=>{}; save=()=>{};
 DB=blank(); normalize();
@@ -636,7 +648,7 @@ document.querySelector('#pu_param').value='2';
 document.querySelector('#pu_kelas').selectedOptions=[];
 peraturanSimpan();
 assert.equal(senaraiPeraturan().find(r=>r.id===baharu.id).jenis,'mestiHariSama','edit peraturan');
-confirm=()=>true; peraturanPadam(baharu.id);
+{const p=peraturanPadam(baharu.id);await jawabModal(true);await p;}
 assert.equal(senaraiPeraturan().length,6,'padam peraturan');
 // contoh + kegunaan setiap penapis dalam UI
 const htmlU=htmlPeraturanUniversal(), htmlG=teacherFilterHTML();
@@ -689,6 +701,53 @@ assert.equal(DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.peri
 const selesa=ringkasanKeselesaan(DB.cards);
 assert.ok(selesa.maksSehari<=6&&selesa.maksBerturut<=5,'keselesaan guru: '+selesa.teks);
 console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+' guru), mesra maks6 semua 595 kad dalam '+ms+'ms; '+selesa.teks);
+})()`},
+{name:'v48 modal pengesahan upload import fail peranti tiada dialog natif',run:reliefFixture+`(async()=>{
+// audit statik: tiada dialog natif dalam app, cache v48
+assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
+assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
+assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
+assert.ok(SW_JS.includes("digital-timetable-v48"),'cache v48');
+assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
+// keadaan ujian live: fail ada dalam peranti, jadual utama kosong 0/0/0
+DB=blank(); normalize(); DB.settings.kodSekolah='KBA7010'; DB.settings.namaSekolah='SK TANDOP BESAR';
+reliefMuatFail(); _reliefFailData=data; _reliefFailMeta={namaFail:'contoh.'+'r'+'oz',dimuat:'27/12/2026'}; reliefSimpanFailData();
+const htmlKosong=reliefSumberHTML(data);
+assert.ok(htmlKosong.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'butang import dipapar bila jadual utama kosong');
+assert.ok(htmlKosong.includes('40 guru')&&htmlKosong.includes('595 kad'),'status fail lengkap');
+// Batal dalam modal: jadual utama kekal kosong, data lama tidak berubah
+{const p=reliefImportFailSediaAda();await jawabModal(false);await p;}
+assert.equal(DB.teachers.length,0,'batal import = jadual utama kekal kosong');
+assert.equal(DB.classes.length,0);
+// Teruskan dalam modal: jadual utama terisi susunan asal tanpa upload semula
+{const p=reliefImportFailSediaAda();
+ for(let i=0;i<200&&!document.querySelector('#sahOkBtn').onclick;i++)await new Promise(r=>setTimeout(r,1));
+ const isiModal=document.querySelector('#mbox').innerHTML;
+ assert.ok(isiModal.includes('SK TANDOP BESAR'),'modal papar nama sekolah');
+ assert.ok(isiModal.includes('Sesi 2027'),'modal papar sesi');
+ assert.ok(isiModal.includes('40 guru')&&isiModal.includes('20 kelas')&&isiModal.includes('38 subjek'),'modal papar guru/kelas/subjek');
+ assert.ok(isiModal.includes('0 bilik khas')&&isiModal.includes('595 kad')&&isiModal.includes('899 slot'),'modal papar bilik/kad/slot');
+ assert.ok(isiModal.includes('TEPAT seperti susunan asal'),'modal papar amaran ganti tepat asal');
+ assert.ok(isiModal.includes('sahBatalBtn')&&isiModal.includes('sahOkBtn'),'modal ada butang Batal/Teruskan');
+ await jawabModal(true);await p;}
+assert.equal(DB.teachers.length,40,'import fail peranti: 40 guru');
+assert.equal(DB.classes.length,20,'import fail peranti: 20 kelas');
+assert.equal(DB.subjects.length,38,'import fail peranti: 38 subjek');
+assert.equal(DB.cards.length,595,'import fail peranti: 595 kad');
+assert.ok(!reliefSumberHTML(data).includes('Import fail ini ke jadual utama'),'butang import hilang selepas jadual utama terisi');
+// upload baharu juga melalui modal: batal kekalkan, terima pulihkan
+const buf=FAIL_BYTES.buffer.slice(FAIL_BYTES.byteOffset,FAIL_BYTES.byteOffset+FAIL_BYTES.byteLength);
+const fail=()=>({files:[{name:'contoh.'+'r'+'oz',arrayBuffer:async()=>buf}],value:''});
+DB.cards.forEach((c,i)=>{c.period=(c.period+2)%11;});
+const hashSerak=DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
+{const p=reliefUploadFail(fail());await jawabModal(false);await p;}
+assert.equal(DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),hashSerak,'batal upload modal = data lama kekal');
+{const p=reliefUploadFail(fail());await jawabModal(true);await p;}
+assert.equal(DB.cards.length,595,'terima upload modal = 595 kad asal');
+assert.notEqual(DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),hashSerak,'susunan asal dipulihkan');
+console.log('  v48 modal: batal kekal, terima 40/20/38/595, butang import fail peranti, dialog natif sifar');
 })()`}
 
 );

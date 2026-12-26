@@ -534,9 +534,9 @@ html,body{overflow-x:hidden}
 <div id="cetakJadual"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
-<!-- v47: otak penjana baharu; enjin relief + parser fail jadual (fail berasingan) -->
-<script src="relief-engine.js?v=47"></script>
-<script src="fail-jadual-parser.js?v=47"></script>
+<!-- v48: modal pengesahan dalam app + import fail peranti sedia ada; v47 otak penjana; enjin relief + parser fail jadual (fail berasingan) -->
+<script src="relief-engine.js?v=48"></script>
+<script src="fail-jadual-parser.js?v=48"></script>
 
 <script>
 'use strict';
@@ -850,7 +850,27 @@ function classUnits(c) {
    ========================================================= */
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3000); }
 function openModal(html) { const b = $('#mbox'); b.classList.remove('ct-lebar', 'ct-penuh'); $('#modal').classList.remove('ct-penuh-bg'); b.innerHTML = html; $('#modal').classList.add('show'); const f = $('#mbox input,#mbox select'); if (f) f.focus(); }
-function closeModal() { $('#modal').classList.remove('show'); const b = $('#mbox'); b.classList.remove('ct-lebar', 'ct-penuh'); $('#modal').classList.remove('ct-penuh-bg'); }
+let _sahResolve = null;
+function closeModal() { $('#modal').classList.remove('show'); const b = $('#mbox'); b.classList.remove('ct-lebar', 'ct-penuh'); $('#modal').classList.remove('ct-penuh-bg'); if (_sahResolve) { const r = _sahResolve; _sahResolve = null; const bb = $('#sahBatalBtn'), bo = $('#sahOkBtn'); if (bb) bb.onclick = null; if (bo) bo.onclick = null; r(false); } }
+// v48 — Pengesahan dalam app (popup tengah, butang besar) ganti dialog natif
+// pelayar yang mendedah domain dan boleh ditolak automatik. Pulang Promise
+// true (Teruskan) / false (Batal, klik luar, Escape).
+function sahDalamApp(tajuk, isiHtml, labelOk, bahaya) {
+  return new Promise(res => {
+    _sahResolve = res;
+    openModal(`<h3>${esc(tajuk)}</h3><div style="line-height:1.55">${isiHtml}</div><div class="actions"><button type="button" class="btn big" id="sahBatalBtn">Batal</button><button type="button" class="btn big ${bahaya ? 'danger' : 'pri'}" id="sahOkBtn">${esc(labelOk || 'Teruskan')}</button></div>`);
+    const jawab = v => { const r = _sahResolve; _sahResolve = null; $('#sahBatalBtn').onclick = null; $('#sahOkBtn').onclick = null; closeModal(); if (r) r(v); };
+    $('#sahBatalBtn').onclick = () => jawab(false);
+    $('#sahOkBtn').onclick = () => jawab(true);
+    const ok = $('#sahOkBtn'); if (ok && ok.focus) ok.focus();
+  });
+}
+const teksSah = t => esc(t).replace(/\n/g, '<br>');
+// Salin teks tanpa dialog natif: modal dengan kotak teks boleh dipilih.
+function modalSalinTeks(tajuk, teks) {
+  openModal(`<h3>${esc(tajuk)}</h3><textarea id="salinTeksBox" readonly rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line)">${esc(teks)}</textarea><div class="actions"><button type="button" class="btn big pri" onclick="closeModal()">Tutup</button></div>`);
+  const b = $('#salinTeksBox'); if (b) { b.focus(); b.select(); }
+}
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 const opts = (arr, sel, label = x => x.name, empty) => {
@@ -1446,11 +1466,11 @@ function tambahSetWaktu() {
   semua.push({ nama: 'Set ' + (semua.length + 1), periods: asas.periods, times: asas.times.map(t => ({ ...t })), breaks: [...asas.breaks], rehatSlots: [...(asas.rehatSlots || [])] });
   save(); render(); toast('Set waktu baharu ditambah — ubah nama dan masanya, kemudian Simpan.');
 }
-function padamSetWaktu(si) {
+async function padamSetWaktu(si) {
   bacaSetWaktu();
   const semua = DB.settings.setWaktu;
   const nama = semua[si].nama;
-  if (!confirm('Padam set waktu "' + nama + '"? Kelas yang menggunakannya akan kembali ke Waktu Utama.')) return;
+  if (!await sahDalamApp('Padam set waktu?', teksSah('Padam set waktu "' + nama + '"? Kelas yang menggunakannya akan kembali ke Waktu Utama.'), 'Padam', true)) return;
   DB.classes.forEach(c => { if (c.setWaktu === nama) c.setWaktu = ''; });
   semua.splice(si, 1);
   save(); render(); toast('Set "' + nama + '" dipadam.');
@@ -1526,7 +1546,7 @@ function saveSettings() {
 // Menengah Rendah (slaid 11): 11 waktu, W4 09:00-09:30, rehat 09:30-09:50.
 // Hanya tukar hari/waktu jika belum sepadan; kad sedia ada tidak disentuh
 // apabila bilangan waktu dan hari sudah sama (kes biasa selepas import fail contoh).
-function applyKpTimes(kind) {
+async function applyKpTimes(kind) {
   const s = DB.settings;
   const days = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
   const target = kind === 'rendah' ? 12 : 11;
@@ -1534,7 +1554,7 @@ function applyKpTimes(kind) {
     ? [['07:30', '08:00'], ['08:00', '08:30'], ['08:30', '09:00'], ['09:00', '09:15'], ['09:45', '10:15'], ['10:15', '10:45'], ['10:45', '11:15'], ['11:15', '11:45'], ['11:45', '12:15'], ['12:15', '12:45'], ['12:45', '13:15'], ['13:15', '13:45']]
     : [['07:30', '08:00'], ['08:00', '08:30'], ['08:30', '09:00'], ['09:00', '09:30'], ['09:50', '10:20'], ['10:20', '10:50'], ['10:50', '11:20'], ['11:20', '11:50'], ['11:50', '12:20'], ['12:20', '12:50'], ['12:50', '13:20']];
   if (DB.cards.length && (s.periods !== target || s.days.join() !== days.join())) {
-    if (!confirm('Pratetap ini menetapkan hari Isnin-Jumaat dan ' + target + ' waktu sehari. Kad di luar julat baharu akan dibuang. Teruskan?')) return;
+    if (!await sahDalamApp('Pakai pratetap masa?', teksSah('Pratetap ini menetapkan hari Isnin-Jumaat dan ' + target + ' waktu sehari. Kad di luar julat baharu akan dibuang.'), 'Teruskan', true)) return;
   }
   s.days = days; s.periods = target;
   s.times = times.map(([a, b]) => ({ s: a, e: b }));
@@ -1556,11 +1576,11 @@ function tetapSetKelas(id, nama) {
   save(); render();
   toast('Kelas ' + c.name + ' kini guna set "' + nama + '".');
 }
-function removeItem(kind, id) {
+async function removeItem(kind, id) {
   const labels = { subjects: 'subjek', classes: 'kelas', rooms: 'bilik', teachers: 'guru', lessons: 'pelajaran' };
   let msg = `Padam ${labels[kind]} ini?`;
   if (kind === 'subjects') { const n = DB.lessons.filter(l => l.subjectId === id).length; if (n) msg += `\n${n} pelajaran berkaitan juga akan dipadam.`; }
-  if (!confirm(msg)) return;
+  if (!await sahDalamApp('Padam item ini?', teksSah(msg), 'Padam', true)) return;
   DB[kind] = DB[kind].filter(x => x.id !== id);
   if (kind === 'subjects') DB.lessons = DB.lessons.filter(l => l.subjectId !== id);
   if (kind === 'classes') { DB.lessons.forEach(l => l.classIds = l.classIds.filter(c => c !== id)); DB.lessons = DB.lessons.filter(l => l.classIds.length); }
@@ -1782,9 +1802,9 @@ function peraturanSimpan() {
   save(); render();
 }
 function peraturanEdit(id) { _peraturanEditId = id; render(); }
-function peraturanPadam(id) {
+async function peraturanPadam(id) {
   const r = senaraiPeraturan().find(x => x.id === id); if (!r) return;
-  if (!confirm('Padam peraturan ini?\n' + labelPeraturan(r))) return;
+  if (!await sahDalamApp('Padam peraturan ini?', teksSah(labelPeraturan(r)), 'Padam', true)) return;
   DB.settings.peraturanUniversal = senaraiPeraturan().filter(x => x.id !== id);
   if (_peraturanEditId === id) _peraturanEditId = '';
   save(); render(); toast('Peraturan dipadam.');
@@ -3272,7 +3292,7 @@ async function runGenerate(untilComplete = false) {
   const lockedIssues = teacherFilterIssues(ctx, DB.cards.filter(c => c.locked), false);
   if (lockedIssues.length) { $('#gmsg').textContent = '✖ Slot dikunci melanggar penapis. Buka kunci atau ubah penapis: ' + lockedIssues.join('; '); return; }
   const _errs = checkData().filter(i => i.lvl === 'err');
-  if (_errs.length && !analisis.mustahil.length && !confirm('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun. Teruskan jana?')) return;
+  if (_errs.length && !analisis.mustahil.length && !await sahDalamApp('Teruskan jana?', teksSah('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun.'), 'Teruskan jana')) return;
   const secs = Math.max(2, parseInt($('#g_time').value) || 10);
   const locked = DB.cards.filter(c => c.locked);
   const bebanKelas = {}; DB.classes.forEach(c => bebanKelas[c.id] = classUnits(c));
@@ -3375,16 +3395,16 @@ async function runGenerate(untilComplete = false) {
   if (clSelepas.length) msg.textContent += ' ⚠ ' + clSelepas.length + ' clash masa sebenar masih ada — tekan "Semak Clash" dalam paparan jadual.';
 }
 
-function unlockAll() {
+async function unlockAll() {
   if (generating) return toast('Tekan Berhenti dahulu.');
   const n = DB.cards.filter(c => c.locked).length;
   if (!n) return toast('Tiada kad yang dikunci.');
-  if (!confirm(`Buka kunci ${n} kad subjek?`)) return;
+  if (!await sahDalamApp('Buka kunci kad?', teksSah(`Buka kunci ${n} kad subjek?`), 'Buka kunci')) return;
   DB.cards.forEach(c => c.locked = false); save(); render(); toast(`${n} kad dibuka kunci 🔓`);
 }
-function clearCards(all) {
+async function clearCards(all) {
   if (generating) return toast('Tekan Berhenti sebelum mengosongkan jadual.');
-  if (!confirm(all ? 'Kosongkan semua slot termasuk yang dikunci?' : 'Kosongkan semua slot yang tidak dikunci?')) return;
+  if (!await sahDalamApp('Kosongkan jadual?', teksSah(all ? 'Kosongkan semua slot termasuk yang dikunci?' : 'Kosongkan semua slot yang tidak dikunci?'), 'Kosongkan', true)) return;
   DB.cards = all ? [] : DB.cards.filter(c => c.locked); save(); render(); toast('Jadual dikosongkan.');
 }
 
@@ -5505,15 +5525,15 @@ async function logMasukMaster() {
     selepasAuth(j); toast('Selamat datang, Master Admin.'); go('gate');
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
-function logKeluar() {
-  if (!confirm('Log keluar? Data jadual dalam peranti ini akan dipadam.')) return;
+async function logKeluar() {
+  if (!await sahDalamApp('Log keluar?', teksSah('Data jadual dalam peranti ini akan dipadam.'), 'Log keluar', true)) return;
   setSession(null);
   try { localStorage.removeItem(KEY); localStorage.removeItem('dt-school-pin'); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(EMEL_AKHIR_KEY); } catch (e) {}
   DB = blank(); demoMode = false; demoBackup = null;
   go('auth');
 }
-function tukarSekolah() {
-  if (!confirm(demoMode ? 'Keluar dari jadual contoh? Perubahan anda dalam contoh ini akan hilang.' : 'Tukar sekolah? Jadual sekolah ini kekal tersimpan dalam peranti ini.')) return;
+async function tukarSekolah() {
+  if (!await sahDalamApp(demoMode ? 'Keluar dari jadual contoh?' : 'Tukar sekolah?', teksSah(demoMode ? 'Perubahan anda dalam contoh ini akan hilang.' : 'Jadual sekolah ini kekal tersimpan dalam peranti ini.'), 'Teruskan')) return;
   // v14 — keluar dari contoh: pulihkan data sekolah sebelum contoh dibuka.
   tamatDemo();
   DB.settings.kodSekolah = ''; DB.settings.namaSekolah = ''; DB.settings.jenisSekolah = '';
@@ -5524,7 +5544,7 @@ async function migrasiSekolah() {
   if (!DB.settings.kodSekolah) return log('✖ Buka jadual sekolah dahulu.');
   if (demoMode) return log('✖ Mod contoh — migrasi tidak tersedia dalam jadual contoh.');
   if (!isMaster()) return log('✖ Migrasi hanya untuk Master Admin.');
-  if (!confirm('Salin SEMUA tab lama (gaya v11/v12) dalam simpanan awan ini ke dalam tab sekolah ' + DB.settings.kodSekolah + '? Tab lama TIDAK dipadam.')) return;
+  if (!await sahDalamApp('Migrasi tab lama?', teksSah('Salin SEMUA tab lama (gaya v11/v12) dalam simpanan awan ini ke dalam tab sekolah ' + DB.settings.kodSekolah + '? Tab lama TIDAK dipadam.'), 'Migrasi')) return;
   try { log('⏳ Memigrasi tab lama ...'); const j = await sheetPost({ action: 'migrate' }); log('✓ ' + j.bahagian.length + ' tab lama disalin: ' + j.bahagian.join(', ')); toast('Migrasi selesai — tekan Muat & bina jadual.'); }
   catch (e) { log('✖ ' + e.message); }
 }
@@ -5553,7 +5573,7 @@ async function clearSheetData() {
   // v13 — kosongkan data SEKOLAH INI sahaja; sekolah lain tidak terjejas.
   if (!DB.settings.kodSekolah) return log('✖ Buka jadual sekolah dahulu.');
   if (demoMode) return log('✖ Mod contoh — tiada data contoh dalam simpanan awan untuk dikosongkan.');
-  if (!confirm('Kosongkan data sekolah ' + DB.settings.kodSekolah + ' sahaja dalam simpanan awan? Sekolah lain tidak terjejas. Tindakan ini tidak boleh diundur.')) return;
+  if (!await sahDalamApp('Kosongkan data sekolah?', teksSah('Kosongkan data sekolah ' + DB.settings.kodSekolah + ' sahaja dalam simpanan awan? Sekolah lain tidak terjejas. Tindakan ini tidak boleh diundur.'), 'Kosongkan', true)) return;
   try { log('⏳ Mengosongkan data ' + DB.settings.kodSekolah + ' ...'); const j = await sheetPost({ action: 'clear' }); log('✓ Data ' + j.kod + ' dikosongkan.'); toast('Data sekolah dikosongkan.'); }
   catch (e) { log('✖ ' + e.message); }
 }
@@ -5589,7 +5609,7 @@ async function muatNaikFailGabungan(tabs, file, log, setBar, t0) {
   // (cth KBA1008 + KEA5023) sekali gus. Sekatan demo v20 dibuang.
   const senarai = gb.sekolah.map(x => x.kod + ' (' + x.nama + ')').join(' + ');
   const adaAkaun = gb.pengguna ? gb.pengguna.length + ' akaun pengguna' : 'tiada akaun';
-  if (!confirm('Gantikan data sekolah ' + senarai + ' dalam simpanan awan dengan fail ' + file.name + '? ' + adaAkaun + ' akan di-seed ke dalam Sheet. Sekolah lain tidak terjejas.')) return;
+  if (!await sahDalamApp('Gantikan data sekolah?', teksSah('Gantikan data sekolah ' + senarai + ' dalam simpanan awan dengan fail ' + file.name + '? ' + adaAkaun + ' akan di-seed ke dalam simpanan awan. Sekolah lain tidak terjejas.'), 'Gantikan', true)) return;
   const totalBahagian = gb.sekolah.reduce((a, x) => a + Object.keys(x.tabs).length, 0);
   log('⏳ Fail gabungan: ' + gb.sekolah.length + ' sekolah · ' + totalBahagian + ' bahagian · ' + adaAkaun + ' — mula menghantar ...');
   const dbLama = DB; let bahagian = 0;
@@ -5652,7 +5672,7 @@ async function muatNaikFailFormatSheet(tabs, file, log, setBar, t0) {
   if (!sekolah.length) throw new Error('Fail format simpanan awan tiada tab sekolah — semak tab (kod sekolah) dalam fail.');
   const adaAkaun = tabs['_PENGGUNA'] && tabs['_PENGGUNA'].length > 1;
   const senarai = sekolah.map(x => x.kod).join(' + ');
-  if (!confirm('Pulihkan data sekolah ' + senarai + ' dalam simpanan awan dari fail format Sheet ' + file.name + '?' + (adaAkaun ? ' Akaun pengguna dalam tab _PENGGUNA juga akan dipulihkan.' : '') + ' Sekolah lain tidak terjejas.')) return;
+  if (!await sahDalamApp('Pulihkan data sekolah?', teksSah('Pulihkan data sekolah ' + senarai + ' dalam simpanan awan dari fail ' + file.name + '?' + (adaAkaun ? ' Akaun pengguna juga akan dipulihkan.' : '') + ' Sekolah lain tidak terjejas.'), 'Pulihkan', true)) return;
   log('⏳ Fail format simpanan awan: ' + sekolah.length + ' sekolah' + (adaAkaun ? ' + akaun pengguna' : '') + ' — mula memulihkan ...');
   const dbLama = DB; let bahagian = 0;
   suppressPush = true;
@@ -5711,7 +5731,7 @@ async function uploadXlsxToSheet(file) {
     if (tSekUp) tSekUp.rows.forEach(r => { if (tSekUp.get(r, 'Medan') === 'Kod Sekolah') kodUp = normKod(tSekUp.get(r, 'Nilai')); });
     const upKod = kodUp || DB.settings.kodSekolah;
     if (!upKod) throw new Error('Kod sekolah tiada — fail mesti ada tab Sekolah, atau buka jadual sekolah dahulu.');
-    if (!confirm('Gantikan data sekolah ' + upKod + ' dalam simpanan awan dengan fail ' + file.name + '? Sekolah lain tidak terjejas.')) return;
+    if (!await sahDalamApp('Gantikan data sekolah?', teksSah('Gantikan data sekolah ' + upKod + ' dalam simpanan awan dengan fail ' + file.name + '? Sekolah lain tidak terjejas.'), 'Gantikan', true)) return;
     const totalRows = names.reduce((a, n) => a + tabs[n].length, 0);
     const jsonKB = Math.round(JSON.stringify(tabs).length / 1024);
     log('⏳ ' + names.length + ' tab · ' + totalRows + ' baris sebenar · ' + jsonKB + ' KB — mula menghantar satu bahagian demi satu bahagian ke ' + upKod + ' ...');
@@ -5784,7 +5804,7 @@ async function importXlsxFile(file) {
   } catch (e) { log('✖ ' + e.message); }
 }
 function appLink() { return location.origin + location.pathname; } // v17 — URL Sheet tetap; pautan kongsi tidak lagi bawa ?api= / ?sheet=
-function shareLink() { const l = appLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Pautan disalin: guru boleh buka terus jadual.'), () => prompt('Salin pautan ini:', l)); }
+function shareLink() { const l = appLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Pautan disalin: guru boleh buka terus jadual.'), () => modalSalinTeks('Salin pautan ini', l)); }
 
 /* =========================================================
    FILES
@@ -5805,8 +5825,8 @@ $('#fileIn').addEventListener('change', e => {
   r.onload = () => { try { const d = JSON.parse(r.result); if (!d.settings || !Array.isArray(d.lessons)) throw 0; tamatDemo(); DB = d; normalize(); save(); go('home'); toast('Data diimport.'); } catch (x) { toast('Fail tidak sah.'); } };
   r.readAsText(f); e.target.value = '';
 });
-function loadDemo() { if (DB.lessons.length && !confirm('Ganti data semasa dengan data contoh?')) return; tamatDemo(); DB = demo(); normalize(); save(); render(); toast('Data contoh dimuatkan. Pergi ke "Semak & Jana".'); }
-function newFile() { if (!confirm('Padam semua data dan mula fail baharu?')) return; tamatDemo(); DB = blank(); save(); render(); }
+async function loadDemo() { if (DB.lessons.length && !await sahDalamApp('Muat data contoh?', teksSah('Ganti data semasa dengan data contoh?'), 'Ganti', true)) return; tamatDemo(); DB = demo(); normalize(); save(); render(); toast('Data contoh dimuatkan. Pergi ke "Semak & Jana".'); }
+async function newFile() { if (!await sahDalamApp('Fail baharu?', teksSah('Padam semua data dan mula fail baharu?'), 'Padam semua', true)) return; tamatDemo(); DB = blank(); save(); render(); }
 
 /* =========================================================
    RELIEF (v13) — dibina atas Enjin Relief Naim (ReliefEngine).
@@ -5878,6 +5898,42 @@ function reliefTukarSumber(s) {
   save(); render();
   toast(s === 'failjadual' ? 'Sumber relief: fail jadual.' : 'Sumber relief: jadual semasa app ini.');
 }
+// v48 — Modal pengesahan upload/import fail jadual (dalam app, bukan dialog
+// natif): nama sekolah, sesi, bilangan guru/kelas/subjek/bilik/kad/slot dan
+// amaran susunan semasa diganti tepat seperti asal.
+function sahUploadFailJadual(data, namaFail) {
+  const ring = data.ringkasan || {};
+  const isi = `<p><b>${esc(data.sekolah || namaFail || 'Fail jadual')}</b>${data.tahun ? ' · Sesi ' + esc(data.tahun) : ''}</p>` +
+    `<p>${ring.guru ?? data.guru.length} guru · ${ring.kelas ?? (data.kelasSenarai || []).length} kelas · ${ring.subjek ?? (data.subjekSenarai || []).length} subjek · ${ring.bilik ?? (data.bilikSenarai || []).length} bilik khas · ${ring.kad ?? (data.kadAsal || []).length} kad · ${ring.slot ?? data.kelas.length} slot</p>` +
+    `<p>Susunan jadual semasa app ini akan diganti <b>TEPAT seperti susunan asal fail ini</b>, kad demi kad, tanpa sebarang kad diubah. Jika susunan semasa sudah berterabur selepas Jana, tindakan ini memulihkannya kepada asal.</p>`;
+  return sahDalamApp('Upload fail jadual?', isi, 'Teruskan');
+}
+// Laksana import: simpan data fail dalam peranti + bina jadual utama tepat
+// seperti asal. Dipakai upload baharu dan import fail peranti sedia ada.
+function laksanaImportFailJadual(data, meta) {
+  reliefMuatFail();
+  _reliefFailData = data;
+  _reliefFailMeta = meta || _reliefFailMeta || {};
+  if (_reliefFailState) _reliefFailState.draft = null;
+  reliefSimpanFailData(); reliefSimpanFailState();
+  try { localStorage.setItem(reliefSumberKey(), 'failjadual'); } catch (e) {}
+  DB = binaDBDariFailJadual(data);
+  DB.relief.sumber = 'failjadual'; reliefSlotAktif = null; _jadualPratonton = [];
+  normalize(); save(); render();
+  toast('✅ Susunan asal dipulihkan: ' + (data.sekolah || 'Fail jadual') + ' — ' +
+    DB.teachers.length + ' guru · ' + DB.classes.length + ' kelas · ' + DB.cards.length + ' kad pada kedudukan asal.');
+}
+// v48 — Migrasi fail lama dalam peranti (cth diupload pada versi sebelum
+// jadual utama dibina dari fail): import ke jadual utama tanpa upload semula,
+// selepas pengesahan pengguna dalam modal. Tiada import senyap.
+async function reliefImportFailSediaAda() {
+  reliefMuatFail();
+  if (!_reliefFailData) return toast('Tiada fail jadual dalam peranti ini.');
+  if (demoMode) return toast('Mod contoh guna jadual semasa sahaja — keluar dari contoh untuk import fail jadual.');
+  const sah = await sahUploadFailJadual(_reliefFailData, _reliefFailMeta && _reliefFailMeta.namaFail);
+  if (!sah) return toast('Import dibatalkan — data lama tidak berubah.');
+  laksanaImportFailJadual(_reliefFailData, _reliefFailMeta);
+}
 async function reliefUploadFail(input) {
   const f = input.files && input.files[0]; input.value = '';
   if (!f) return;
@@ -5892,27 +5948,9 @@ async function reliefUploadFail(input) {
     const data = ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(buf)));
     if (!data.guru.length || !data.kelas.length) throw new Error('Fail jadual ini tiada guru atau slot mengajar yang boleh dibaca.');
     if (!data.kadAsal || !data.kadAsal.length) throw new Error('Kad jadual asal tidak dapat dibaca dari fail ini.');
-    const ring = data.ringkasan || {};
-    const sah = confirm(
-      'Upload fail jadual ' + (data.sekolah || f.name) + (data.tahun ? ' · Sesi ' + data.tahun : '') + '?\n\n' +
-      (ring.guru ?? data.guru.length) + ' guru · ' + (ring.kelas ?? (data.kelasSenarai || []).length) + ' kelas · ' +
-      (ring.subjek ?? (data.subjekSenarai || []).length) + ' subjek · ' + (ring.bilik ?? (data.bilikSenarai || []).length) + ' bilik khas · ' +
-      (ring.kad ?? data.kadAsal.length) + ' kad · ' + (ring.slot ?? data.kelas.length) + ' slot\n\n' +
-      'Susunan jadual semasa app ini akan diganti TEPAT seperti susunan asal fail ini, kad demi kad, tanpa sebarang kad diubah. ' +
-      'Jika susunan semasa sudah berterabur selepas Jana, upload ini memulihkannya kepada asal.\n\nTeruskan?');
+    const sah = await sahUploadFailJadual(data, f.name);
     if (!sah) { tunjuk('Upload dibatalkan — data lama tidak berubah.'); return; }
-    reliefMuatFail();
-    _reliefFailData = data;
-    _reliefFailMeta = { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') };
-    if (_reliefFailState) _reliefFailState.draft = null;
-    reliefSimpanFailData(); reliefSimpanFailState();
-    try { localStorage.setItem(reliefSumberKey(), 'failjadual'); } catch (e) {}
-    // Bina/pulihkan jadual utama app tepat seperti asal fail.
-    DB = binaDBDariFailJadual(data);
-    DB.relief.sumber = 'failjadual'; reliefSlotAktif = null; _jadualPratonton = [];
-    normalize(); save(); render();
-    toast('✅ Susunan asal dipulihkan: ' + (data.sekolah || f.name) + ' — ' +
-      DB.teachers.length + ' guru · ' + DB.classes.length + ' kelas · ' + DB.cards.length + ' kad pada kedudukan asal.');
+    laksanaImportFailJadual(data, { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') });
   } catch (err) {
     const mesej = '❌ ' + (err && err.message ? err.message : err) + ' Data lama tidak diubah.';
     tunjuk(mesej, 'ralat'); toast(mesej);
@@ -6147,10 +6185,10 @@ function gunaPenapisAsal() {
   DB.settings.teacherFilters = f; save(); render();
   toast('Penapis setara susunan asal dipakai. Pergi ke Semak & Jana untuk jana semula.');
 }
-function reliefBuangFail() {
+async function reliefBuangFail() {
   reliefMuatFail();
   if (!_reliefFailData) return;
-  if (!confirm('Buang fail jadual yang disimpan dalam peranti ini? Rekod relief fail jadual kekal disimpan dan akan kembali bila fail diupload semula.')) return;
+  if (!await sahDalamApp('Buang fail jadual?', teksSah('Buang fail jadual yang disimpan dalam peranti ini? Rekod relief fail jadual kekal disimpan dan akan kembali bila fail diupload semula.'), 'Buang', true)) return;
   _reliefFailData = null; _reliefFailMeta = null;
   if (_reliefFailState) _reliefFailState.draft = null;
   reliefSimpanFailData(); reliefSimpanFailState();
@@ -6179,6 +6217,7 @@ function reliefSumberHTML(data) {
       <input type="file" id="relFailIn" style="display:none" onchange="reliefUploadFail(this)">
     </label>
     <div class="rel-status" id="relFailStatus">${statusFail}</div>${amaran}
+    ${failJ && !DB.teachers.length && !DB.classes.length ? '<div class="row" style="margin-top:10px"><button class="btn pri big" style="min-height:52px" onclick="reliefImportFailSediaAda()">📥 Import fail ini ke jadual utama (pulih susunan asal)</button></div><p class="muted">Fail jadual sudah ada dalam peranti ini tetapi jadual utama app masih kosong. Tekan butang di atas untuk bina jadual utama tepat seperti susunan asal fail — tidak perlu upload semula.</p>' : ''}
     ${failJ ? '<div class="row" style="margin-top:10px"><button class="btn danger" onclick="reliefBuangFail()">🗑️ Buang fail jadual dari peranti</button></div>' : ''}
   </div>`;
 }
@@ -6570,9 +6609,9 @@ function reliefSekat(short, w, on) {
   if (!on) st.blocked = st.blocked.filter(x => x !== w);
   reliefState().draft = null; save(); render();
 }
-function reliefMulaSemula() {
+async function reliefMulaSemula() {
   const dateStr = $('#relDate').value; if (!dateStr) return;
-  if (!confirm('Mula semula untuk ' + dateStr + '? Draf, tanda tidak hadir, sekatan dan ajar sendiri hari ini akan dipadam sepenuhnya.')) return;
+  if (!await sahDalamApp('Mula semula relief?', teksSah('Mula semula untuk ' + dateStr + '? Draf, tanda tidak hadir, sekatan dan ajar sendiri hari ini akan dipadam sepenuhnya.'), 'Mula semula', true)) return;
   const st = reliefState();
   st.draft = null; reliefSlotAktif = null;
   if (st.status) delete st.status[dateStr];
@@ -6897,8 +6936,8 @@ function reliefTeksWAKumpulan() {
 function reliefSalinWA() { reliefSahkanBelum(() => reliefSalinWALaksana()); }
 function reliefSalinWALaksana() {
   const t = reliefTeksWAKumpulan(); if (!t) return toast('Tiada relief untuk dikongsi.');
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('📋 Disalin! Tampal dalam WhatsApp.')).catch(() => prompt('Salin teks ini:', t));
-  else prompt('Salin teks ini:', t);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('📋 Disalin! Tampal dalam WhatsApp.')).catch(() => modalSalinTeks('Salin teks ini', t));
+  else modalSalinTeks('Salin teks ini', t);
 }
 function reliefTelNormal(n) { n = String(n || '').replace(/\D/g, ''); if (!n) return ''; if (n.startsWith('0')) n = '6' + n; else if (!n.startsWith('6')) n = '60' + n; return n; }
 function reliefKadWA(g, l, jenis) {
@@ -7052,8 +7091,8 @@ function reliefLihatRekod(d) {
   const rows = (reliefState().rekod || []).filter(r => r.tarikh === d).sort((a, b) => a.waktu - b.waktu);
   openModal(`<h3>📅 Rekod relief ${esc(d)}</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru Asal</th><th>Pengganti</th></tr>${rows.map(r => `<tr><td>W${r.waktu}</td><td>${esc(r.kelas)}</td><td>${esc(r.subjek)}</td><td>${esc(namaGuru(r.guruAsal))}</td><td><b>${esc(namaGuru(r.pengganti) || '—')}</b></td></tr>`).join('')}</table></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" onclick="closeModal()">Tutup</button></div>`);
 }
-function reliefBuangRekod(d) {
-  if (!confirm('Buang rekod relief ' + d + '?')) return;
+async function reliefBuangRekod(d) {
+  if (!await sahDalamApp('Buang rekod relief?', teksSah('Buang rekod relief ' + d + '?'), 'Buang', true)) return;
   reliefState().rekod = (reliefState().rekod || []).filter(r => r.tarikh !== d);
   save(); if (!demoMode && reliefSumber() === 'semasa') reliefSimpanSheet().catch(() => {});
   render(); toast('Rekod ' + d + ' dibuang.');
