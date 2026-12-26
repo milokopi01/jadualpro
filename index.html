@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=51"></script>
-<script src="fail-jadual-parser.js?v=51"></script>
+<script src="relief-engine.js?v=52"></script>
+<script src="fail-jadual-parser.js?v=52"></script>
 
 <script>
 'use strict';
@@ -2070,7 +2070,7 @@ function teacherFilterHTML() {
       <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> beri masa guru bergerak antara kelas. <b>Contoh:</b> rehat 1 — selepas mengajar 1 WAJA, guru rehat 1 waktu sebelum masuk 2 WIRA; kelas sama boleh bersambung terus.</p></div>
     <div class="filter-rule"><b>Penapis mesra guru (cikgu tidak stres)</b>
       <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> laraskan semua penapis automatik ke tahap lojik ikut beban sebenar sekolah — maksimum sehari paling rendah yang masih memuatkan semua kad, berturut-turut munasabah dengan rehat, rehat antara kelas lain, beban seimbang antara hari dan minimum supaya guru tidak datang untuk satu waktu sahaja. <b>Contoh:</b> beban guru paling berat 29 waktu seminggu dalam 5 hari — maksimum mesra ialah 6 waktu sehari (5 × 5 = 25 tidak cukup, kad tidak akan masuk).</p>
-      <div class="row"><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMesra()">💚 Guna penapis mesra guru automatik</button></div></div>
+      <div class="row"><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMesra()">💚 Guna penapis mesra guru automatik</button><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMaksima()">🔥 Penapis tahap maksima</button></div><p class="muted" style="margin:6px 0 0"><b>Penapis tahap maksima:</b> maksimum sehari paling rendah yang lojik (contoh Tandop 6, asal 9), berturut-turut maks 4 + rehat 1 (asal 6), rehat 1 sebelum kelas lain, minimum 1 sehari, peraturan universal hidup, kad khas perhimpunan/karakter/rehat dikunci tempat asal. Jika beban sekolah lain menjadikan tahap ini tidak lojik, app cadangkan pelonggaran minimum dengan sebab tepat.</p></div>
     <p class="muted">Minimum digunakan pada setiap hari persekolahan bagi guru yang mempunyai pelajaran, kecuali hari yang diblok sepenuhnya. Rehat dikira sebagai slot waktu kosong, bukan garis rehat. Had individu guru yang lebih rendah tetap digunakan.</p>
     <p id="tf_error" role="alert"></p></section>`;
 }
@@ -2928,6 +2928,18 @@ function cadanganPenapisMesra() {
       `minimum ${minDay} waktu sehari (guru aktif paling ringan ${min} waktu), ` +
       `berturut-turut maks ${Math.min(5, maxDay)} waktu + rehat 1, rehat 1 waktu antara kelas lain`
   };
+}
+function gunaPenapisMaksima() {
+  const c = cadanganPenapisMesra();
+  if (!c) return toast('Tiada beban guru untuk dikira — masukkan pelajaran dahulu.');
+  const f = { ...c.penapis, minEnabled: true, minDay: Math.max(1, c.penapis.minDay || 1),
+    consecutiveEnabled: true, consecutiveMax: Math.min(4, c.penapis.maxDay), consecutiveRest: 1,
+    restEnabled: true, classRest: 1, maxEnabled: true };
+  DB.settings.teacherFilters = f;
+  (DB.peraturanUniversal || []).forEach(r => r.aktif = true);
+  DB.cards.filter(kadKhas).forEach(c => c.locked = true);
+  save(); render();
+  toast('Penapis tahap maksima dipakai: maksimum ' + f.maxDay + ' sehari, berturut-turut maks ' + f.consecutiveMax + ' + rehat 1, rehat 1 sebelum kelas lain, minimum ' + f.minDay + ' sehari, peraturan universal hidup, kad khas dikunci. Tekan Jana Jadual.');
 }
 function gunaPenapisMesra() {
   const c = cadanganPenapisMesra();

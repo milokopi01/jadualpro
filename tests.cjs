@@ -709,7 +709,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v51"),'cache v51');
+assert.ok(SW_JS.includes("digital-timetable-v52"),'cache v52');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -898,6 +898,35 @@ assert.equal(DB.cards.filter(c=>kadKhas(c)).map(c=>c.lessonId+'|'+c.day+'|'+c.pe
 assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'sifar clash');
 assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'sifar langgar penapis');
 console.log('  v51: KARAKTER15 NILAM30 KHATAM45 REHAT90, Jana mesra 685 kad dalam '+ms+'ms, kad khas kekal');
+})()`}
+,
+{name:'v52 penapis tahap maksima Tandop lima larian',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Penapis tahap maksima'),'butang preset maksima wujud');
+assert.ok(HTML_APP.includes('gunaPenapisMaksima'),'fungsi preset maksima wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
+DB=binaDBDariFailJadual(data); normalize();
+assert.equal(DB.cards.length,685,'685 kad termasuk karakter');
+const masa=[];
+for(let larian=0;larian<5;larian++){
+  DB.settings.teacherFilters={minEnabled:true,minDay:1,maxEnabled:true,maxDay:6,consecutiveEnabled:true,consecutiveMax:4,consecutiveRest:1,restEnabled:true,classRest:1};
+  (DB.peraturanUniversal||[]).forEach(r=>r.aktif=true);
+  {const f=DB.settings.teacherFilters; for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k]; for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=f[k];}
+  DB.cards.filter(kadKhas).forEach(c=>c.locked=true);
+  const khasKedudukan=DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
+  DB.cards=DB.cards.filter(c=>c.locked);
+  document.querySelector('#g_time').value='30';
+  const t0=Date.now(); await runGenerate(false); masa.push(Date.now()-t0);
+  assert.equal(DB.cards.length,685,'larian '+(larian+1)+' semua 685 kad masuk: '+DB.cards.length);
+  assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'larian '+(larian+1)+' sifar clash');
+  assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'larian '+(larian+1)+' sifar langgar penapis maksima');
+  assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'larian '+(larian+1)+' PJ dipatuhi');
+  assert.equal(DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),khasKedudukan,'larian '+(larian+1)+' kad khas kekal');
+  const selesa=ringkasanKeselesaan(DB.cards,buildCtx(0));
+  assert.ok(selesa.maksSehari<=6,'larian '+(larian+1)+' maks sehari '+selesa.maksSehari);
+  assert.ok(selesa.maksBerturut<=4,'larian '+(larian+1)+' berturut '+selesa.maksBerturut);
+}
+console.log('  v52 maksima 5 larian ms: '+masa.join(', '));
 })()`}
 
 );
