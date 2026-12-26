@@ -1,10 +1,18 @@
-JadualPro v49 — Kunci Kad Khas + PJ Tepat + Amaran Penapis Serta-Merta
+JadualPro v50 — Panel 21 Design Dalam Jadual Waktu
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v50
+---------------------
+Panel "Jadual Guru, Kelas & Bilik Khas — 21 Design" kini duduk
+   dalam paparan Jadual Waktu, dibuang dari Relief (tiada pendua).
+   Semua fungsi kekal: pilih guru/kelas/bilik khas, Pratonton,
+   Design & Warna, Semua Guru/Kelas/Bilik Khas, Simpan PDF dan
+   Simpan PDF Berasingan, ikut sumber aktif.
 
 APA BERUBAH DALAM v49
 ---------------------
@@ -62,10 +70,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v49 — jangan deploy semula backend.
-- Cache app: digital-timetable-v49. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v50 — jangan deploy semula backend.
+- Cache app: digital-timetable-v50. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v49 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v50 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------

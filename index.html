@@ -535,8 +535,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=49"></script>
-<script src="fail-jadual-parser.js?v=49"></script>
+<script src="relief-engine.js?v=50"></script>
+<script src="fail-jadual-parser.js?v=50"></script>
 
 <script>
 'use strict';
@@ -1190,7 +1190,7 @@ const VIEWS = {
       <div class="tt-wrap">${body}</div><div id="suggestionStatus" class="muted no-print" role="status" aria-live="polite"></div>
       ${unplaced.length ? `<div class="no-print" style="margin-top:14px"><b style="color:var(--red)">Belum disusun (${unplaced.reduce((a, u) => a + u.len, 0)} waktu)</b> <span class="muted"></span>
         <div class="unplaced">${unplaced.map(u => { const s = subj(u.l.subjectId); return `<button type="button" class="chip" draggable="true" aria-pressed="false" data-new="${u.l.id}" data-len="${u.len}" style="background:${s.color};color:${contrast(s.color)}">${esc(s.short)} · ${esc(viewState.type === 'class' ? lTeachersShort(u.l) : lClassesShort(u.l))}${viewState.overview ? ' · ' + esc(lClassesShort(u.l)) : ''}${u.len > 1 ? ' ×' + u.len : ''}</button>`; }).join('')}</div></div>` : ''}
-    </div><div id="printAll" class="print-only"></div>`;
+    </div>` + jadualDesignHTML(buildReliefData()) + `<div id="printAll" class="print-only"></div>`;
   },
   // v13 — Relief: guru tidak hadir -> guru ganti (enjin Relief Naim).
   relief() {
@@ -1225,7 +1225,7 @@ const VIEWS = {
     const telLock = reliefTelAdaPin() && !reliefTelBuka;
     const telItems = data.guru.map(g0 => { const t = { name: g0.nama, short: g0.singkat, tel: reliefTelAsal(g0.singkat) }; return `<label class="wp-item rel-tel-item" data-k="${esc((t.name + ' ' + t.short).toLowerCase())}"><span>${esc(t.name)} <small class="muted">(${esc(t.short)})</small></span><input inputmode="tel" placeholder="012-3456789" value="${esc(t.tel || '')}" ${telLock ? 'disabled' : ''} onchange="reliefTelUbah('${esc(t.short)}',this.value)"></label>`; }).join('');
     const k = reliefKepala();
-    return head('Relief Guru', `${esc(data.sekolah || S.namaSekolah || S.school || '')} (${esc(S.kodSekolah)}) · ${esc(dayLabel)} · Sumber: ${reliefSumber() === 'failjadual' ? 'Fail jadual' : 'Jadual semasa app ini'}`, '') + demoBanner() + reliefSumberHTML(data) + jadualDesignHTML(data) + `
+    return head('Relief Guru', `${esc(data.sekolah || S.namaSekolah || S.school || '')} (${esc(S.kodSekolah)}) · ${esc(dayLabel)} · Sumber: ${reliefSumber() === 'failjadual' ? 'Fail jadual' : 'Jadual semasa app ini'}`, '') + demoBanner() + reliefSumberHTML(data) + `
     <div class="card"><h3>1 · Pilih tarikh</h3>
       <div class="row"><input type="date" id="relDate" value="${dateStr}" onchange="reliefTukarTarikh(this.value)">
       <span class="pill">${esc(dayLabel)}</span>
@@ -7224,7 +7224,7 @@ function jadualDesignHTML(data) {
   const bilik = (data.bilikSenarai && data.bilikSenarai.length) ? data.bilikSenarai
     : [...new Set((data.slotJadual || []).map(k => k.bilik).filter(Boolean))];
   return `<div class="card"><h3>🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design</h3>
-    <p class="muted">Jadual dibina daripada sumber aktif di atas (<b>${reliefSumber() === 'failjadual' ? 'fail jadual' : 'jadual semasa app ini'}</b>). Pilih jenis dan nama, tukar design/warna, pratonton, kemudian Simpan PDF (A4 melintang, satu jadual satu muka).</p>
+    <p class="muted">Jadual dibina daripada sumber aktif (<b>${reliefSumber() === 'failjadual' ? 'fail jadual' : 'jadual semasa app ini'}</b>). Pilih jenis dan nama, tukar design/warna, pratonton, kemudian Simpan PDF (A4 melintang, satu jadual satu muka).</p>
     <div class="row">
       <select id="jdJenis" onchange="jadualTukarJenis(this.value)" aria-label="Jenis jadual">
         <option value="guru">Jadual Guru</option><option value="kelas">Jadual Kelas</option><option value="bilik">Jadual Bilik Khas</option>

@@ -707,7 +707,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v49"),'cache v49');
+assert.ok(SW_JS.includes("digital-timetable-v50"),'cache v50');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -818,6 +818,16 @@ DB=binaDBDariFailJadual(data); normalize();
 assert.equal(DB.settings.teacherFilters.maxDay,9,'restore kedua penapis asal maks9');
 assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'restore tiada kad paksa/langgar');
 console.log('  v49: kad khas 108 kunci kekal Jana 595 dalam '+ms+'ms, PJ THP1 '+kadSubjek(pj1.id)+' THP2 '+kadSubjek(pj2.id)+', amaran maks5 serta-merta, restore penapis asal');
+})()`}
+,
+{name:'v50 panel 21 design dalam Jadual Waktu tiada dalam Relief',run:reliefFixture+`(async()=>{
+const segView=HTML_APP.slice(HTML_APP.indexOf('view() {'),HTML_APP.indexOf('relief() {'));
+const segRelief=HTML_APP.slice(HTML_APP.indexOf('relief() {'),HTML_APP.indexOf('relief() {')+3000);
+assert.ok(segView.includes('jadualDesignHTML(buildReliefData())'),'panel 21 design dalam Jadual Waktu');
+assert.ok(!segRelief.includes('jadualDesignHTML'),'panel 21 design tiada dalam Relief');
+const panel=jadualDesignHTML(buildReliefData());
+for(const t of ['21 Design','Jadual Guru','Jadual Kelas','Jadual Bilik Khas','Pratonton','Design &amp; Warna','Semua Guru','Semua Kelas','Semua Bilik Khas','Simpan PDF','Simpan PDF Berasingan']) assert.ok(panel.includes(t),'panel ada '+t);
+console.log('  v50: panel 21 design dalam Jadual Waktu, Relief bersih');
 })()`}
 
 );
