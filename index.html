@@ -512,7 +512,7 @@ html,body{overflow-x:hidden}
   <aside id="side">
     <div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div><b>Digital Timetable</b><small>Penjana Jadual Waktu</small></div></div>
     <button class="nav" data-v="home"><span class="n">⌂</span>Utama</button>
-    <button class="nav" data-v="sheet"><span class="n">⇪</span>Google Sheet</button>
+    <button class="nav" data-v="sheet"><span class="n">⇪</span>Simpanan Awan</button>
     <button class="nav" data-v="settings"><span class="n">1</span>Maklumat Asas</button>
     <button class="nav" data-v="classes"><span class="n">2</span>Kelas</button>
     <button class="nav" data-v="rooms"><span class="n">3</span>Bilik</button>
@@ -534,9 +534,9 @@ html,body{overflow-x:hidden}
 <div id="cetakJadual"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
-<!-- v46: enjin relief + parser fail jadual Jadual Ganti Pro (fail berasingan, kod sebijik) -->
-<script src="relief-engine.js?v=46"></script>
-<script src="fail-jadual-parser.js?v=46"></script>
+<!-- v47: otak penjana baharu; enjin relief + parser fail jadual (fail berasingan) -->
+<script src="relief-engine.js?v=47"></script>
+<script src="fail-jadual-parser.js?v=47"></script>
 
 <script>
 'use strict';
@@ -575,12 +575,12 @@ function defaultTeacherFilters() {
 }
 function blank() {
   return {
-    // v13 — kodSekolah/namaSekolah/jenisSekolah: kunci sekolah dalam SATU Google Sheet
+    // v13 — kodSekolah/namaSekolah/jenisSekolah: kunci sekolah dalam SATU simpanan awan
     // (tab Sekolah dalam Excel / tab _SEKOLAH di Sheet). sessions: dari tab Sesi.
-    // v17 — URL Apps Script TETAP (DEFAULT_API) untuk semua pengguna; tiada lagi
+    // v17 — URL pelayan TETAP (DEFAULT_API) untuk semua pengguna; tiada lagi
     // sheetUrl / sheetUrlsByState dalam settings — semua sekolah baca dari SATU
-    // Google Sheet yang sama. Nilai lama dalam simpanan peranti diabaikan.
-    settings: { school: '', year: String(new Date().getFullYear()), days: ['Isnin','Selasa','Rabu','Khamis','Jumaat'], periods: 10, times: defaultTimes(10), breaks: [], rehatSlots: [], setWaktu: [], autoSync: true, extraTabs: '', blockOverrides: [], teacherFilters: defaultTeacherFilters(), kodSekolah: '', namaSekolah: '', jenisSekolah: '', sessions: [], mingguSekolah: 'auto', kepalaSurat: { tajuk: 'JADUAL RELIEF GURU', sekolah: '', alamat: '', kod: '', tel: '', faks: '', email: '', logo: '' }, cetakan: { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, designJadual: 'pelangi', warnaDesign: {} } },
+    // simpanan awan yang sama. Nilai lama dalam simpanan peranti diabaikan.
+    settings: { school: '', year: String(new Date().getFullYear()), days: ['Isnin','Selasa','Rabu','Khamis','Jumaat'], periods: 10, times: defaultTimes(10), breaks: [], rehatSlots: [], setWaktu: [], autoSync: true, extraTabs: '', blockOverrides: [], teacherFilters: defaultTeacherFilters(), peraturanUniversal: [], kodSekolah: '', namaSekolah: '', jenisSekolah: '', sessions: [], mingguSekolah: 'auto', kepalaSurat: { tajuk: 'JADUAL RELIEF GURU', sekolah: '', alamat: '', kod: '', tel: '', faks: '', email: '', logo: '' }, cetakan: { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, designJadual: 'pelangi', warnaDesign: {} } },
     subjects: [], classes: [], rooms: [], teachers: [], lessons: [], cards: [],
     // v13 — Relief: freeze = [{guru, sebab}]; status = {tarikh: {singkatan: {reason, blocked:[], ajarSendiri:[]}}};
     // rekod = [{tarikh, hari, waktu, kelas, subjek, guruAsal, pengganti}]; draft = {tarikh, rows} kerja hari ini.
@@ -606,7 +606,7 @@ const authBody = () => { const s = getSession(); return s ? { emel: s.emel || ''
 const EMEL_AKHIR_KEY = 'dt-emel-terakhir';
 function perluLogin(j) { if (j && !j.ok && j.code === 'LOGIN_DIPERLUKAN') { const s = getSession(); try { if (s && s.emel) localStorage.setItem(EMEL_AKHIR_KEY, String(s.emel).toLowerCase()); } catch (e) {} setSession(null); toast('Sesi tamat — log masuk semula. Data dalam peranti anda masih tersimpan.'); go('auth'); return true; } return false; }
 // v42 — Sesi Kekal: cap jari kandungan DB untuk kesan perubahan tempatan yang
-// belum disegerak ke Google Sheet. Disimpan sebagai {hash, kod} setiap kali
+// belum disegerak ke simpanan awan. Disimpan sebagai {hash, kod} setiap kali
 // hantaran/muat turun berjaya; jika cap jari semasa berbeza, maknanya ada
 // perubahan tempatan yang Sheet belum ada — syncSheet mesti hantar dahulu,
 // bukan tulis ganti DB tempatan dengan salinan Sheet yang lebih lama.
@@ -622,7 +622,7 @@ function capJariDB() {
 function bacaCapKotor() { try { const v = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); return (v && v.hash && v.kod) ? v : null; } catch (e) { return null; } }
 function simpanCapKotor(kod, cap) { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ hash: cap || capJariDB(), kod: kod || DB.settings.kodSekolah })); } catch (e) {} }
 function adaPerubahanBelumSync(kod) { const lama = bacaCapKotor(); return !!(lama && lama.kod === normKod(kod) && lama.hash && lama.hash !== capJariDB()); }
-// v17 — SATU URL Apps Script tetap untuk semua kod sekolah. Fungsi ini dikekalkan
+// v17 — SATU URL pelayan tetap untuk semua kod sekolah. Fungsi ini dikekalkan
 // supaya semua tempat yang memanggilnya tidak perlu diubah.
 function sheetUrlFor(kod) { return DEFAULT_API; }
 const normKod = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -650,7 +650,7 @@ function bannerLaluanHTML() {
   return '';
 }
 // v16 — Jadual contoh TIDAK lagi terbina dalam app. ABC1234 (Rendah) dan
-// CBA1234 (Menengah) disimpan sebagai tab sekolah dalam Google Sheet yang
+// CBA1234 (Menengah) disimpan sebagai tab sekolah dalam simpanan awan yang
 // sama (di-seed oleh admin dengan fail contoh). Mana-mana guru boleh buka
 // tanpa daftar; perubahan dalam mod contoh hanya dalam sesi ini — tutup/buka
 // semula app, contoh dimuat segar dari Sheet dan kembali ke asal. Tulis ke
@@ -660,8 +660,8 @@ const isDemoKod = k => DEMO_KODS.includes(normKod(k));
 let demoMode = false, demoBackup = null;
 function mulaDemo() { if (!demoMode) { try { demoBackup = localStorage.getItem(KEY); } catch (e) { demoBackup = null; } } demoMode = true; }
 function tamatDemo() { if (!demoMode) return; demoMode = false; try { const b = demoBackup ? JSON.parse(demoBackup) : null; DB = b || blank(); } catch (e) { DB = blank(); } normalize(); demoBackup = null; }
-const demoBanner = () => demoMode ? `<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><h3>👀 Mod Contoh — ${esc(DB.settings.kodSekolah)}</h3><p class="muted">Jadual contoh sebagai pedoman. Anda boleh ubah apa sahaja di sini, tetapi <b>perubahan tidak disimpan</b> — tutup dan buka semula app untuk kembali ke jadual contoh asal. Contoh dimuat dari Google Sheet; perubahan anda tidak disimpan. <button class="btn sm" onclick="tukarSekolah()">Keluar dari contoh</button></p></div>` : '';
-// v16 — Jadual contoh dimuat dari Google Sheet (tab sekolah ABC1234/CBA1234,
+const demoBanner = () => demoMode ? `<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><h3>👀 Mod Contoh — ${esc(DB.settings.kodSekolah)}</h3><p class="muted">Jadual contoh sebagai pedoman. Anda boleh ubah apa sahaja di sini, tetapi <b>perubahan tidak disimpan</b> — tutup dan buka semula app untuk kembali ke jadual contoh asal. Contoh dimuat dari simpanan awan; perubahan anda tidak disimpan. <button class="btn sm" onclick="tukarSekolah()">Keluar dari contoh</button></p></div>` : '';
+// v16 — Jadual contoh dimuat dari simpanan awan (tab sekolah ABC1234/CBA1234,
 // di-seed oleh admin dengan fail contoh). Perlukan internet. Jika tab contoh
 // belum ada dalam Sheet, Code.gs balas DEMO_TIADA — ikut arahan dalam mesej.
 async function bukaContoh(kod) {
@@ -669,7 +669,7 @@ async function bukaContoh(kod) {
   if (!isDemoKod(kod)) return toast('Kod contoh tidak dijumpai.');
   if (!getSession()) { toast('Sila daftar dan log masuk dahulu.'); go('auth'); return; }
   const url = sheetUrlFor(kod).trim();
-  if (!/script\.google\.com\/macros\//.test(url)) return toast('Apps Script tidak dapat dihubungi — semak sambungan internet.');
+  if (!/script\.google\.com\/macros\//.test(url)) return toast('pelayan tidak dapat dihubungi — semak sambungan internet.');
   mulaDemo();
   try {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'kod=' + encodeURIComponent(kod) + authParams() + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
@@ -677,8 +677,8 @@ async function bukaContoh(kod) {
     const j = await r.json();
     if (perluLogin(j)) { tamatDemo(); return; }
     if (!j.ok) throw new Error(j.code === 'DEMO_TIADA'
-      ? 'Jadual contoh ' + kod + ' belum ada dalam Google Sheet. Seed dahulu: buka jadual sekolah sendiri > Google Sheet > Muat naik Excel contoh (' + kod + ') dengan kata laluan admin.'
-      : (j.error || 'Apps Script ralat'));
+      ? 'Jadual contoh ' + kod + ' belum ada dalam simpanan awan. Seed dahulu: buka jadual sekolah sendiri > simpanan awan > Muat naik Excel contoh (' + kod + ') dengan kata laluan admin.'
+      : (j.error || 'pelayan ralat'));
     if (j.hasState && j.state) {
       const saved = j.state;
       Object.assign(saved.settings, { autoSync: DB.settings.autoSync, extraTabs: DB.settings.extraTabs, kodSekolah: j.kod, namaSekolah: j.nama, jenisSekolah: j.jenis });
@@ -688,7 +688,7 @@ async function bukaContoh(kod) {
       res.d.settings.autoSync = DB.settings.autoSync; res.d.settings.extraTabs = DB.settings.extraTabs;
       DB = res.d; normalize();
     }
-    toast('Contoh ' + (DB.settings.namaSekolah || kod) + ' dibuka dari Google Sheet — perubahan tidak disimpan. Tutup app untuk kembali ke asal.');
+    toast('Contoh ' + (DB.settings.namaSekolah || kod) + ' dibuka dari simpanan awan — perubahan tidak disimpan. Tutup app untuk kembali ke asal.');
     go('view');
   } catch (e) { tamatDemo(); toast('Gagal buka contoh: ' + e.message); go('gate'); }
 }
@@ -716,6 +716,7 @@ function normalize() {
   for (const k of Object.keys(b.settings)) if (DB.settings[k] === undefined) DB.settings[k] = b.settings[k];
   const S = DB.settings;
   S.teacherFilters = { ...defaultTeacherFilters(), ...(S.teacherFilters || {}) };
+  if (!Array.isArray(S.peraturanUniversal)) S.peraturanUniversal = [];
   // v43 — Tetapan Cetakan: nilai lama dikekalkan, lalai diisi jika tiada.
   S.cetakan = { namaSekolah: '', alamat: '09810 Serdang, Kedah Darul Aman', program: 'Program Transformasi Sekolah 2025 (TS25)', tahun: '', logoSekolah: '', logoKedua: '', templatGuru: 1, templatKelas: 1, designJadual: 'pelangi', warnaDesign: {}, ...(S.cetakan || {}) };
   if (!S.cetakan.warnaDesign || typeof S.cetakan.warnaDesign !== 'object') S.cetakan.warnaDesign = {};
@@ -780,7 +781,9 @@ const paksaDikesanMula = normalize();
 // v14 — Mod contoh: jangan tulis apa-apa ke peranti/Sheet; data sekolah asal
 // (sebelum contoh dibuka) kekal, dan contoh kembali asal bila app dibuka semula.
 function save() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
-// Auto-simpan ke Google Sheet (jika dipautkan ke Apps Script & kata laluan admin disimpan).
+// Simpan dalam peranti sahaja (tetapan paparan/pratonton): tidak cetus simpan ke pelayan.
+function saveTempatan() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} reliefSimpanFailState(); }
+// Auto-simpan ke simpanan awan (jika dipautkan ke pelayan & kata laluan admin disimpan).
 let pushTimer = null, suppressPush = false;
 const adminKey = () => { try { return localStorage.getItem('dt-admin-key') || '101010'; } catch (e) { return ''; } };
 const canPush = () => typeof fetch === 'function' && /script\.google\.com\/macros\//.test(DEFAULT_API) && !!adminKey();
@@ -793,11 +796,11 @@ function readableRows() {
   return rows;
 }
 async function pushToSheet(manual) {
-  if (demoMode || isDemoKod(DB.settings.kodSekolah)) { if (manual) { const el = document.querySelector('#s_log'); if (el) el.textContent = 'Kod contoh — data contoh tidak disimpan ke Google Sheet.'; } return false; }
+  if (demoMode || isDemoKod(DB.settings.kodSekolah)) { if (manual) { const el = document.querySelector('#s_log'); if (el) el.textContent = 'Kod contoh — data contoh tidak disimpan ke simpanan awan.'; } return false; }
   if (generating && !manual) { schedulePush(); return false; }
   const lg = m => { const el = document.querySelector('#s_log'); if (el) el.textContent = m; };
-  if (!canPush()) { if (manual) lg('✗ Perlu URL Apps Script (berakhir /exec) dan kata laluan admin.'); return false; }
-  if (manual) lg('Menyimpan ke Google Sheet…');
+  if (!canPush()) { if (manual) lg('✗ Perlu sambungan pelayan dan kata laluan admin.'); return false; }
+  if (manual) lg('Menyimpan ke simpanan awan…');
   // v42 — Cap jari kandungan yang dihantar: jika DB berubah semasa hantaran,
   // cap jari ini (bukan cap jari semasa) yang disimpan sebagai sudah disegerak.
   const capHantar = capJariDB();
@@ -805,11 +808,11 @@ async function pushToSheet(manual) {
     const json = JSON.stringify(DB), chunks = []; for (let i = 0; i < json.length; i += 40000) chunks.push(json.slice(i, i + 40000));
     // v13 — simpan keadaan penuh ke bahagian _APP_STATE dalam tab sekolah ini sahaja.
     const r = await fetch(sheetUrlFor(DB.settings.kodSekolah).trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'saveState', kod: DB.settings.kodSekolah, key: schoolPin() || adminKey(), chunks, readable: readableRows(), at: new Date().toISOString(), ...authBody() }), redirect: 'follow' });
-    const j = await r.json(); if (perluLogin(j)) return false; if (!j.ok) throw new Error(/tidak dikenali/.test(j.error || '') ? 'Kod Apps Script lama. Tampal Code.gs terkini, kemudian Deploy > Manage deployments > Edit > Version: New version > Deploy.' : j.error);
-    const el = document.querySelector('#s_log'); if (el && el.textContent !== undefined) el.textContent = '✓ Disimpan ke Google Sheet ' + new Date().toLocaleTimeString();
+    const j = await r.json(); if (perluLogin(j)) return false; if (!j.ok) throw new Error(/tidak dikenali/.test(j.error || '') ? 'Kod pelayan lama. Tampal Code.gs terkini, kemudian Deploy > Manage deployments > Edit > Version: New version > Deploy.' : j.error);
+    const el = document.querySelector('#s_log'); if (el && el.textContent !== undefined) el.textContent = '✓ Disimpan ke simpanan awan ' + new Date().toLocaleTimeString();
     simpanCapKotor(DB.settings.kodSekolah, capHantar);
     return true;
-  } catch (e) { const m = 'Gagal simpan ke Google Sheet: ' + (e.message || e); lg('✗ ' + m); toast(m); return false; }
+  } catch (e) { const m = 'Gagal simpan ke simpanan awan: ' + (e.message || e); lg('✗ ' + m); if (manual || !/belum berdaftar|tidak berdaftar|tidak dikenali/i.test(e.message || '')) toast(m); return false; }
 }
 
 const byId = (arr, id) => arr.find(x => x.id === id);
@@ -881,9 +884,9 @@ const nextBtn = (v, txt) => `<div class="row no-print" style="justify-content:fl
    ========================================================= */
 const AFTER = {};
 const VIEWS = {
-  // v18 — Daftar / log masuk. Akaun disimpan dalam Google Sheet (tab _PENGGUNA).
+  // v18 — Daftar / log masuk. Akaun disimpan dalam simpanan awan (tab _PENGGUNA).
   auth() {
-    return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam Google Sheet.') + bannerLaluanHTML() + `
+    return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam simpanan awan.') + bannerLaluanHTML() + `
     <div class="card"><h3>🔐 Log masuk</h3>
       <p class="muted">Guru: emel + kata laluan + kod sekolah anda.</p>
       <div class="row"><input id="a_emel" type="email" placeholder="Emel" autocomplete="username"></div>
@@ -908,14 +911,14 @@ const VIEWS = {
       <p class="muted" id="m_log"></p>
     </div>`;
   },
-  // v13 — Pintu kod sekolah. Satu Google Sheet dikongsi banyak sekolah;
+  // v13 — Pintu kod sekolah. Satu simpanan awan dikongsi banyak sekolah;
   // kod sekolah ialah kunci yang menentukan sekolah mana dibuka.
   gate() {
     const S = DB.settings;
     const ses = getSession();
     const master = !!(ses && ses.peranan === 'master');
     const kodGate = master ? (laluanLink.jenis === 'sekolah' ? laluanLink.kod : S.kodSekolah) : (ses ? (ses.kod || '') : '');
-    return head('Kod Sekolah', 'Satu Google Sheet, banyak sekolah — masukkan kod sekolah untuk membuka jadual sekolah anda sahaja.') + bannerLaluanHTML() + `
+    return head('Kod Sekolah', 'Satu simpanan awan, banyak sekolah — masukkan kod sekolah untuk membuka jadual sekolah anda sahaja.') + bannerLaluanHTML() + `
     <div class="card"><h3>🏫 Buka jadual sekolah</h3>
       <p class="muted">👤 ${esc(ses ? (ses.nama || ses.emel || '') : '')}${master ? ' · <b>Master Admin</b> — boleh buka mana-mana sekolah.' : ' · Kod sekolah anda: <b>' + esc(ses ? (ses.kod || '') : '') + '</b>'}</p>
       <p class="muted">Kod sekolah (cth <b>ABC1234</b>) — sama seperti dalam tab <b>Sekolah</b> fail Excel. Kod disimpan dalam peranti ini sahaja.</p>
@@ -926,12 +929,12 @@ const VIEWS = {
       <p class="muted">Fail Excel menetapkan kod sekolah automatik daripada tab Sekolah — tidak perlu internet.</p>
     </div>
     <div class="card" style="border:2px solid #f59e0b"><h3>👀 Jadual contoh — pedoman guru</h3>
-      <p class="muted">Lihat jadual contoh tanpa daftar — dimuat dari Google Sheet (perlukan internet). Boleh diubah sesuka hati, tetapi bila tutup dan buka semula app, kembali ke jadual contoh asal.</p>
+      <p class="muted">Lihat jadual contoh tanpa daftar — dimuat dari simpanan awan (perlukan internet). Boleh diubah sesuka hati, tetapi bila tutup dan buka semula app, kembali ke jadual contoh asal.</p>
       <div class="row"><button class="btn pri" onclick="bukaContoh('ABC1234')">🏫 Contoh Sekolah Rendah — ABC1234</button>
       <button class="btn pri" onclick="bukaContoh('CBA1234')">🏫 Contoh Sekolah Menengah — CBA1234</button></div>
     </div>
     ${master ? `<div class="card"><h3>🆕 Daftar sekolah baharu</h3>
-      <p class="muted">Sekali sahaja setiap sekolah. Perlukan <b>kata laluan admin</b> (pemilik Google Sheet). Guru juga boleh daftar sendiri — kod baharu didaftarkan automatik semasa mereka daftar akaun (nama sekolah = kod, PIN dijana automatik). Bahagian ini hanya untuk pra-daftar sekolah dengan nama + PIN pilihan anda. Selepas daftar, guru sekolah guna <b>PIN sekolah</b> sahaja untuk menulis.</p>
+      <p class="muted">Sekali sahaja setiap sekolah. Perlukan <b>kata laluan admin</b> (pemilik simpanan awan). Guru juga boleh daftar sendiri — kod baharu didaftarkan automatik semasa mereka daftar akaun (nama sekolah = kod, PIN dijana automatik). Bahagian ini hanya untuk pra-daftar sekolah dengan nama + PIN pilihan anda. Selepas daftar, guru sekolah guna <b>PIN sekolah</b> sahaja untuk menulis.</p>
       <div class="row"><input id="regKod" placeholder="Kod sekolah (cth SKM1234)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
       <input id="regNama" placeholder="Nama sekolah"></div>
       <div class="row" style="margin-top:8px"><select id="regJenis"><option value="Rendah">Sekolah Rendah</option><option value="Menengah">Sekolah Menengah</option></select>
@@ -945,10 +948,10 @@ const VIEWS = {
     const totalUnits = sumPeriods(DB.lessons);
     const placed = DB.cards.reduce((a, c) => a + c.len, 0);
     return head('Selamat datang 👋', esc((DB.settings.namaSekolah || DB.settings.school || 'Bina jadual waktu sekolah anda dalam beberapa langkah.')) + (DB.settings.kodSekolah ? ' (' + DB.settings.kodSekolah + ')' : '')) + demoBanner() +
-    `<div class="card hero"><h3 style="font-size:22px">Jadual waktu guru — siap dari Google Sheet atau dijana automatik.</h3>
+    `<div class="card hero"><h3 style="font-size:22px">Jadual waktu guru — siap dari simpanan awan atau dijana automatik.</h3>
       ${DB.settings.kodSekolah ? `<p class="muted">Sekolah: <b>${esc(DB.settings.namaSekolah || '')}</b> · Kod: <b>${esc(DB.settings.kodSekolah)}</b> · <button class="btn sm" onclick="go('relief')">🔄 Relief guru</button> <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>` : ''}
-      <p class="muted">Sambung Google Sheet hasil eksport jadual dan jadual lengkap sekolah terus terpapar. Atau bina sendiri langkah demi langkah dan tekan <b>Jana</b>.</p>
-      <div class="row" style="margin-top:10px"><button class="btn pri big" onclick="go('sheet')">🔗 Sambung Google Sheet</button>${placed ? `<button class="btn big" onclick="go('view')">▦ Lihat jadual</button>` : ''}</div>
+      <p class="muted">Sambung simpanan awan hasil eksport jadual dan jadual lengkap sekolah terus terpapar. Atau bina sendiri langkah demi langkah dan tekan <b>Jana</b>.</p>
+      <div class="row" style="margin-top:10px"><button class="btn pri big" onclick="go('sheet')">🔗 Sambung Simpanan Awan</button>${placed ? `<button class="btn big" onclick="go('view')">▦ Lihat jadual</button>` : ''}</div>
       <div class="steps">
         ${[['settings','1. Maklumat Asas','Nama sekolah, hari, waktu'],['classes','2. Kelas','Senarai kelas'],['rooms','3. Bilik','Makmal, gelanggang (pilihan)'],['teachers','4. Guru','Warna, masa tidak hadir'],['lessons','5. Pelajaran','Subjek, siapa ajar apa, berapa waktu'],['generate','6. Semak & Jana','Jana jadual automatik'],['view','Jadual Waktu','Lihat, ubah & cetak']].map(s => `<div class="step" onclick="go('${s[0]}')"><b>${s[1]}</b><p>${s[2]}</p></div>`).join('')}
       </div></div>
@@ -971,11 +974,11 @@ const VIEWS = {
 
   sheet() {
     const S = DB.settings;
-    return head('Google Sheet / Excel Jadual', 'Masukkan data hasil eksport jadual. Jadual lengkap sekolah akan terbina secara automatik.') + demoBanner() +
+    return head('Simpanan Awan / Excel Jadual', 'Masukkan data hasil eksport jadual. Jadual lengkap sekolah akan terbina secara automatik.') + demoBanner() +
     `<div class="card hero"><h3>🏫 Sekolah semasa: ${esc(S.namaSekolah || S.school || '—')} (${esc(S.kodSekolah || '—')})</h3>
-      <p class="muted">Semua baca/tulis di halaman ini hanya untuk kod sekolah di atas. Sekolah lain dalam Google Sheet yang sama tidak terjejas. <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>
-      <h3>🔗 Google Sheet (satu untuk semua sekolah)</h3>
-      <p class="muted">Semua sekolah di Malaysia membaca dari satu Google Sheet yang sama.</p>
+      <p class="muted">Semua baca/tulis di halaman ini hanya untuk kod sekolah di atas. Sekolah lain dalam simpanan awan yang sama tidak terjejas. <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>
+      <h3>🔗 simpanan awan (satu untuk semua sekolah)</h3>
+      <p class="muted">Semua sekolah di Malaysia membaca dari satu simpanan awan yang sama.</p>
       <div style="margin-top:10px"><label style="text-transform:none;font-size:14px;color:var(--text);display:flex;gap:8px;align-items:center"><input type="checkbox" id="g_auto" ${S.autoSync ? 'checked' : ''}> Segerak automatik setiap kali aplikasi dibuka (jika ada internet)</label></div>
       <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Tetapan lanjut</summary>
         <label style="margin-top:10px">Nama tab subjek tambahan (satu setiap baris)</label>
@@ -986,21 +989,21 @@ const VIEWS = {
       <button class="btn" onclick="shareLink()">📋 Salin pautan app untuk guru</button></div>
       <div class="progress"><i id="g_bar"></i></div><div id="g_log" class="muted" style="margin-top:10px;font-size:13px"></div>
     </div>
-    <div class="card"><h3>🗂 Urus data Google Sheet (sekolah ${esc(S.kodSekolah || '—')} sahaja)</h3><p class="muted">Kosongkan data sekolah ini, atau ganti dengan fail Excel baharu. Perlu kata laluan admin ATAU PIN sekolah.</p>
+    <div class="card"><h3>🗂 Urus data simpanan awan (sekolah ${esc(S.kodSekolah || '—')} sahaja)</h3><p class="muted">Kosongkan data sekolah ini, atau ganti dengan fail Excel baharu. Perlu kata laluan admin ATAU PIN sekolah.</p>
       <div class="row"><div style="flex:1"><label>Kata laluan admin</label><input id="g_key" type="password" placeholder="101010" autocomplete="off" value="${esc(adminKey())}" onchange="try{localStorage.setItem('dt-admin-key',this.value.trim())}catch(e){};schedulePush()"></div>
       <div style="flex:1"><label>PIN sekolah</label><input id="g_pin" type="password" placeholder="4-8 digit" autocomplete="off" value="${esc(schoolPin())}" onchange="setSchoolPin(this.value.trim())"></div></div>
-      <small class="muted">Bila kata laluan diisi, setiap perubahan dalam app disimpan automatik ke Google Sheet (keadaan penuh app). Guru sekolah guna PIN sekolah sahaja — kata laluan admin tidak perlu dikongsi.</small>
+      <small class="muted">Bila kata laluan diisi, setiap perubahan dalam app disimpan automatik ke simpanan awan (keadaan penuh app). Guru sekolah guna PIN sekolah sahaja — kata laluan admin tidak perlu dikongsi.</small>
       <div class="row" style="margin-top:12px"><button class="btn danger" onclick="clearSheetData()">🗑 Kosongkan data sekolah ini</button>
-      <button class="btn pri" onclick="$('#sheetXlsxIn').click()">⬆ Muat naik Excel baharu ke Google Sheet</button><input type="file" id="sheetXlsxIn" accept=".xlsx,.xls" style="display:none">
-      <button class="btn pri" onclick="pushToSheet(true)">💾 Simpan jadual ke Google Sheet sekarang</button>
+      <button class="btn pri" onclick="$('#sheetXlsxIn').click()">⬆ Muat naik Excel baharu ke simpanan awan</button><input type="file" id="sheetXlsxIn" accept=".xlsx,.xls" style="display:none">
+      <button class="btn pri" onclick="pushToSheet(true)">💾 Simpan jadual ke simpanan awan sekarang</button>
       <button class="btn" onclick="downloadSheetXlsx()">⬇ Muat turun data sekolah ini (.xlsx)</button>
       <button class="btn" onclick="migrasiSekolah()">↩ Migrasi data lama (v11/v12)</button></div>
       <div class="progress"><i id="s_bar"></i></div><div id="s_log" class="muted" style="margin-top:10px;font-size:13px"></div></div>
-    ${isMaster() ? `<div class="card"><h3>📑 Struktur Google Sheet — setiap sekolah satu tab</h3>
+    ${isMaster() ? `<div class="card"><h3>📑 Struktur simpanan awan — setiap sekolah satu tab</h3>
       <p class="muted">Setiap sekolah disimpan dalam <b>SATU tab sahaja</b> (dinamakan kod sekolah, cth ABC1234). Semua data sekolah itu — subjek, jadual, Relief, keadaan app — ialah <b>baris</b> dalam tab itu, bukan tab berasingan. Tab <b>_SEKOLAH</b> = daftar sekolah, <b>_PENGGUNA</b> = akaun pengguna.</p>
       <div class="row" style="margin-top:10px"><button class="btn" onclick="semakSenaraiTab()">📋 Semak senarai tab</button></div>
       <div id="tabList" class="muted" style="margin-top:10px;font-size:13px"></div></div>` : ''}
-    <div class="card"><h3>📄 Atau muat naik fail Excel (.xlsx)</h3><p class="muted">Fail Excel format gabungan (Jadual + Relief) juga boleh dibuka terus tanpa Google Sheet — kod sekolah dibaca dari tab Sekolah.</p>
+    <div class="card"><h3>📄 Atau muat naik fail Excel (.xlsx)</h3><p class="muted">Fail Excel format gabungan (Jadual + Relief) juga boleh dibuka terus tanpa simpanan awan — kod sekolah dibaca dari tab Sekolah.</p>
       <input type="file" id="xlsxIn" accept=".xlsx,.xls"><div id="x_log" class="muted" style="margin-top:10px;font-size:13px"></div></div>
     <div class="card"><h3>Tab yang dibaca</h3><p class="muted" style="font-size:13px"><b>Sekolah</b> (kod + nama sekolah), <b>Subjects</b>, <b>Classes</b>, <b>Classrooms</b>, <b>Teachers</b>, <b>Lessons</b>, <b>Available teachers</b> (guru free — untuk Relief), <b>Masa</b> (masa setiap waktu + rehat — Set 1 / Waktu Utama), <b>SetWaktu</b> (set waktu tambahan 2–10, ikut tahap/sesi), <b>Sesi</b> (kumpulan kelas + masa setiap sesi), tab jadual setiap subjek (nama penuh, cth <b>Bahasa Melayu.</b>) yang mengandungi Day / Lesson / kelas, serta <b>Relief_Freeze</b> dan <b>Relief_Rekod</b>. Waktu yang tiada dalam tab subjek boleh dilengkapkan dengan butang <b>Jana</b>.</p></div>`;
   },
@@ -1009,7 +1012,7 @@ const VIEWS = {
     const s = DB.settings, c = s.cetakan || {};
     // v43 — Kad Tetapan Cetakan (header, logo, design).
     const kadCetakan = `<div class="card" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
-    <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke Google Sheet bersama jadual.</p>
+    <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke simpanan awan bersama jadual.</p>
     <div class="grid2">
       <div><label>Nama sekolah (header)</label><input id="c_nama" value="${esc(c.namaSekolah || '')}" placeholder="${esc(s.namaSekolah || s.school || 'SK SELAMA (K)')}"></div>
       <div><label>Tahun</label><input id="c_tahun" value="${esc(c.tahun || '')}" placeholder="${esc(s.year || '')}"></div>
@@ -1118,8 +1121,9 @@ const VIEWS = {
     const errs = issues.filter(i => i.lvl === 'err');
     // v30 — Panel "Jana jadual" di ATAS sekali, penapis khas guru di bawahnya,
     // semakan data di bawah sekali (Naim: Jana di atas, filter di bawah).
-    return head('Semak data & Jana', 'Penjana akan menyusun semua pelajaran tanpa pertindihan guru, kelas atau bilik.') +
-    `<div class="card hero"><h3>Jana jadual</h3><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari Google Sheet) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik.</p>
+    const analisisAwal = analisisKebolehlaksanaan(buildCtx(0)); cadanganTerkini = analisisAwal.cadangan;
+    return head('Semak data & Jana', 'Otak penjana menyusun semua pelajaran tanpa pertindihan guru, kelas atau bilik, mematuhi semua penapis yang dihidupkan.') +
+    `<div class="card hero"><h3>Jana jadual</h3><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari simpanan awan) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik.</p>
       <div class="grid2" style="max-width:640px">
         <div><label>Masa cubaan (saat)</label><input id="g_time" type="number" min="2" max="120" value="10"></div>
 
@@ -1132,8 +1136,10 @@ const VIEWS = {
         <button class="btn" onclick="unlockAll()">🔓 Buka kunci semua</button>
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
-      <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p></div>
+      <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></div>
+    ${htmlPenapisAsal()}
     ${teacherFilterHTML()}
+    ${htmlPeraturanUniversal()}
     <div class="card"><h3>Semakan data</h3>
       ${issues.length ? `<ul>${issues.map(i => `<li style="margin:6px 0;color:${i.lvl === 'err' ? 'var(--red)' : 'var(--amber)'}">${i.lvl === 'err' ? '✖' : '⚠'} ${i.msg}</li>`).join('')}</ul>` : '<p class="pill ok">✔ Semua data kelihatan baik.</p>'}
     </div>`;
@@ -1167,7 +1173,7 @@ const VIEWS = {
   // v13 — Relief: guru tidak hadir -> guru ganti (enjin Relief Naim).
   relief() {
     const S = DB.settings;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = tarikhTempatan();
     const stRelief = reliefState();
     const dateStr = reliefDateSel || (stRelief.draft && stRelief.draft.tarikh) || today;
     const data = buildReliefData();
@@ -1212,8 +1218,8 @@ const VIEWS = {
       <p class="muted">Enjin pilih pengganti mengikut peraturan: guru sekelas yang hadir dahulu, kemudian guru free; tidak lebih 2 waktu berturut-turut; guru tanpa kelas hari itu maksimum 2 relief automatik; guru paling ringan beban + paling kurang relief tahun ini didahulukan.</p>
       <div class="row"><button class="btn pri" onclick="reliefAuto()">⚡ Susun Automatik</button>
       <button class="btn" onclick="reliefManual()">✋ Pilih Sendiri (Manual)</button>
-      ${draft ? `<button class="btn" onclick="reliefSimpan()">✔ Simpan Rekod</button>
-      <button class="btn" onclick="reliefMulaSemula()">↺ Mula Semula</button>` : ''}
+      ${draft ? `<button class="btn" onclick="reliefSimpan()">✔ Simpan Rekod</button>` : ''}
+      <button class="btn" onclick="reliefMulaSemula()">↺ Mula Semula</button>
       <span class="muted">${absent.length ? absent.length + ' guru tidak hadir' : 'Belum ada guru ditanda tidak hadir'}</span></div>
       <div id="relRingkasan">${reliefRingkasanHTML(ctx)}</div>
     </div>
@@ -1679,15 +1685,242 @@ function copyLessons() {
 /* =========================================================
    CHECK DATA
    ========================================================= */
+
+/* =========================================================
+   PENAPIS UNIVERSAL HUBUNGAN KAD (v47)
+   Jenis kekangan yang dijumpai dalam fail jadual asal, kini
+   penapis universal untuk semua sekolah dan semua sumber data
+   (bina manual, import, upload fail jadual). Peraturan tersimpan
+   dalam data sekolah dan sync seperti data lain.
+   ========================================================= */
+const JENIS_PERATURAN = {
+  tidakHariSama: { label: 'Tidak boleh hari sama', dua: true,
+    kegunaan: 'Dua subjek (atau kad subjek sama) tidak diletak pada hari yang sama untuk kelas yang sama.',
+    contoh: 'PJ dan BM tidak diletak hari sama untuk kelas sama; atau PJ kelas sama mesti hari berbeza setiap kali.' },
+  mestiIkut: { label: 'Mesti ikut bersebelahan', dua: true,
+    kegunaan: 'Kad dua subjek mesti bersebelahan terus pada hari yang sama untuk kelas yang sama.',
+    contoh: 'MZ mesti sejurus selepas atau sebelum IPS untuk kelas sama.' },
+  tidakBolehDiikut: { label: 'Tidak boleh diikut subjek sama', dua: false,
+    kegunaan: 'Kad subjek ini tidak boleh bersebelahan dengan kad subjek yang sama (tiada dua kad berturutan).',
+    contoh: 'BM tidak boleh dua waktu berturutan untuk kelas sama — kad BM mesti dipisahkan subjek lain atau hari lain.' },
+  mestiHariSama: { label: 'Mesti hari sama', dua: true,
+    kegunaan: 'Dua subjek mesti diajar pada hari yang sama untuk kelas yang sama.',
+    contoh: 'PAI bertulis dan PAI ulum mesti hari sama untuk kelas sama.' },
+  waktuSama: { label: 'Waktu sama setiap hari', dua: false,
+    kegunaan: 'Subjek ini mesti bermula pada waktu yang sama setiap hari ia diajar untuk kelas yang sama.',
+    contoh: 'PH kelas sama sentiasa bermula waktu pertama setiap hari.' },
+  agihanBerturutan: { label: 'Agihan hari berturutan', dua: false,
+    kegunaan: 'Kad subjek ini diagihkan pada bilangan hari berturutan yang ditetapkan untuk kelas yang sama.',
+    contoh: 'PAI diagih pada 2 hari berturut-turut sahaja, contoh Isnin dan Selasa.' }
+};
+let _peraturanEditId = '';
+function senaraiPeraturan() { return DB.settings.peraturanUniversal || (DB.settings.peraturanUniversal = []); }
+function peraturanHidup() { return senaraiPeraturan().filter(r => r && r.hidup !== false && r.subjekA); }
+function namaSubjekPeraturan(id) { const x = DB.subjects.find(y => y.id === id); return x ? (x.short + (x.name && x.name !== x.short ? ' (' + x.name + ')' : '')) : '(subjek tiada)'; }
+function labelPeraturan(r) {
+  const j = JENIS_PERATURAN[r.jenis] || { label: r.jenis };
+  let t = namaSubjekPeraturan(r.subjekA);
+  if (r.subjekB) t += ' + ' + namaSubjekPeraturan(r.subjekB);
+  t += ' — ' + j.label;
+  if (r.jenis === 'agihanBerturutan') t += ' (' + (r.param || 2) + ' hari)';
+  const kelas = (r.kelasIds && r.kelasIds.length)
+    ? r.kelasIds.map(id => (DB.classes.find(c => c.id === id) || {}).name || id).join(', ')
+    : 'semua kelas';
+  return t + ' · ' + kelas;
+}
+function htmlPeraturanUniversal() {
+  const senarai = senaraiPeraturan();
+  const edit = senarai.find(r => r.id === _peraturanEditId) || null;
+  const optsSubjek = (pilih, kosong) => (kosong ? `<option value="">— tiada / subjek sama —</option>` : '') +
+    DB.subjects.map(x => `<option value="${x.id}" ${x.id === pilih ? 'selected' : ''}>${esc(x.short)}${x.name && x.name !== x.short ? ' — ' + esc(x.name) : ''}</option>`).join('');
+  const baris = senarai.length ? senarai.map(r => `<div class="filter-rule" style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap">
+      <label style="flex:1;min-width:220px"><input type="checkbox" ${r.hidup !== false ? 'checked' : ''} onchange="peraturanHidupMati('${r.id}',this.checked)" style="width:22px;height:22px;vertical-align:middle">
+      <b>${esc(labelPeraturan(r))}</b>
+      <span class="pill">${r.sumber === 'fail' ? 'dari fail jadual' : 'manual'}</span>
+      ${r.nota ? `<br><span class="muted">${esc(r.nota)}</span>` : ''}</label>
+      <button class="btn" style="min-height:48px" onclick="peraturanEdit('${r.id}')">Ubah</button>
+      <button class="btn danger" style="min-height:48px" onclick="peraturanPadam('${r.id}')">Padam</button></div>`).join('')
+    : '<p class="muted">Belum ada peraturan. Tambah peraturan di bawah, atau upload fail jadual — peraturan asal fail itu akan masuk senarai ini automatik.</p>';
+  const panduan = Object.values(JENIS_PERATURAN).map(j =>
+    `<li style="margin:4px 0"><b>${esc(j.label)}.</b> ${esc(j.kegunaan)} <b>Contoh:</b> ${esc(j.contoh)}</li>`).join('');
+  return `<section class="teacher-filters no-print"><h3>Penapis universal hubungan kad</h3>
+    <p class="muted">Peraturan hubungan antara kad untuk semua sekolah dan semua sumber data. Otak penjana menghormati peraturan yang hidup semasa Jana; kad yang diseret manual akan diberi amaran jika melanggar peraturan.</p>
+    ${baris}
+    <div class="filter-rule"><b>${edit ? 'Ubah peraturan' : 'Tambah peraturan baharu'}</b>
+      <div class="grid2" style="margin-top:8px">
+        <div><label>Jenis peraturan</label><select id="pu_jenis">${Object.entries(JENIS_PERATURAN).map(([k, j]) => `<option value="${k}" ${edit && edit.jenis === k ? 'selected' : ''}>${esc(j.label)}</option>`).join('')}</select></div>
+        <div><label>Subjek pertama</label><select id="pu_a">${optsSubjek(edit ? edit.subjekA : '', false)}</select></div>
+        <div><label>Subjek kedua (jika berkenaan)</label><select id="pu_b">${optsSubjek(edit ? edit.subjekB : '', true)}</select></div>
+        <div><label>Bilangan hari berturutan (agihan sahaja)</label><input id="pu_param" type="number" min="1" max="7" value="${edit && edit.param ? edit.param : 2}"></div>
+        <div><label>Skop kelas</label><select id="pu_skop"><option value="semua" ${!edit || !(edit.kelasIds || []).length ? 'selected' : ''}>Semua kelas</option><option value="tertentu" ${edit && (edit.kelasIds || []).length ? 'selected' : ''}>Kelas tertentu (pilih di sebelah)</option></select></div>
+        <div><label>Kelas tertentu</label><select id="pu_kelas" multiple size="4">${DB.classes.map(c => `<option value="${c.id}" ${edit && (edit.kelasIds || []).includes(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" style="min-height:52px" onclick="peraturanSimpan()">${edit ? '✔ Simpan perubahan peraturan' : '＋ Tambah peraturan'}</button>
+      ${edit ? '<button class="btn" style="min-height:52px" onclick="_peraturanEditId=\'\';render()">Batal ubah</button>' : ''}</div>
+    </div>
+    <details style="margin-top:8px"><summary><b>Kegunaan dan contoh setiap penapis universal</b></summary>
+    <ul style="padding-left:18px">${panduan}</ul></details>
+  </section>`;
+}
+function peraturanSimpan() {
+  const jenis = $('#pu_jenis').value, a = $('#pu_a').value, b = $('#pu_b').value;
+  if (!a) return toast('Pilih subjek pertama dahulu.');
+  const kelasIds = $('#pu_skop').value === 'tertentu' ? [...$('#pu_kelas').selectedOptions].map(x => x.value) : [];
+  if ($('#pu_skop').value === 'tertentu' && !kelasIds.length) return toast('Pilih sekurang-kurangnya satu kelas, atau tukar skop kepada Semua kelas.');
+  const data = { jenis, subjekA: a, subjekB: b || '', kelasIds,
+    param: Math.max(1, Math.min(7, parseInt($('#pu_param').value) || 2)) };
+  const senarai = senaraiPeraturan();
+  if (_peraturanEditId) {
+    const r = senarai.find(x => x.id === _peraturanEditId);
+    if (r) Object.assign(r, data, { hidup: true });
+    _peraturanEditId = '';
+    toast('Peraturan dikemas kini.');
+  } else {
+    senarai.push({ id: uid(), hidup: true, sumber: 'manual', nota: '', ...data });
+    toast('Peraturan universal ditambah — otak penjana akan menghormatinya semasa Jana.');
+  }
+  save(); render();
+}
+function peraturanEdit(id) { _peraturanEditId = id; render(); }
+function peraturanPadam(id) {
+  const r = senaraiPeraturan().find(x => x.id === id); if (!r) return;
+  if (!confirm('Padam peraturan ini?\n' + labelPeraturan(r))) return;
+  DB.settings.peraturanUniversal = senaraiPeraturan().filter(x => x.id !== id);
+  if (_peraturanEditId === id) _peraturanEditId = '';
+  save(); render(); toast('Peraturan dipadam.');
+}
+function peraturanHidupMati(id, hidup) {
+  const r = senaraiPeraturan().find(x => x.id === id); if (!r) return;
+  r.hidup = !!hidup; save();
+  toast(hidup ? 'Peraturan dihidupkan.' : 'Peraturan dimatikan — otak penjana tidak akan menguatkuasakannya.');
+}
+// Pemeriksa peraturan universal terhadap satu susunan kad.
+// Pulangkan senarai pelanggaran {peraturan, teks}.
+function langgarPeraturanUniversal(cards, ctx) {
+  ctx = ctx || buildCtx(0);
+  const out = [];
+  const kadKelas = {}; // kelasId -> kad[]
+  (cards || []).forEach(c => { const l = ctx.lmap[c.lessonId]; if (!l) return;
+    l.classIds.forEach(cid => (kadKelas[cid] = kadKelas[cid] || []).push({ c, subjek: l.subjectId })); });
+  for (const r of peraturanHidup()) {
+    const kelasSasaran = (r.kelasIds && r.kelasIds.length) ? r.kelasIds : DB.classes.map(c => c.id);
+    for (const cid of kelasSasaran) {
+      const semua = kadKelas[cid] || [];
+      const kadA = semua.filter(x => x.subjek === r.subjekA);
+      const kadB = r.subjekB ? semua.filter(x => x.subjek === r.subjekB) : [];
+      if (!kadA.length && !kadB.length) continue;
+      const namaKelas = (ctx.cMap[cid] || {}).name || cid;
+      const langgar = sebab => out.push({ peraturan: r, teks: labelPeraturan(r) + ' · kelas ' + namaKelas + ': ' + sebab });
+      if (r.jenis === 'tidakHariSama') {
+        const hariA = new Set(kadA.map(x => x.c.day));
+        if (r.subjekB) { if (kadB.some(x => hariA.has(x.c.day))) langgar('dua subjek berada pada hari yang sama'); }
+        else { const kira = {}; let lebih = false; kadA.forEach(x => { kira[x.c.day] = (kira[x.c.day] || 0) + 1; if (kira[x.c.day] > 1) lebih = true; });
+          if (lebih) langgar('lebih satu kad subjek sama pada hari yang sama'); }
+      } else if (r.jenis === 'mestiHariSama' && r.subjekB) {
+        const hariA = new Set(kadA.map(x => x.c.day)), hariB = new Set(kadB.map(x => x.c.day));
+        if ([...hariA].some(d => !hariB.has(d)) || [...hariB].some(d => !hariA.has(d)))
+          langgar('dua subjek tidak berada pada hari yang sama');
+      } else if (r.jenis === 'mestiIkut' && r.subjekB) {
+        const bersebelahan = (x, senarai) => senarai.some(y => y.c.day === x.c.day &&
+          (y.c.period === x.c.period + x.c.len || y.c.period + y.c.len === x.c.period));
+        if (kadA.some(x => !bersebelahan(x, kadB)) || kadB.some(x => !bersebelahan(x, kadA)))
+          langgar('kad dua subjek tidak bersebelahan');
+      } else if (r.jenis === 'tidakBolehDiikut') {
+        if (kadA.some(x => kadA.some(y => y !== x && y.c.day === x.c.day && y.c.period === x.c.period + x.c.len)))
+          langgar('kad subjek sama bersebelahan berturutan');
+      } else if (r.jenis === 'waktuSama') {
+        if (new Set(kadA.map(x => x.c.period)).size > 1) langgar('waktu mula berbeza antara hari');
+      } else if (r.jenis === 'agihanBerturutan') {
+        const hari = [...new Set(kadA.map(x => x.c.day))].sort((a, b) => a - b);
+        const had = r.param || 2;
+        if (hari.length > had || (hari.length && hari[hari.length - 1] - hari[0] + 1 > had))
+          langgar('kad diagih pada ' + hari.length + ' hari, melebihi agihan ' + had + ' hari berturutan');
+      }
+    }
+  }
+  return out;
+}
+// Semakan keras semasa calon slot dinilai solver: pelanggaran yang
+// sudah pasti tidak boleh dibaiki oleh kad seterusnya ditolak terus.
+function peraturanOkCalon(occ, ctx, lessonId, len, d, p) {
+  const peraturan = ctx.peraturan || [];
+  if (!peraturan.length) return true;
+  const l = ctx.lmap[lessonId]; if (!l) return true;
+  for (const r of peraturan) {
+    const skop = cid => !(r.kelasIds && r.kelasIds.length) || r.kelasIds.includes(cid);
+    for (const cid of l.classIds) {
+      if (!skop(cid)) continue;
+      const sedia = [];
+      for (let dd = 0; dd < ctx.D; dd++) for (let pp = 0; pp < ctx.P; pp++)
+        ((occ.cls[cid] || {})[key3(dd, pp)] || []).forEach(x => { if (!sedia.includes(x)) sedia.push(x); });
+      const subjekKad = x => (ctx.lmap[x.lessonId] || {}).subjectId;
+      if (r.jenis === 'tidakHariSama' && (l.subjectId === r.subjekA || l.subjectId === r.subjekB)) {
+        const pasangan = r.subjekB ? (l.subjectId === r.subjekA ? r.subjekB : r.subjekA) : r.subjekA;
+        if (sedia.some(x => x.day === d && subjekKad(x) === pasangan)) return false;
+      } else if (r.jenis === 'waktuSama' && l.subjectId === r.subjekA) {
+        if (sedia.some(x => subjekKad(x) === r.subjekA && x.period !== p)) return false;
+      } else if (r.jenis === 'tidakBolehDiikut' && l.subjectId === r.subjekA) {
+        if (len > 1) return false;
+        if (sedia.some(x => subjekKad(x) === r.subjekA && x.day === d &&
+          (x.period === p + len || x.period + x.len === p))) return false;
+      }
+    }
+  }
+  return true;
+}
+// Skor lembut solver untuk peraturan yang hanya boleh dinilai penuh
+// pada susunan lengkap: slot yang menghampiri pematuhan diberi bonus.
+function skorPeraturanCalon(occ, ctx, lessonId, len, d, p) {
+  const peraturan = ctx.peraturan || [];
+  if (!peraturan.length) return 0;
+  const l = ctx.lmap[lessonId]; if (!l) return 0;
+  let sc = 0;
+  for (const r of peraturan) {
+    if (l.subjectId !== r.subjekA && l.subjectId !== r.subjekB) continue;
+    for (const cid of l.classIds) {
+      if ((r.kelasIds && r.kelasIds.length) && !r.kelasIds.includes(cid)) continue;
+      const sedia = [];
+      for (let dd = 0; dd < ctx.D; dd++) for (let pp = 0; pp < ctx.P; pp++)
+        ((occ.cls[cid] || {})[key3(dd, pp)] || []).forEach(x => { if (!sedia.includes(x)) sedia.push(x); });
+      const subjekKad = x => (ctx.lmap[x.lessonId] || {}).subjectId;
+      if (r.jenis === 'mestiIkut' && r.subjekB) {
+        const pasangan = l.subjectId === r.subjekA ? r.subjekB : r.subjekA;
+        const sebelah = sedia.some(x => subjekKad(x) === pasangan && x.day === d &&
+          (x.period === p + len || x.period + x.len === p));
+        sc += sebelah ? -30 : 8;
+      } else if (r.jenis === 'mestiHariSama' && r.subjekB) {
+        const pasangan = l.subjectId === r.subjekA ? r.subjekB : r.subjekA;
+        const samaHari = sedia.some(x => subjekKad(x) === pasangan && x.day === d);
+        const hariLain = sedia.some(x => subjekKad(x) === pasangan);
+        sc += samaHari ? -18 : (hariLain ? 10 : 0);
+      } else if (r.jenis === 'agihanBerturutan' && l.subjectId === r.subjekA) {
+        const hari = [...new Set(sedia.filter(x => subjekKad(x) === r.subjekA).map(x => x.day))];
+        if (hari.length) {
+          const dekat = hari.includes(d) || hari.some(h => Math.abs(h - d) === 1);
+          sc += dekat ? -12 : 12;
+        }
+      }
+    }
+  }
+  return sc;
+}
+
 function teacherFilterHTML() {
   const f = DB.settings.teacherFilters;
   const toggle = (key, text) => `<label class="filter-toggle"><input type="checkbox" id="tf_${key}" ${f[key] ? 'checked' : ''} onchange="saveTeacherFilters()">${text}</label>`;
   const num = (key, text, enabled, min = 1) => `<div><label for="tf_${key}">${text}</label><input id="tf_${key}" type="number" min="${min}" max="20" value="${f[key]}" ${f[enabled] ? '' : 'disabled'} onchange="saveTeacherFilters()"></div>`;
   return `<section class="teacher-filters no-print" aria-labelledby="filter-title"><h3 id="filter-title">Penapis khas guru</h3>
-    <div class="filter-rule">${toggle('minEnabled', 'Waktu minimum mengajar setiap hari')}<div class="grid2">${num('minDay', 'Minimum (waktu sehari)', 'minEnabled', 0)}</div></div>
-    <div class="filter-rule">${toggle('maxEnabled', 'Waktu maksimum mengajar setiap hari')}<div class="grid2">${num('maxDay', 'Maksimum (waktu sehari)', 'maxEnabled')}</div></div>
-    <div class="filter-rule">${toggle('consecutiveEnabled', 'Had mengajar berturut-turut & rehat selepasnya')}<div class="grid2">${num('consecutiveMax', 'Maksimum berturut-turut (waktu)', 'consecutiveEnabled')}${num('consecutiveRest', 'Rehat sebelum mengajar semula (waktu)', 'consecutiveEnabled')}</div></div>
-    <div class="filter-rule">${toggle('restEnabled', 'Rehat sebelum masuk kelas lain')}<div class="grid2">${num('classRest', 'Rehat antara kelas berlainan (waktu)', 'restEnabled')}</div></div>
+    <div class="filter-rule">${toggle('minEnabled', 'Waktu minimum mengajar setiap hari')}<div class="grid2">${num('minDay', 'Minimum (waktu sehari)', 'minEnabled', 0)}</div>
+      <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> elak guru ada hari terlalu kosong. <b>Contoh:</b> minimum 3 — setiap hari guru itu mengajar sekurang-kurangnya 3 waktu.</p></div>
+    <div class="filter-rule">${toggle('maxEnabled', 'Waktu maksimum mengajar setiap hari')}<div class="grid2">${num('maxDay', 'Maksimum (waktu sehari)', 'maxEnabled')}</div>
+      <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> elak guru terbeban pada satu hari. <b>Contoh:</b> maksimum 6 — guru tidak mengajar lebih 6 waktu sehari; beban 34 waktu seminggu perlukan maksimum sekurang-kurangnya 7 (6 × 5 hari = 30 sahaja).</p></div>
+    <div class="filter-rule">${toggle('consecutiveEnabled', 'Had mengajar berturut-turut & rehat selepasnya')}<div class="grid2">${num('consecutiveMax', 'Maksimum berturut-turut (waktu)', 'consecutiveEnabled')}${num('consecutiveRest', 'Rehat sebelum mengajar semula (waktu)', 'consecutiveEnabled')}</div>
+      <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> guru tidak mengajar tanpa henti terlalu lama. <b>Contoh:</b> berturut-turut 4 + rehat 1 — selepas 4 waktu berturut-turut, guru mesti rehat sekurang-kurangnya 1 waktu sebelum mengajar semula.</p></div>
+    <div class="filter-rule">${toggle('restEnabled', 'Rehat sebelum masuk kelas lain')}<div class="grid2">${num('classRest', 'Rehat antara kelas berlainan (waktu)', 'restEnabled')}</div>
+      <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> beri masa guru bergerak antara kelas. <b>Contoh:</b> rehat 1 — selepas mengajar 1 WAJA, guru rehat 1 waktu sebelum masuk 2 WIRA; kelas sama boleh bersambung terus.</p></div>
+    <div class="filter-rule"><b>Penapis mesra guru (cikgu tidak stres)</b>
+      <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> laraskan semua penapis automatik ke tahap lojik ikut beban sebenar sekolah — maksimum sehari paling rendah yang masih memuatkan semua kad, berturut-turut munasabah dengan rehat, rehat antara kelas lain, beban seimbang antara hari dan minimum supaya guru tidak datang untuk satu waktu sahaja. <b>Contoh:</b> beban guru paling berat 29 waktu seminggu dalam 5 hari — maksimum mesra ialah 6 waktu sehari (5 × 5 = 25 tidak cukup, kad tidak akan masuk).</p>
+      <div class="row"><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMesra()">💚 Guna penapis mesra guru automatik</button></div></div>
     <p class="muted">Minimum digunakan pada setiap hari persekolahan bagi guru yang mempunyai pelajaran, kecuali hari yang diblok sepenuhnya. Rehat dikira sebagai slot waktu kosong, bukan garis rehat. Had individu guru yang lebih rendah tetap digunakan.</p>
     <p id="tf_error" role="alert"></p></section>`;
 }
@@ -1774,12 +2007,12 @@ function repairSeed(ctx, best, locked) {
   const bad = issueTeacherDays(ctx, best.placed); const badT = new Set([...bad].map(x => x.split(':')[0]));
   const missingL = new Set(DB.lessons.filter(l => remainingParts(l, best.placed).length).map(l => l.id));
   const hot = new Set(); DB.lessons.forEach(l => { if (missingL.has(l.id)) { l.teacherIds.forEach(t => hot.add('t' + t)); l.classIds.forEach(c => hot.add('c' + c)); } });
-  const rate = 0.15 + Math.random() * 0.2; const dropB = new Set();
+  const rate = 0.15 + rngJana() * 0.2; const dropB = new Set();
   const keep = best.placed.filter(c => !c.locked).filter(c => {
     const l = ctx.lmap[c.lessonId]; if (!l) return false;
-    let drop = Math.random() < rate
-      || l.teacherIds.some(t => bad.has(t + ':' + c.day) || (badT.has(t) && Math.random() < 0.35))
-      || ((l.teacherIds.some(t => hot.has('t' + t)) || l.classIds.some(x => hot.has('c' + x))) && Math.random() < 0.5);
+    let drop = rngJana() < rate
+      || l.teacherIds.some(t => bad.has(t + ':' + c.day) || (badT.has(t) && rngJana() < 0.35))
+      || ((l.teacherIds.some(t => hot.has('t' + t)) || l.classIds.some(x => hot.has('c' + x))) && rngJana() < 0.5);
     if (drop && c.bundle) dropB.add(c.bundle);
     return !drop;
   }).filter(c => !(c.bundle && dropB.has(c.bundle)));
@@ -1992,7 +2225,7 @@ function buildCtx(consecMax) {
   // pelajaran dihadkan kepada waktu set kelasnya sendiri (dalam conflicts).
   const setByClass = {}; DB.classes.forEach(c => { setByClass[c.id] = setWaktuByName(c.setWaktu); });
   const Pmax = Math.max(S.periods, ...(S.setWaktu || []).map(s => s.periods || S.periods));
-  return { D: S.days.length, P: Pmax, lmap, tMap, cMap, sMap, sessions, consecMax: consecMax || 0, filters: { ...defaultTeacherFilters(), ...S.teacherFilters }, breaks: new Set(S.breaks), setByClass, Pmax };
+  return { D: S.days.length, P: Pmax, lmap, tMap, cMap, sMap, sessions, consecMax: consecMax || 0, filters: { ...defaultTeacherFilters(), ...S.teacherFilters }, breaks: new Set(S.breaks), setByClass, Pmax, peraturan: peraturanHidup() };
 }
 const emptyOcc = () => ({ cls: {}, tch: {}, room: {}, perDay: {}, tDay: {}, tchDay: {}, roomDay: {} });
 const key3 = (d, p) => d * 100 + p;
@@ -2105,9 +2338,11 @@ function runBersebelahan(ctx, occ, l, d, p) {
   let right = 0; for (let pp = p + 1; pp < ctx.P && sama(pp) && bersambung(pp - 1, pp); pp++) right++;
   return { left, right, total: left + right };
 }
+let rngJana = Math.random;
+function benihRng(benih) { let a = (benih >>> 0) || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function score(occ, ctx, lessonId, len, d, p) {
   const l = ctx.lmap[lessonId];
-  let sc = Math.random() * 3 + p * 0.12;
+  let sc = rngJana() * 3 + p * 0.12;
   // v38 — Kad single berturutan: bonus LEMBUT yang kuat bila slot bersebelahan
   // dengan unit pelajaran sama yang sudah diletak, selagi turutan terhasil
   // tidak melebihi maxBlok. Bonus sahaja — kalau tiada slot bersebelahan
@@ -2127,6 +2362,7 @@ function score(occ, ctx, lessonId, len, d, p) {
     const tt = occ.tch[t] || {};
     if ((p > 0 && tt[key3(d, p - 1)]) || tt[key3(d, p + len)]) sc -= 0.3;
   });
+  sc += skorPeraturanCalon(occ, ctx, lessonId, len, d, p);
   l.classIds.forEach(c => { const cc = occ.cls[c] || {}; if (p > 0 && !cc[key3(d, p - 1)]) sc += 0.5; if (l.group && cc[key3(d, p)]) sc -= 4; for (let k = 0; k < len; k++) (cc[key3(d, p + k)] || []).forEach(x => { if (combinedShare(l, ctx.lmap[x.lessonId])) sc -= 6; }); });
   return sc;
 }
@@ -2294,68 +2530,728 @@ function placeBundle(occ, ctx, u, all, placed, mayBump) {
     if (ok) cand.push([d, p, [...cf]]);
   }
   if (!cand.length) return false;
-  const [d, p, cf] = cand[Math.floor(Math.random() * cand.length)];
+  const [d, p, cf] = cand[Math.floor(rngJana() * cand.length)];
   cf.forEach(x => { occAdd(occ, ctx, x, -1); placed.splice(placed.indexOf(x), 1); });
   put(d, p);
   return cf.map(x => ({ lessonId: x.lessonId, len: x.len, diff: 0 }));
 }
-async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound = Infinity, seedCards = []) {
-  const occ = emptyOcc(); const placed = [];
+
+/* =========================================================
+   v47 — OTAK PENJANA
+   1) Analisis kebolehlaksanaan awal: kesan penapis yang menjadikan
+      jadual mustahil secara matematik, terangkan lebihan tepat dan
+      cadangkan pelonggaran minimum. Solver tidak sesekali melanggar
+      penapis senyap-senyap; ia susun hasil terbaik yang mematuhi
+      penapis dan berhenti awal bila batas bawah matematik dicapai.
+   2) Pencarian pintar: unit paling sukar dahulu (MRV — bilangan
+      slot calon paling sedikit dalam kolam unit tersukar),
+      forward-checking melalui cache calon yang dikemas kini hanya
+      untuk unit berkongsi sumber, slot paling kurang menyekat,
+      min-conflicts (gugur kad penghalang paling sedikit) dengan
+      tabu, pembaikan swap dua hala dan pembaikan minimum harian.
+   3) Multi-restart berbenih dengan strategi berbeza; hasil terbaik
+      (kad masuk, isu penapis, penalti larian, kualiti agihan)
+      dikekalkan. Kad terkunci tidak dialih.
+   ========================================================= */
+let cadanganTerkini = null;
+// Kapasiti maksimum seorang guru pada satu hari (had atas yang sah):
+// DP atas paksi waktu dengan slot off, maksimum harian dan had
+// berturut-turut + rehat. ubah = penapis gantian untuk uji cadangan.
+function kapasitiGuruHari(ctx, t, d, ubah) {
+  const f = ubah || ctx.filters;
+  const lim = Math.min(t.maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+  const cmax = f.consecutiveEnabled ? f.consecutiveMax : Infinity;
+  const rest = f.consecutiveEnabled ? f.consecutiveRest : 0;
+  let keadaan = new Map([['0,' + rest, 0]]);
+  for (let p = 0; p < ctx.P; p++) {
+    const off = !!(t.off && t.off[d + '-' + p]);
+    const berikut = new Map();
+    const simpan = (run, gap, busy) => {
+      const k = run + ',' + Math.min(gap, rest);
+      if ((berikut.get(k) ?? -1) < busy) berikut.set(k, busy);
+    };
+    for (const [k, busy] of keadaan) {
+      const [run, gap] = k.split(',').map(Number);
+      simpan(run, gap + 1, busy);
+      if (!off && busy + 1 <= lim) {
+        const run2 = gap >= rest ? 1 : run + 1;
+        if (run2 <= cmax) simpan(run2, 0, busy + 1);
+      }
+      if (!f.consecutiveEnabled && ctx.breaks.has(p)) simpan(0, rest, busy);
+    }
+    keadaan = berikut;
+  }
+  return Math.max(0, ...keadaan.values());
+}
+function bebanGuru(ctx, tid) {
+  const cache = ctx._bebanGuru || (ctx._bebanGuru = {});
+  if (cache[tid] == null) cache[tid] = sumPeriods(DB.lessons.filter(l => l.teacherIds.includes(tid)));
+  return cache[tid];
+}
+function analisisKebolehlaksanaan(ctx) {
+  const f = ctx.filters, mustahil = [];
+  const ralatInput = filterInputErrors(f);
+  if (ralatInput.length) return { mustahil: ralatInput.map(m => ({ jenis: 'input', mesej: m, lebihan: 0 })), cadangan: null, batasBawah: Infinity, batasIsu: Infinity, ralatInput };
+  let jumlahLebihanGuru = 0, maksGuruSepelajaran = 1, batasIsu = 0;
+  const guruLebihan = [], guruMinKurang = [];
+  for (const t of Object.values(ctx.tMap)) {
+    const beban = bebanGuru(ctx, t.id); if (!beban) continue;
+    let kapasiti = 0, hariAda = 0, hariKapasitiKurangMin = 0;
+    for (let d = 0; d < ctx.D; d++) {
+      const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
+      if (adaSlot) hariAda++;
+      const cap = kapasitiGuruHari(ctx, t, d);
+      kapasiti += cap;
+      if (f.minEnabled && adaSlot && cap < f.minDay) hariKapasitiKurangMin++;
+    }
+    if (beban > kapasiti) {
+      const lebihan = beban - kapasiti;
+      jumlahLebihanGuru += lebihan; guruLebihan.push(t);
+      const hadHarian = Math.min(t.maxDay || ctx.P, f.maxEnabled ? f.maxDay : ctx.P);
+      mustahil.push({ jenis: 'guru', nama: t.name, beban, kapasiti, lebihan,
+        mesej: `${t.name}: beban ${beban} waktu seminggu melebihi kapasiti maksimum ${kapasiti} waktu (${ctx.D} hari, maks ${hadHarian} waktu sehari mengikut penapis dan slot tersedia) — lebihan ${lebihan} waktu tidak boleh masuk selagi penapis ini kekal.` });
+    }
+    if (f.minEnabled && hariAda && beban < hariAda * f.minDay) {
+      guruMinKurang.push({ t, hariAda, beban });
+      batasIsu += 1;
+      mustahil.push({ jenis: 'minimum', nama: t.name, beban, kapasiti: hariAda * f.minDay, lebihan: hariAda * f.minDay - beban,
+        mesej: `${t.name}: beban ${beban} waktu seminggu tidak cukup untuk minimum ${f.minDay} waktu × ${hariAda} hari (${hariAda * f.minDay} waktu) — kurangan ${hariAda * f.minDay - beban} waktu.` });
+    }
+    if (f.minEnabled && hariKapasitiKurangMin) {
+      batasIsu += hariKapasitiKurangMin;
+      mustahil.push({ jenis: 'minimum-kapasiti', nama: t.name, beban, kapasiti: 0, lebihan: hariKapasitiKurangMin,
+        mesej: `${t.name}: minimum ${f.minDay} waktu sehari melebihi kapasiti ${hariKapasitiKurangMin} hari (slot tersedia / maksimum harian terlalu rendah).` });
+    }
+  }
+  DB.lessons.forEach(l => { const n = l.teacherIds.filter(t => guruLebihan.some(g => g.id === t)).length; if (n > maksGuruSepelajaran) maksGuruSepelajaran = n; });
+  let batasBawah = Math.ceil(jumlahLebihanGuru / maksGuruSepelajaran);
+  // Kapasiti kelas: unit kelas (gabungan dikira sekali) lawan slot tersedia.
+  let jumlahLebihanKelas = 0, maksKelasSepelajaran = 1;
+  for (const c of DB.classes) {
+    const unit = classUnits(c); if (!unit) continue;
+    const st = ctx.setByClass[c.id] || {};
+    const pk = st.periods || ctx.P, rehat = new Set(st.rehatSlots || []);
+    let avail = 0;
+    for (let d = 0; d < ctx.D; d++) for (let p = 0; p < pk; p++) if (!rehat.has(p) && !(c.off && c.off[d + '-' + p])) avail++;
+    if (unit > avail) {
+      jumlahLebihanKelas += unit - avail;
+      mustahil.push({ jenis: 'kelas', nama: c.name, beban: unit, kapasiti: avail, lebihan: unit - avail,
+        mesej: `Kelas ${c.name}: ${unit} waktu diperlukan tetapi hanya ${avail} slot tersedia — lebihan ${unit - avail} waktu.` });
+    }
+  }
+  DB.lessons.forEach(l => { if (l.classIds.length > maksKelasSepelajaran) maksKelasSepelajaran = l.classIds.length; });
+  batasBawah = Math.max(batasBawah, Math.ceil(jumlahLebihanKelas / maksKelasSepelajaran));
+  // Kapasiti bilik khas.
+  for (const r of DB.rooms) {
+    const beban = sumPeriods(DB.lessons.filter(l => l.roomId === r.id));
+    const kapasiti = ctx.D * ctx.P;
+    if (beban > kapasiti) {
+      batasBawah = Math.max(batasBawah, beban - kapasiti);
+      mustahil.push({ jenis: 'bilik', nama: r.name, beban, kapasiti, lebihan: beban - kapasiti,
+        mesej: `Bilik ${r.name}: diperlukan ${beban} waktu, melebihi ${kapasiti} slot seminggu — lebihan ${beban - kapasiti} waktu.` });
+    }
+  }
+  // Blok pelajaran lebih panjang daripada sehari kelasnya.
+  for (const l of DB.lessons) {
+    const pk = (ctx.setByClass[l.classIds[0]] || {}).periods || ctx.P;
+    const mx = Math.min(4, Math.max(1, +l.maxBlok || +l.len || 1));
+    if (mx > pk) mustahil.push({ jenis: 'blok', nama: subj(l.subjectId).name, beban: mx, kapasiti: pk, lebihan: mx - pk,
+      mesej: `Pelajaran ${subj(l.subjectId).name} (${lClasses(l)}): blok ${mx} waktu lebih panjang daripada ${pk} waktu sehari kelas itu.` });
+  }
+  // Peraturan universal yang bercanggah sesama sendiri.
+  {
+    const hidup = ctx.peraturan || [];
+    const kunciPasangan = r => [r.subjekA, r.subjekB || ''].sort().join('|');
+    for (const r of hidup) {
+      if (!DB.lessons.some(l => l.subjectId === r.subjekA))
+        mustahil.push({ jenis: 'peraturan', nama: labelPeraturan(r), beban: 0, kapasiti: 0, lebihan: 0,
+          mesej: 'Peraturan universal "' + labelPeraturan(r) + '": subjek pertama tiada pelajaran dalam data semasa — peraturan tidak memberi kesan sehingga pelajaran subjek itu wujud.' });
+      if (r.jenis === 'tidakHariSama' && r.subjekB &&
+          hidup.some(x => x !== r && x.jenis === 'mestiHariSama' && kunciPasangan(x) === kunciPasangan(r)))
+        mustahil.push({ jenis: 'peraturan', nama: labelPeraturan(r), beban: 0, kapasiti: 0, lebihan: 0,
+          mesej: 'Peraturan universal bercanggah: "' + labelPeraturan(r) + '" dan peraturan mesti hari sama untuk pasangan subjek yang sama tidak boleh dipatuhi serentak. Matikan atau padam salah satu.' });
+      if (r.jenis === 'tidakHariSama' && r.subjekB &&
+          hidup.some(x => x !== r && x.jenis === 'mestiIkut' && kunciPasangan(x) === kunciPasangan(r)))
+        mustahil.push({ jenis: 'peraturan', nama: labelPeraturan(r), beban: 0, kapasiti: 0, lebihan: 0,
+          mesej: 'Peraturan universal bercanggah: "' + labelPeraturan(r) + '" dan peraturan mesti ikut bersebelahan untuk pasangan subjek yang sama tidak boleh dipatuhi serentak. Matikan atau padam salah satu.' });
+    }
+  }
+  // Cadangan pelonggaran minimum: cuba longgarkan satu penapis pada satu masa.
+  let cadangan = null;
+  const semuaGuruMuat = ubah => Object.values(ctx.tMap).every(t => {
+    const beban = bebanGuru(ctx, t.id); if (!beban) return true;
+    let cap = 0; for (let d = 0; d < ctx.D; d++) cap += kapasitiGuruHari(ctx, t, d, ubah);
+    return beban <= cap;
+  });
+  if (guruLebihan.length && f.maxEnabled) {
+    for (let v = f.maxDay + 1; v <= ctx.P; v++) {
+      if (f.minEnabled && v < f.minDay) continue;
+      if (semuaGuruMuat({ ...f, maxDay: v })) { cadangan = { maxDay: v, teks: `Naikkan maksimum harian kepada ${v} waktu sehari` }; break; }
+    }
+  }
+  if (!cadangan && guruLebihan.length && f.consecutiveEnabled) {
+    for (let v = f.consecutiveMax + 1; v <= ctx.P && !cadangan; v++)
+      if (semuaGuruMuat({ ...f, consecutiveMax: v })) cadangan = { consecutiveMax: v, teks: `Naikkan had berturut-turut kepada ${v} waktu` };
+    for (let v = f.consecutiveRest - 1; v >= 1 && !cadangan; v--)
+      if (semuaGuruMuat({ ...f, consecutiveRest: v })) cadangan = { consecutiveRest: v, teks: `Kurangkan rehat selepas berturut-turut kepada ${v} waktu` };
+  }
+  if (guruMinKurang.length) {
+    const nilai = Math.max(0, Math.min(...guruMinKurang.map(g => Math.floor(g.beban / g.hariAda))));
+    if (nilai < f.minDay) {
+      const teksMin = `Turunkan minimum harian kepada ${nilai} waktu sehari`;
+      cadangan = cadangan ? { ...cadangan, minDay: nilai, teks: cadangan.teks + ' dan ' + teksMin.charAt(0).toLowerCase() + teksMin.slice(1) }
+                           : { minDay: nilai, teks: teksMin };
+    }
+  }
+  return { mustahil, cadangan, batasBawah, batasIsu, ralatInput: [] };
+}
+function htmlCadangan(analisis) {
+  if (!analisis || !analisis.mustahil.length) return '';
+  const senarai = analisis.mustahil.map(m => `<li style="margin:4px 0">${esc(m.mesej)}</li>`).join('');
+  const butang = analisis.cadangan
+    ? `<div class="row" style="margin-top:8px"><button class="btn pri" onclick="gunaCadanganPenapis()">✔ ${esc(analisis.cadangan.teks)} &amp; Jana semula</button></div>` : '';
+  return `<div class="card" style="border:2px solid var(--amber,#f59e0b);background:#fffbeb;color:#451a03;margin-top:10px">
+    <h3 style="margin-top:0">⚠ Penapis menjadikan jadual penuh mustahil secara matematik</h3>
+    <ul style="margin:0;padding-left:18px">${senarai}</ul>
+    <p class="muted" style="margin:8px 0 0">Otak penjana tidak akan melanggar penapis ini senyap-senyap. Ia akan susun hasil terbaik yang mematuhi penapis${analisis.batasBawah > 0 && analisis.batasBawah !== Infinity ? ` (sekurang-kurangnya ${analisis.batasBawah} waktu memang tidak boleh masuk)` : ''}.</p>${butang}</div>`;
+}
+function paparCadangan(analisis) {
+  const el = $('#gCadangan'); if (el) el.innerHTML = htmlCadangan(analisis);
+}
+function gunaCadanganPenapis() {
+  const c = cadanganTerkini; if (!c) return;
+  const f = { ...DB.settings.teacherFilters };
+  if (c.maxDay != null) { f.maxEnabled = true; f.maxDay = c.maxDay; }
+  if (c.minDay != null) { f.minEnabled = true; f.minDay = c.minDay; }
+  if (c.consecutiveMax != null) { f.consecutiveEnabled = true; f.consecutiveMax = c.consecutiveMax; }
+  if (c.consecutiveRest != null) { f.consecutiveEnabled = true; f.consecutiveRest = c.consecutiveRest; }
+  DB.settings.teacherFilters = f; save();
+  toast('Cadangan penapis dipakai: ' + c.teks);
+  render();
+  runGenerate(false);
+}
+// Skor kualiti susunan (kecil = lebih baik): agihan beban guru sehari
+// seimbang dengan sasaran mingguan, jurang kosong guru/kelas sedikit.
+
+// Cadangan penapis mesra guru (cikgu tidak stres), dilaraskan automatik
+// ke tahap lojik ikut beban sebenar sekolah: maksimum sehari paling
+// rendah yang masih memuatkan beban guru paling berat, minimum ikut
+// guru aktif paling ringan, berturut-turut munasabah + rehat, dan
+// rehat antara kelas lain. Contoh Tandop: beban maks 29/5 hari ->
+// maksimum 6; guru aktif paling ringan 5 -> minimum 1.
+function cadanganPenapisMesra() {
+  const ctx = buildCtx(0);
+  const beban = Object.values(ctx.tMap).map(t => bebanGuru(ctx, t.id)).filter(b => b > 0);
+  if (!beban.length) return null;
+  const maks = Math.max(...beban), min = Math.min(...beban);
+  const maxDay = Math.max(1, Math.ceil(maks / ctx.D));
+  const minDay = Math.min(2, Math.floor(min / ctx.D));
+  return {
+    penapis: { minEnabled: minDay > 0, minDay, maxEnabled: true, maxDay,
+      consecutiveEnabled: true, consecutiveMax: Math.min(5, maxDay), consecutiveRest: 1,
+      restEnabled: true, classRest: 1 },
+    teks: `Maksimum ${maxDay} waktu sehari (beban guru paling berat ${maks} waktu ÷ ${ctx.D} hari), ` +
+      `minimum ${minDay} waktu sehari (guru aktif paling ringan ${min} waktu), ` +
+      `berturut-turut maks ${Math.min(5, maxDay)} waktu + rehat 1, rehat 1 waktu antara kelas lain`
+  };
+}
+function gunaPenapisMesra() {
+  const c = cadanganPenapisMesra();
+  if (!c) return toast('Tiada beban guru untuk dikira — masukkan pelajaran dahulu.');
+  DB.settings.teacherFilters = c.penapis; save(); render();
+  toast('Penapis mesra guru dipakai: ' + c.teks + '. Tekan Jana Jadual.');
+}
+// Ringkasan keselesaan guru satu susunan: hari paling berat, rentetan
+// berturut-turut paling panjang, guru paling berat harinya.
+function ringkasanKeselesaan(cards, ctx) {
+  ctx = ctx || buildCtx(0);
+  const occ = emptyOcc(); (cards || []).forEach(c => occAdd(occ, ctx, c, 1));
+  let maksSehari = 0, maksBerturut = 0, guruBerat = '', hariBerat = '';
+  for (const t of Object.values(ctx.tMap)) {
+    if (!bebanGuru(ctx, t.id)) continue;
+    for (let d = 0; d < ctx.D; d++) {
+      const busy = new Set();
+      teacherDayCards(occ, ctx, t.id, d).forEach(c => { for (let pp = c.period; pp < c.period + c.len; pp++) busy.add(pp); });
+      if (busy.size > maksSehari) { maksSehari = busy.size; guruBerat = t.name; hariBerat = DB.settings.days[d]; }
+      let run = 0, prev = -10;
+      [...busy].sort((a, b) => a - b).forEach(pp => {
+        run = pp === prev + 1 ? run + 1 : 1; prev = pp;
+        if (run > maksBerturut) maksBerturut = run;
+      });
+    }
+  }
+  return { maksSehari, maksBerturut, guruBerat, hariBerat,
+    teks: `Keselesaan guru: maksimum ${maksSehari} waktu sehari, berturut-turut paling panjang ${maksBerturut} waktu` +
+      (guruBerat ? `, hari paling berat ${guruBerat} (${hariBerat}, ${maksSehari} waktu)` : '') + '.' };
+}
+function skorKualiti(ctx, cards) {
+  const occ = emptyOcc(); cards.forEach(c => occAdd(occ, ctx, c, 1));
+  let q = 0;
+  for (const t of Object.values(ctx.tMap)) {
+    const beban = bebanGuru(ctx, t.id); if (!beban) continue;
+    const sasaran = beban / ctx.D;
+    for (let d = 0; d < ctx.D; d++) {
+      const dc = teacherDayCards(occ, ctx, t.id, d);
+      const busy = new Set(); dc.forEach(c => { for (let p = c.period; p < c.period + c.len; p++) busy.add(p); });
+      q += Math.pow(busy.size - sasaran, 2) * 0.05;
+      // Keselesaan guru: hari terlalu berat dan rentetan panjang dihukum,
+      // hari kosong bagi guru berbeban juga (agihan tidak seimbang).
+      if (busy.size > sasaran + 1) q += (busy.size - sasaran - 1) * 1.2;
+      if (!busy.size && beban >= ctx.D) q += 1.5;
+      let run = 0, prev = -10;
+      [...busy].sort((a, b) => a - b).forEach(pp => {
+        run = pp === prev + 1 ? run + 1 : 1; prev = pp;
+        if (run > 4) q += (run - 4) * 0.8;
+      });
+      if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 0.3;
+    }
+  }
+  for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
+    const busy = new Set();
+    for (let p = 0; p < ctx.P; p++) if ((occ.cls[c.id] || {})[key3(d, p)]) busy.add(p);
+    if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 0.15;
+  }
+  return Math.min(q, 90);
+}
+function sumberPelajaran(ctx, lessonId) {
+  const cache = ctx._sumberLesson || (ctx._sumberLesson = {});
+  if (cache[lessonId]) return cache[lessonId];
+  const l = ctx.lmap[lessonId], out = new Set();
+  if (l) {
+    l.classIds.forEach(id => out.add('c' + id));
+    l.teacherIds.forEach(id => out.add('t' + id));
+    if (l.roomId) out.add('r' + l.roomId);
+    out.add('l' + lessonId);
+  }
+  return cache[lessonId] = out;
+}
+function sumberUnit(ctx, u) {
+  if (u._sumber) return u._sumber;
+  const out = new Set();
+  (u.members || [u]).forEach(m => sumberPelajaran(ctx, m.lessonId).forEach(x => out.add(x)));
+  return u._sumber = out;
+}
+function ctxMultiSet(ctx) {
+  if (ctx._multiSet == null) {
+    const nama = new Set(Object.values(ctx.setByClass).map(st => st && st.nama));
+    ctx._multiSet = nama.size > 1;
+  }
+  return ctx._multiSet;
+}
+// Maklumat guru sehari untuk semakan pantas: topeng waktu sibuk, beban, kad.
+function infoGuruHari(occ, ctx, tid, d) {
+  let mask = 0;
+  const tt = occ.tch[tid] || {};
+  for (let p = 0; p < ctx.P; p++) if (tt[key3(d, p)]) mask |= (1 << p);
+  return { mask, beban: occ.tDay[tid + ':' + d] || 0, kad: teacherDayCards(occ, ctx, tid, d) };
+}
+function guruOkSlot(ctx, tid, info, l, len, d, p) {
+  const f = ctx.filters, t = ctx.tMap[tid];
+  const lim = Math.min(t.maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+  if (info.beban + len > lim) return false;
+  const mask = info.mask | (((1 << len) - 1) << p);
+  const cmax = f.consecutiveEnabled ? f.consecutiveMax : ctx.consecMax;
+  const rest = f.consecutiveEnabled ? f.consecutiveRest : 1;
+  if (cmax > 0) {
+    let run = 0, gap = rest;
+    for (let q = 0; q < ctx.P; q++) {
+      if (mask & (1 << q)) { if (gap >= rest) run = 0; run++; gap = 0; if (run > cmax) return false; }
+      else gap++;
+      if (!f.consecutiveEnabled && ctx.breaks.has(q)) { run = 0; gap = rest; }
+    }
+  }
+  if (f.restEnabled) {
+    const kunciKelas = [...l.classIds].sort().join('|');
+    for (const c of info.kad) {
+      const kunciLain = [...ctx.lmap[c.lessonId].classIds].sort().join('|');
+      if (kunciLain === kunciKelas) continue;
+      if (c.period + c.len <= p && p - (c.period + c.len) < f.classRest) return false;
+      if (p + len <= c.period && c.period - (p + len) < f.classRest) return false;
+    }
+  }
+  return true;
+}
+function bolehLetakUnit(occ, ctx, u, d, p) {
+  if (u.run) return larianOk(occ, ctx, u.lessonId, u.run, d, p);
+  if (u.members) return bundleFits(occ, ctx, u, d, p) !== null;
+  const l = ctx.lmap[u.lessonId];
+  if (ctxMultiSet(ctx)) {
+    const cf = conflicts(occ, ctx, u.lessonId, u.len, d, p);
+    return !!(cf && !cf.length && softOk(occ, ctx, u.lessonId, u.len, d, p));
+  }
+  const hadSesi = l.single ? hadSesiSingle(l, ctx) : Math.max(1, Math.ceil(ctx.sessions[l.id] / ctx.D));
+  if ((occ.perDay[l.id + ':' + d] || 0) >= hadSesi) return false;
+  for (let k = 0; k < u.len; k++) {
+    const kunci = key3(d, p + k);
+    for (const cid of l.classIds) {
+      const sedia = (occ.cls[cid] || {})[kunci] || [];
+      for (const x of sedia) {
+        const o = ctx.lmap[x.lessonId];
+        if (combinedShare(l, o)) continue;
+        if (groupsClash(l.group, o && o.group, ctx.cMap[cid] || null)) return false;
+      }
+    }
+    for (const tid of l.teacherIds) if ((occ.tch[tid] || {})[kunci]) return false;
+    if (l.roomId && (occ.room[l.roomId] || {})[kunci]) return false;
+  }
+  for (const tid of l.teacherIds) {
+    if (!ctx.tMap[tid]) continue;
+    if (!guruOkSlot(ctx, tid, infoGuruHari(occ, ctx, tid, d), l, u.len, d, p)) return false;
+  }
+  return true;
+}
+function skorSlotUnit(occ, ctx, u, d, p) {
+  if (u.run) { let sc = 0; for (let i = 0; i < u.run; i++) sc += score(occ, ctx, u.lessonId, 1, d, p + i); return sc; }
+  if (u.members) { const sc = bundleFits(occ, ctx, u, d, p); return sc === null ? Infinity : sc; }
+  return score(occ, ctx, u.lessonId, u.len, d, p);
+}
+function calonUnit(occ, ctx, u) {
+  const out = [];
+  const peraturanOkUnit = (d, p) => {
+    if (!(ctx.peraturan || []).length) return true;
+    if (u.members) return u.members.every(m => peraturanOkCalon(occ, ctx, m.lessonId, u.len, d, p));
+    if (u.run) { for (let i = 0; i < u.run; i++) if (!peraturanOkCalon(occ, ctx, u.lessonId, 1, d, p + i)) return false; return true; }
+    return peraturanOkCalon(occ, ctx, u.lessonId, u.len, d, p);
+  };
+  if (!u.run && !u.members && !ctxMultiSet(ctx)) {
+    // Laluan pantas: info guru sehari dikira sekali untuk semua slot.
+    const l = ctx.lmap[u.lessonId];
+    const info = {};
+    l.teacherIds.forEach(tid => { info[tid] = []; for (let d = 0; d < ctx.D; d++) info[tid][d] = infoGuruHari(occ, ctx, tid, d); });
+    const hadSesi = l.single ? hadSesiSingle(l, ctx) : Math.max(1, Math.ceil(ctx.sessions[l.id] / ctx.D));
+    for (const [d, p] of u._slot) {
+      if ((occ.perDay[l.id + ':' + d] || 0) >= hadSesi) continue;
+      let ok = true;
+      for (let k = 0; k < u.len && ok; k++) {
+        const kunci = key3(d, p + k);
+        for (const cid of l.classIds) {
+          const sedia = (occ.cls[cid] || {})[kunci] || [];
+          for (const x of sedia) {
+            const o = ctx.lmap[x.lessonId];
+            if (combinedShare(l, o)) continue;
+            if (groupsClash(l.group, o && o.group, ctx.cMap[cid] || null)) { ok = false; break; }
+          }
+          if (!ok) break;
+        }
+        if (!ok) break;
+        for (const tid of l.teacherIds) if ((occ.tch[tid] || {})[kunci]) { ok = false; break; }
+        if (ok && l.roomId && (occ.room[l.roomId] || {})[kunci]) ok = false;
+      }
+      if (!ok) continue;
+      for (const tid of l.teacherIds) {
+        if (ctx.tMap[tid] && !guruOkSlot(ctx, tid, info[tid][d], l, u.len, d, p)) { ok = false; break; }
+      }
+      if (ok && peraturanOkUnit(d, p)) out.push({ d, p, sc: score(occ, ctx, u.lessonId, u.len, d, p) });
+    }
+    return out;
+  }
+  for (const [d, p] of u._slot) if (peraturanOkUnit(d, p) && bolehLetakUnit(occ, ctx, u, d, p)) out.push({ d, p, sc: skorSlotUnit(occ, ctx, u, d, p) });
+  return out;
+}
+function letakUnit(occ, ctx, u, d, p, placed) {
+  const kad = [];
+  if (u.members) u.members.forEach(m => kad.push({ lessonId: m.lessonId, day: d, period: p, len: u.len, locked: false, bundle: u.bundleId }));
+  else if (u.run) { const bid = 'r' + (++runSeq) + '-' + Date.now().toString(36); for (let i = 0; i < u.run; i++) kad.push({ lessonId: u.lessonId, day: d, period: p + i, len: 1, locked: false, bundle: bid }); }
+  else kad.push({ lessonId: u.lessonId, day: d, period: p, len: u.len, locked: false });
+  kad.forEach(c => { occAdd(occ, ctx, c, 1); placed.push(c); });
+  return kad;
+}
+function buangKad(occ, ctx, placed, kad) {
+  kad.forEach(c => { occAdd(occ, ctx, c, -1); const i = placed.indexOf(c); if (i >= 0) placed.splice(i, 1); });
+}
+function konflikUnit(occ, ctx, u, d, p) {
+  const cf = new Set();
+  for (const m of (u.members || [u])) {
+    const r = conflicts(occ, ctx, m.lessonId, u.len, d, p);
+    if (!r) return null;
+    r.forEach(x => cf.add(x));
+  }
+  return [...cf];
+}
+
+async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound = Infinity, seedCards = [], opts = {}) {
+  const strategi = { pool: 16, suhu: 0.6, gugurMaks: 3, ...(opts.strategi || {}) };
+  rngJana = opts.benih != null ? benihRng(opts.benih) : Math.random;
+  const mulaMs = performance.now();
+  const hadMs = opts.hadMs || 4000;
+  let occ = emptyOcc(); let placed = [];
   lockedCards.forEach(c => { occAdd(occ, ctx, c, 1); placed.push(c); });
-  // Kad benih (dari hasil terbaik sebelumnya) dikekalkan tetapi masih boleh dianjak.
   seedCards.forEach(c => { const k = { ...c, locked: false }; occAdd(occ, ctx, k, 1); placed.push(k); });
-  let missingLen = 0;
-  const queue = bundleUnits(ctx, units).map(u => ({ ...u, r: Math.random() })).sort((a, b) => (b.diff + b.r * 2) - (a.diff + a.r * 2));
-  const unplaced = []; let budget = units.length * 25;
   const all = [];
   for (let d = 0; d < ctx.D; d++) for (let p = 0; p < ctx.P; p++) all.push([d, p]);
+  const kosong = emptyOcc();
+  const sediaUnit = u => {
+    u._slot = all.filter(([d, p]) => konflikUnit(kosong, ctx, u, d, p) !== null &&
+      (!u.run || (() => { const st = ctx.setByClass[ctx.lmap[u.lessonId].classIds[0]]; const times = (st && st.times) || [];
+        for (let i = 0; i < u.run - 1; i++) { const a = times[p + i], b = times[p + i + 1]; if (!a || !b || a.e !== b.s) return false; } return true; })()));
+    u._calon = null; u._kotor = true;
+    return u;
+  };
+  const queueAwal = bundleUnits(ctx, units).map(u => sediaUnit({ ...u }))
+    .sort((a, b) => (b.diff + rngJana() * 2) - (a.diff + rngJana() * 2));
+  const jumlahWaktu = placed.reduce((a, c) => a + c.len, 0) +
+    queueAwal.reduce((a, u) => a + u.len * (u.members ? u.members.length : 1), 0);
+  const tabu = new Map();
+  const keadaan = { langkah: 0, guguran: 0 };
+  const maksGuguran = units.length * 4 + 200;
   let lastYield = performance.now();
-  while (queue.length) {
-    if (shouldStop()) { unplaced.push(...queue); break; }
-    if (performance.now() - lastYield >= 25) {
-      await new Promise(resolve => setTimeout(resolve, 0));
-      lastYield = performance.now();
-      if (shouldStop()) { unplaced.push(...queue); break; }
-    }
-    const u = queue.shift();
-    // v39 — Larian atomik: letak keseluruhan larian sekali gus, atau langsung
-    // tidak diletak (kekal belum disusun). Tiada guguran (bump) untuk larian.
-    if (u.run) { if (placeRun(occ, ctx, u, all, placed)) continue; unplaced.push(u); missingLen += u.len; if (missingLen > bound) { unplaced.push(...queue); queue.length = 0; return { placed, missing: Infinity, filterIssues: [], aborted: true }; } continue; }
-    if (u.members) { const r = placeBundle(occ, ctx, u, all, placed, budget-- > 0); if (r) { if (Array.isArray(r)) queue.unshift(...r); continue; } unplaced.push(...u.members); missingLen += u.len * u.members.length; if (missingLen > bound) { return { placed, missing: Infinity, filterIssues: [], aborted: true }; } continue; }
-    let best = null, bestSc = Infinity; const cfs = new Array(all.length);
-    for (let ai = 0; ai < all.length; ai++) {
-      const [d, p] = all[ai];
-      const cf = cfs[ai] = conflicts(occ, ctx, u.lessonId, u.len, d, p);
-      if (!cf || cf.length) continue;
-      if (!softOk(occ, ctx, u.lessonId, u.len, d, p)) continue;
-      const sc = score(occ, ctx, u.lessonId, u.len, d, p);
-      if (sc < bestSc) { bestSc = sc; best = [d, p]; }
-    }
-    if (best) { const c = { lessonId: u.lessonId, day: best[0], period: best[1], len: u.len, locked: false }; occAdd(occ, ctx, c, 1); placed.push(c); continue; }
-    if (budget-- > 0) {
-      const cand = [];
-      for (let ai = 0; ai < all.length; ai++) {
-        const [d, p] = all[ai]; const cf = cfs[ai];
-        // v39 — Jangan gugurkan kad pelajaran single: kad yang digugur akan
-        // beratur semula sebagai single bersendirian dan memecahkan larian.
-        if (!cf || !cf.length || cf.length > 2 || cf.some(x => x.locked || x.bundle || (ctx.lmap[x.lessonId] && ctx.lmap[x.lessonId].single))) continue;
-        cf.forEach(x => occAdd(occ, ctx, x, -1));
-        const ok = softOk(occ, ctx, u.lessonId, u.len, d, p);
-        cf.forEach(x => occAdd(occ, ctx, x, 1));
-        if (ok) cand.push([d, p, cf]);
+  const lapor = () => { if (opts.onProgress) opts.onProgress({ masuk: placed.reduce((a, c) => a + c.len, 0), jumlah: jumlahWaktu }); };
+  const tandaKotor = (queue, kad) => {
+    if (!kad.length) return;
+    const sumber = new Set();
+    kad.forEach(c => sumberPelajaran(ctx, c.lessonId).forEach(x => sumber.add(x)));
+    queue.forEach(u => { if (!u._kotor) for (const x of sumberUnit(ctx, u)) if (sumber.has(x)) { u._kotor = true; break; } });
+  };
+  // Sisip semua unit dalam queue (MRV + min-conflicts). Pulangkan unit gagal.
+  async function sisip(queue) {
+    const gagal = [];
+    let missingLen = 0;
+    while (queue.length) {
+      if (shouldStop()) { gagal.push(...queue); queue.length = 0; break; }
+      if (performance.now() - lastYield >= 25) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        lastYield = performance.now(); lapor();
+        if (shouldStop()) { gagal.push(...queue); queue.length = 0; break; }
       }
-      if (cand.length) {
-        const [d, p, cf] = cand[Math.floor(Math.random() * cand.length)];
-        cf.forEach(x => { occAdd(occ, ctx, x, -1); placed.splice(placed.indexOf(x), 1); queue.unshift({ lessonId: x.lessonId, len: x.len, diff: 0 }); });
-        const c = { lessonId: u.lessonId, day: d, period: p, len: u.len, locked: false }; occAdd(occ, ctx, c, 1); placed.push(c);
+      keadaan.langkah++;
+      const pool = queue.slice(0, Math.max(1, Math.min(strategi.pool, queue.length)));
+      let pilih = null, pilihCalon = null;
+      for (const u of pool) {
+        if (u._kotor || !u._calon) { u._calon = calonUnit(occ, ctx, u); u._kotor = false; }
+        let calon = u._calon;
+        const bebasTabu = calon.filter(c => (tabu.get(u.lessonId + '|' + c.d + '|' + c.p) || 0) <= keadaan.langkah);
+        if (bebasTabu.length) calon = bebasTabu;
+        if (!pilih || calon.length < pilihCalon.length ||
+            (calon.length === pilihCalon.length && u.diff > pilih.diff)) { pilih = u; pilihCalon = calon; }
+        if (calon.length === 0) break;
+      }
+      const u = pilih;
+      queue.splice(queue.indexOf(u), 1);
+      if (pilihCalon.length) {
+        const popular = new Map();
+        pool.forEach(lain => { if (lain !== u && lain._calon) lain._calon.forEach(c => {
+          const k = c.d + '|' + c.p; popular.set(k, (popular.get(k) || 0) + 1);
+        }); });
+        const dinilai = pilihCalon.map(c => ({ ...c, nilai: c.sc + (popular.get(c.d + '|' + c.p) || 0) * 0.12 }))
+          .sort((a, b) => a.nilai - b.nilai);
+        let slot = dinilai[0];
+        if (strategi.suhu > 0 && dinilai.length > 1 && rngJana() < strategi.suhu) {
+          const atas = dinilai.slice(0, Math.min(4, dinilai.length));
+          slot = atas[Math.floor(Math.pow(rngJana(), 2) * atas.length)];
+        }
+        tandaKotor(queue, letakUnit(occ, ctx, u, slot.d, slot.p, placed));
         continue;
       }
+      let terbaikGugur = null;
+      if (keadaan.guguran < maksGuguran) {
+        for (const [d, p] of u._slot) {
+          const cf = konflikUnit(occ, ctx, u, d, p);
+          if (!cf || !cf.length || cf.length > strategi.gugurMaks) continue;
+          if (cf.some(x => x.locked || x.bundle || (ctx.lmap[x.lessonId] && ctx.lmap[x.lessonId].single))) continue;
+          cf.forEach(x => occAdd(occ, ctx, x, -1));
+          const ok = bolehLetakUnit(occ, ctx, u, d, p);
+          const kos = ok ? cf.reduce((a, x) => a + x.len, 0) * 10 + cf.length * 2 + skorSlotUnit(occ, ctx, u, d, p) +
+            ((tabu.get(u.lessonId + '|' + d + '|' + p) || 0) > keadaan.langkah ? 50 : 0) : Infinity;
+          cf.forEach(x => occAdd(occ, ctx, x, 1));
+          if (ok && (!terbaikGugur || kos < terbaikGugur.kos)) terbaikGugur = { d, p, cf, kos };
+        }
+      }
+      if (terbaikGugur) {
+        keadaan.guguran++;
+        const { d, p, cf } = terbaikGugur;
+        buangKad(occ, ctx, placed, cf);
+        tandaKotor(queue, cf);
+        tandaKotor(queue, letakUnit(occ, ctx, u, d, p, placed));
+        cf.forEach(x => {
+          tabu.set(x.lessonId + '|' + x.day + '|' + x.period, keadaan.langkah + 7 + Math.floor(rngJana() * 7));
+          queue.unshift(sediaUnit({ lessonId: x.lessonId, len: x.len, diff: 6 + x.len * 2 }));
+        });
+        continue;
+      }
+      gagal.push(u);
+      missingLen += u.len * (u.members ? u.members.length : 1);
+      if (missingLen > bound && !opts.lns) { gagal.push(...queue); queue.length = 0; return { gagal, aborted: true }; }
     }
-    unplaced.push(u); missingLen += u.len;
-    // Henti awal: cubaan ini sudah lebih teruk daripada hasil terbaik — tidak perlu diteruskan.
-    if (missingLen > bound) { unplaced.push(...queue); queue.length = 0; return { placed, missing: Infinity, filterIssues: [], aborted: true }; }
+    return { gagal, aborted: false };
   }
-  return { placed, missing: unplaced.reduce((a, u) => a + u.len, 0), filterIssues: teacherFilterIssues(ctx, placed) };
+  const kiraMissing = senarai => senarai.reduce((a, u) => a + u.len * (u.members ? u.members.length : 1), 0);
+  let hasil = await sisip(queueAwal);
+  if (hasil.aborted) return { placed, missing: Infinity, filterIssues: [], aborted: true };
+  let unplaced = hasil.gagal;
+  let terbaikPlaced = placed.slice(), terbaikUnplaced = unplaced.slice();
+  let terbaikMissing = kiraMissing(unplaced), terbaikIsu = kiraDefisitMinimum(ctx, placed);
+  // LNS: musnah sebahagian kawasan sekitar unit gagal, sisip semula;
+  // terima hanya jika missing berkurang (atau sama + isu penapis kurang).
+  let sabar = 0;
+  while ((kiraMissing(unplaced) > (opts.batasBawah || 0) || kiraDefisitMinimum(ctx, placed) > (opts.batasIsu || 0)) && !shouldStop() && performance.now() - mulaMs < hadMs && sabar < 90) {
+    const missingSebelum = kiraMissing(unplaced);
+    const isuSebelum = kiraDefisitMinimum(ctx, placed);
+    const snapPlaced = placed.slice(), snapUnplaced = unplaced.slice();
+    const sumberGagal = new Set();
+    unplaced.forEach(u => sumberUnit(ctx, u).forEach(x => sumberGagal.add(x)));
+    if (!unplaced.length && ctx.filters.minEnabled) {
+      const bebanHari = {};
+      placed.forEach(c => ctx.lmap[c.lessonId].teacherIds.forEach(t => {
+        const k = t + ':' + c.day; bebanHari[k] = (bebanHari[k] || 0) + c.len;
+      }));
+      Object.values(ctx.tMap).forEach(t => {
+        if (!bebanGuru(ctx, t.id)) return;
+        for (let d = 0; d < ctx.D; d++)
+          if ((bebanHari[t.id + ':' + d] || 0) < ctx.filters.minDay) sumberGagal.add('t' + t.id);
+      });
+    }
+    const bolehMusnah = placed.filter(c => !c.locked && !c.bundle &&
+      !(ctx.lmap[c.lessonId] && ctx.lmap[c.lessonId].single));
+    const berkait = bolehMusnah.filter(c => {
+      for (const x of sumberPelajaran(ctx, c.lessonId)) if (sumberGagal.has(x)) return true;
+      return false;
+    });
+    const saizMusnah = Math.min(bolehMusnah.length, 18 + Math.floor(rngJana() * 55) + missingSebelum * 2);
+    const calonMusnah = [...berkait].sort(() => rngJana() - 0.5);
+    const lain = bolehMusnah.filter(c => !berkait.includes(c)).sort(() => rngJana() - 0.5);
+    let musnah = [...calonMusnah, ...lain].slice(0, saizMusnah);
+    const modMusnah = sabar % 3;
+    if (modMusnah === 1 && bolehMusnah.length) {
+      // Musnah berstruktur: kosongkan 2 kelas-hari penuh.
+      const kunciKelasHari = [...new Set(bolehMusnah.map(c => ctx.lmap[c.lessonId].classIds[0] + ':' + c.day))];
+      const pilihKunci = kunciKelasHari.sort(() => rngJana() - 0.5).slice(0, 2);
+      musnah = bolehMusnah.filter(c => pilihKunci.includes(ctx.lmap[c.lessonId].classIds[0] + ':' + c.day));
+    } else if (modMusnah === 2 && bolehMusnah.length) {
+      // Musnah berstruktur: kosongkan 3 guru-hari penuh.
+      const kunciGuruHari = [...new Set(bolehMusnah.flatMap(c => ctx.lmap[c.lessonId].teacherIds.map(t => t + ':' + c.day)))];
+      const pilihKunci = kunciGuruHari.sort(() => rngJana() - 0.5).slice(0, 3);
+      musnah = bolehMusnah.filter(c => ctx.lmap[c.lessonId].teacherIds.some(t => pilihKunci.includes(t + ':' + c.day)));
+    }
+    buangKad(occ, ctx, placed, musnah);
+    const queue2 = [...unplaced, ...musnah.map(c => sediaUnit({ lessonId: c.lessonId, len: c.len, diff: 6 + c.len * 2 }))]
+      .sort((a, b) => b.diff - a.diff);
+    unplaced.forEach(u => { u._kotor = true; });
+    const hasil2 = await sisip(queue2);
+    const missingSelepas = kiraMissing(hasil2.gagal);
+    const isuSelepas = kiraDefisitMinimum(ctx, placed);
+    if (missingSelepas < missingSebelum || (missingSelepas === missingSebelum && isuSelepas < isuSebelum) ||
+        (missingSelepas === missingSebelum && isuSelepas === isuSebelum && rngJana() < 0.35) ||
+        (missingSelepas === missingSebelum + 1 && isuSelepas <= isuSebelum && sabar > 15 && rngJana() < 0.1)) {
+      unplaced = hasil2.gagal;
+      if (missingSelepas < missingSebelum || isuSelepas < isuSebelum) sabar = 0; else sabar++;
+    } else {
+      placed = snapPlaced; unplaced = snapUnplaced;
+      occ = emptyOcc(); placed.forEach(c => occAdd(occ, ctx, c, 1));
+      sabar++;
+    }
+    const missingKini = kiraMissing(unplaced), isuKini = kiraDefisitMinimum(ctx, placed);
+    if (missingKini < terbaikMissing || (missingKini === terbaikMissing && isuKini < terbaikIsu)) {
+      terbaikPlaced = placed.slice(); terbaikUnplaced = unplaced.slice();
+      terbaikMissing = missingKini; terbaikIsu = isuKini;
+    }
+    lapor();
+  }
+  if (kiraMissing(unplaced) > terbaikMissing ||
+      (kiraMissing(unplaced) === terbaikMissing && kiraDefisitMinimum(ctx, placed) > terbaikIsu)) {
+    placed = terbaikPlaced; unplaced = terbaikUnplaced;
+    occ = emptyOcc(); placed.forEach(c => occAdd(occ, ctx, c, 1));
+  }
+  if (!shouldStop()) {
+    for (let i = unplaced.length - 1; i >= 0; i--) {
+      const u = unplaced[i], calon = calonUnit(occ, ctx, u);
+      if (calon.length) { calon.sort((a, b) => a.sc - b.sc); letakUnit(occ, ctx, u, calon[0].d, calon[0].p, placed); unplaced.splice(i, 1); }
+    }
+    let cubaSwap = 0;
+    for (let i = unplaced.length - 1; i >= 0 && cubaSwap < 800 && !shouldStop(); i--) {
+      const u = unplaced[i]; let siap = false;
+      for (const [d, p] of u._slot) {
+        if (siap || cubaSwap >= 800) break;
+        const cf = konflikUnit(occ, ctx, u, d, p);
+        if (!cf || cf.length !== 1) continue;
+        const x = cf[0];
+        if (x.locked || x.bundle || (ctx.lmap[x.lessonId] && ctx.lmap[x.lessonId].single)) continue;
+        cubaSwap++;
+        buangKad(occ, ctx, placed, [x]);
+        if (!bolehLetakUnit(occ, ctx, u, d, p)) { occAdd(occ, ctx, x, 1); placed.push(x); continue; }
+        const kadU = letakUnit(occ, ctx, u, d, p, placed);
+        const unitX = sediaUnit({ lessonId: x.lessonId, len: x.len, diff: 0 });
+        const calonX = calonUnit(occ, ctx, unitX);
+        if (calonX.length) {
+          calonX.sort((a, b) => a.sc - b.sc);
+          letakUnit(occ, ctx, unitX, calonX[0].d, calonX[0].p, placed);
+          unplaced.splice(i, 1); siap = true;
+        } else { buangKad(occ, ctx, placed, kadU); occAdd(occ, ctx, x, 1); placed.push(x); }
+      }
+    }
+    baikiMinimum(ctx, occ, placed, shouldStop);
+    for (let i = unplaced.length - 1; i >= 0; i--) {
+      const u = unplaced[i], calon = calonUnit(occ, ctx, u);
+      if (calon.length) { calon.sort((a, b) => a.sc - b.sc); letakUnit(occ, ctx, u, calon[0].d, calon[0].p, placed); unplaced.splice(i, 1); }
+    }
+  }
+  lapor();
+  return { placed, missing: kiraMissing(unplaced), filterIssues: teacherFilterIssues(ctx, placed) };
+}
+function kiraDefisitMinimum(ctx, placed) {
+  const f = ctx.filters;
+  if (!f.minEnabled) return 0;
+  const bebanHari = {};
+  placed.forEach(c => ctx.lmap[c.lessonId].teacherIds.forEach(t => {
+    const k = t + ':' + c.day; bebanHari[k] = (bebanHari[k] || 0) + c.len;
+  }));
+  let jumlah = 0;
+  for (const t of Object.values(ctx.tMap)) {
+    if (!bebanGuru(ctx, t.id)) continue;
+    for (let d = 0; d < ctx.D; d++) {
+      const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
+      if (adaSlot && (bebanHari[t.id + ':' + d] || 0) < f.minDay) jumlah++;
+    }
+  }
+  return jumlah;
+}
+function baikiMinimum(ctx, occ, placed, shouldStop = () => false) {
+  const f = ctx.filters;
+  if (!f.minEnabled) return;
+  const defisit = () => {
+    const bebanHari = {};
+    placed.forEach(c => ctx.lmap[c.lessonId].teacherIds.forEach(t => {
+      const k = t + ':' + c.day; bebanHari[k] = (bebanHari[k] || 0) + c.len;
+    }));
+    let jumlah = 0;
+    for (const t of Object.values(ctx.tMap)) {
+      if (!bebanGuru(ctx, t.id)) continue;
+      for (let d = 0; d < ctx.D; d++) {
+        const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
+        if (adaSlot) jumlah += Math.max(0, f.minDay - (bebanHari[t.id + ':' + d] || 0));
+      }
+    }
+    return { jumlah, bebanHari };
+  };
+  for (let pusingan = 0; pusingan < 80 && !shouldStop(); pusingan++) {
+    const sebelum = defisit();
+    if (!sebelum.jumlah) return;
+    let bergerak = false;
+    for (const t of Object.values(ctx.tMap)) {
+      if (bergerak || !bebanGuru(ctx, t.id)) continue;
+      for (let d = 0; d < ctx.D && !bergerak; d++) {
+        const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
+        if (!adaSlot || (sebelum.bebanHari[t.id + ':' + d] || 0) >= f.minDay) continue;
+        const calonKad = placed.filter(c => !c.locked && !c.bundle && c.day !== d &&
+          ctx.lmap[c.lessonId].teacherIds.includes(t.id) &&
+          (sebelum.bebanHari[t.id + ':' + c.day] || 0) - c.len >= f.minDay);
+        for (const kad of calonKad) {
+          const asal = { day: kad.day, period: kad.period };
+          buangKad(occ, ctx, placed, [kad]);
+          let diletak = false;
+          for (let p = 0; p < ctx.P && !diletak; p++) {
+            if (!bolehLetakUnit(occ, ctx, { lessonId: kad.lessonId, len: kad.len, diff: 0 }, d, p)) continue;
+            const baharu = { lessonId: kad.lessonId, day: d, period: p, len: kad.len, locked: false };
+            occAdd(occ, ctx, baharu, 1); placed.push(baharu);
+            if (defisit().jumlah < sebelum.jumlah) { diletak = true; bergerak = true; }
+            else buangKad(occ, ctx, placed, [baharu]);
+          }
+          if (!diletak) { const kembali = { ...kad, day: asal.day, period: asal.period }; occAdd(occ, ctx, kembali, 1); placed.push(kembali); }
+          if (bergerak) break;
+        }
+      }
+    }
+    if (!bergerak) return;
+  }
 }
 let generating = false;
 let generationStopRequested = false;
@@ -2369,26 +3265,32 @@ async function runGenerate(untilComplete = false) {
   if (generating) return;
   saveTeacherFilters();
   const ctx = buildCtx(0);
-  const inputErrors = filterFeasibilityErrors(ctx);
-  if (inputErrors.length) { $('#tf_error').textContent = inputErrors.join(' '); $('#gmsg').textContent = '✖ Semak nilai penapis: ' + inputErrors.join(' '); return; }
+  const analisis = analisisKebolehlaksanaan(ctx);
+  cadanganTerkini = analisis.cadangan;
+  paparCadangan(analisis);
+  if (analisis.ralatInput.length) { $('#tf_error').textContent = analisis.ralatInput.join(' '); $('#gmsg').textContent = '✖ Semak nilai penapis: ' + analisis.ralatInput.join(' '); return; }
   const lockedIssues = teacherFilterIssues(ctx, DB.cards.filter(c => c.locked), false);
   if (lockedIssues.length) { $('#gmsg').textContent = '✖ Slot dikunci melanggar penapis. Buka kunci atau ubah penapis: ' + lockedIssues.join('; '); return; }
   const _errs = checkData().filter(i => i.lvl === 'err');
-  if (_errs.length && !confirm('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun. Teruskan jana?')) return;
+  if (_errs.length && !analisis.mustahil.length && !confirm('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun. Teruskan jana?')) return;
   const secs = Math.max(2, parseInt($('#g_time').value) || 10);
   const locked = DB.cards.filter(c => c.locked);
+  const bebanKelas = {}; DB.classes.forEach(c => bebanKelas[c.id] = classUnits(c));
+  const bebanBilik = {}; DB.rooms.forEach(r => bebanBilik[r.id] = sumPeriods(DB.lessons.filter(l => l.roomId === r.id)));
   const units = [];
   DB.lessons.forEach(l => {
     const parts = remainingParts(l, locked);
-    const tLoad = l.teacherIds.reduce((a, t) => a + sumPeriods(DB.lessons.filter(x => x.teacherIds.includes(t))), 0);
+    const tLoad = l.teacherIds.reduce((a, t) => a + bebanGuru(ctx, t), 0);
+    const cLoad = l.classIds.reduce((a, c) => a + (bebanKelas[c] || 0), 0);
     const offs = l.teacherIds.reduce((a, t) => a + Object.keys(ctx.tMap[t]?.off || {}).length, 0) + l.classIds.reduce((a, c) => a + Object.keys(ctx.cMap[c]?.off || {}).length, 0);
-    const diff = tLoad / (ctx.D * ctx.P) * 10 + offs * 0.15 + (l.roomId ? 3 : 0) + l.classIds.length * 2 + l.teacherIds.length * 2;
-    // v39 — Pelajaran single (bukan gabungan) dikumpul jadi larian atomik.
+    const diff = tLoad / (ctx.D * ctx.P) * 10 + cLoad / (ctx.D * ctx.P) * 6 + offs * 0.15 +
+      (l.roomId ? 3 + (bebanBilik[l.roomId] || 0) / (ctx.D * ctx.P) * 6 : 0) +
+      l.classIds.length * 2 + l.teacherIds.length * 2 + (l.group ? 3 : 0);
     units.push(...unitUntukLarian(l, parts, diff, ctx));
   });
-  const total = units.reduce((a, u) => a + u.len, 0);
+  const total = units.reduce((a, u) => a + u.len, 0) + locked.reduce((a, c) => a + c.len, 0);
   const bar = $('#gbar'), msg = $('#gmsg'), btn = $('#genBtn');
-  if (!total) { const issues = teacherFilterIssues(ctx, DB.cards); msg.textContent = issues.length ? '⚠ Penapis belum dipenuhi: ' + issues.join('; ') : '✔ Semua waktu telah disusun.'; return; }
+  if (!units.length) { const issues = teacherFilterIssues(ctx, DB.cards); msg.textContent = issues.length ? '⚠ Penapis belum dipenuhi: ' + issues.join('; ') : '✔ Semua waktu telah disusun.'; return; }
   const untilBtn = $('#genUntilBtn'), stopBtn = $('#genStopBtn');
   generating = true; generationStopRequested = false;
   btn.disabled = true; untilBtn.disabled = true; stopBtn.disabled = false;
@@ -2403,51 +3305,74 @@ async function runGenerate(untilComplete = false) {
     }
   });
   const missingOf = cards => DB.lessons.reduce((n, l) => n + remainingParts(l, cards).reduce((a, len) => a + len, 0), 0);
-  let best = { placed: baseline, missing: missingOf(baseline), filterIssues: teacherFilterIssues(ctx, baseline) };
-  // v39 — Skor hasil: waktu belum disusun + isu penapis + 2× penalti larian.
-  // Larian yang berpecah (kad single terasing) lebih buruk daripada larian
-  // yang belum disusun — Naim boleh seret masuk larian yang belum disusun,
-  // tetapi kad bersepah mesti disusun semula satu demi satu.
-  const skorHasil = r => r.missing + r.filterIssues.length + 2 * penaltiLarian(ctx, r.placed);
+  let best = { placed: baseline, missing: missingOf(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
+  const skorHasil = r => r.missing * 1000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
   const elapsed = () => (performance.now() - t0) / 1000;
   const shouldStop = () => generationStopRequested || (!untilComplete && elapsed() >= secs);
-  const showProgress = () => {
-    bar.style.width = (total ? (total - best.missing) / total * 100 : 100) + '%';
-    msg.textContent = `Cubaan ${tries} · terbaik: ${total - best.missing}/${total} waktu · ${elapsed().toFixed(1)} saat${untilComplete ? ' · Tanpa had masa' : ''} · ${best.filterIssues.length} syarat penapis belum dipenuhi`;
+  const batasBawah = analisis.batasBawah === Infinity ? 0 : analisis.batasBawah;
+  const batasIsu = analisis.batasIsu === Infinity ? 0 : analisis.batasIsu;
+  const showProgress = (semasa) => {
+    const peratus = total ? Math.round((total - best.missing) / total * 100) : 100;
+    bar.style.width = peratus + '%';
+    msg.textContent = `🧠 Otak penjana bekerja · cubaan ${tries} · terbaik ${total - best.missing}/${total} waktu (${peratus}%)` +
+      (semasa ? ` · cubaan ini ${semasa.masuk}/${semasa.jumlah}` : '') +
+      ` · ${elapsed().toFixed(1)} saat${untilComplete ? ' · tanpa had masa' : ' / ' + secs + ' saat'}` +
+      ` · ${best.filterIssues.length} syarat penapis belum dipenuhi` +
+      (analisis.mustahil.length ? ` · batas matematik: sekurang-kurangnya ${batasBawah} waktu tidak boleh masuk` : '');
   };
+  const strategiPutaran = [
+    { pool: 14, suhu: 0.35, gugurMaks: 3 }, { pool: 24, suhu: 0.8, gugurMaks: 3 },
+    { pool: 8, suhu: 0.15, gugurMaks: 4 }, { pool: 32, suhu: 1.4, gugurMaks: 2 },
+    { pool: 18, suhu: 0.6, gugurMaks: 5 },
+  ];
   let error = null;
   showProgress();
   try {
-    while ((best.missing > 0 || best.filterIssues.length || penaltiLarian(ctx, best.placed) > 0) && !shouldStop()) {
-      const bestScore = skorHasil(best);
-      // Separuh cubaan membaiki hasil terbaik (lebih pantas), selebihnya bermula semula untuk kepelbagaian.
+    while ((best.missing > batasBawah || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) && !shouldStop()) {
+      const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
+      const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
+      const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),
+        strategi: strategiPutaran[tries % strategiPutaran.length], lns: true,
+        hadMs: tries === 0 ? bakiMs * 0.88 : Math.min(6000, bakiMs * 0.7), batasBawah, batasIsu,
+        onProgress: semasa => showProgress(semasa) };
       let r;
-      if (tries > 0 && best.placed.length > locked.length && Math.random() < 0.8) {
+      if (tries > 0 && best.placed.length > locked.length && rngJana() < 0.75) {
         const sd = repairSeed(ctx, best, locked);
-        r = await attempt(ctx, locked, sd.units, shouldStop, bestScore, sd.keep);
-      } else r = await attempt(ctx, locked, units, shouldStop, bestScore);
+        r = await attempt(ctx, locked, sd.units, shouldStop, bound, sd.keep, opts);
+      } else r = await attempt(ctx, locked, units, shouldStop, bound, [], opts);
       tries++;
       if (r.aborted) { if (tries % 5 === 0) { showProgress(); await new Promise(resolve => setTimeout(resolve, 0)); } continue; }
       r.filterIssues = teacherFilterIssues(ctx, r.placed);
+      r.langgarUniversal = langgarPeraturanUniversal(r.placed, ctx);
+      r.missing = missingOf(r.placed);
       if (skorHasil(r) < skorHasil(best)) { best = r; DB.cards = best.placed; save(); }
       showProgress();
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   } catch (e) { error = e; }
   DB.cards = best.placed; save(); generating = false;
-  // v23 — Sahkan tiada clash masa sebenar selepas jana (penyelesai sudah elak
-  // clash ikut masa sebenar; semakan ini pengesahan akhir).
   const clSelepas = semakClash().filter(c => c.jenis !== 'set');
-  if (clSelepas.length) msg.textContent += ' ⚠ ' + clSelepas.length + ' clash masa sebenar masih ada — tekan "Semak Clash" dalam paparan jadual.';
   btn.disabled = false; untilBtn.disabled = false; stopBtn.disabled = true; stopBtn.textContent = '⏹ Berhenti';
   $('#g_time').disabled = false; document.querySelectorAll('.teacher-filters input[type=checkbox]').forEach(el => el.disabled = false); saveTeacherFilters();
+  paparCadangan(analisis);
+  const peratusAkhir = total ? Math.round((total - best.missing) / total * 100) : 100;
+  bar.style.width = peratusAkhir + '%';
   if (error) msg.textContent = 'Ralat: ' + error.message + '. Hasil terbaik disimpan.';
-  else if (best.missing === 0 && !best.filterIssues.length) {
-    msg.textContent = `✔ Berjaya! Semua waktu disusun dalam ${elapsed().toFixed(1)} saat.`;
+  else if (best.missing === 0 && !best.filterIssues.length && !(best.langgarUniversal && best.langgarUniversal.length)) {
+    msg.textContent = `✔ Berjaya! Semua ${total} waktu disusun mematuhi semua penapis dalam ${elapsed().toFixed(1)} saat (${tries} cubaan).`;
     toast('Jadual berjaya dijana!');
+  } else if (analisis.mustahil.length && best.missing <= batasBawah && best.filterIssues.length <= batasIsu) {
+    msg.textContent = `⚠ Hasil terbaik yang mematuhi penapis disimpan: ${total - best.missing}/${total} waktu (${peratusAkhir}%) dalam ${elapsed().toFixed(1)} saat. ` +
+      `${best.missing} waktu memang tidak boleh masuk selagi penapis ini kekal — lihat penerangan dan cadangan pelonggaran minimum di bawah.` +
+      (best.filterIssues.length ? ` Penapis belum dipenuhi (${best.filterIssues.length}): ` + best.filterIssues.slice(0, 8).join('; ') : '');
   } else {
-    msg.textContent = `${generationStopRequested ? '⏹ Dihentikan' : '⚠ Masa cubaan tamat'} · hasil terbaik disimpan · ${best.missing} waktu belum disusun.${best.filterIssues.length ? ' Penapis belum dipenuhi (' + best.filterIssues.length + '): ' + best.filterIssues.slice(0, 8).join('; ') + (best.filterIssues.length > 8 ? '; …' : '') : ''}`;
+    msg.textContent = `${generationStopRequested ? '⏹ Dihentikan' : '⚠ Masa cubaan tamat'} · hasil terbaik disimpan · ${total - best.missing}/${total} waktu (${peratusAkhir}%) · ${best.missing} waktu belum disusun.` +
+      (best.filterIssues.length ? ' Penapis belum dipenuhi (' + best.filterIssues.length + '): ' + best.filterIssues.slice(0, 8).join('; ') + (best.filterIssues.length > 8 ? '; …' : '') : '') +
+      ' Cuba Jana sehingga siap untuk carian lebih lama.';
   }
+  msg.textContent += ' ' + ringkasanKeselesaan(best.placed, ctx).teks;
+  if (best.langgarUniversal && best.langgarUniversal.length) msg.textContent += ' ⚠ ' + best.langgarUniversal.length + ' peraturan universal belum dipatuhi: ' + best.langgarUniversal.slice(0, 5).map(x => x.teks).join('; ') + (best.langgarUniversal.length > 5 ? '; …' : '') + '.';
+  if (clSelepas.length) msg.textContent += ' ⚠ ' + clSelepas.length + ' clash masa sebenar masih ada — tekan "Semak Clash" dalam paparan jadual.';
 }
 
 function unlockAll() {
@@ -2806,7 +3731,7 @@ function langgarPenapis(c) {
 }
 // v37 — Kesan automatik kad lama yang dipaksa letak (tiada bendera paksa).
 // Kad v34 dipaksa letak SEBELUM v35 wujudkan bendera paksa:true, jadi kad
-// lama yang sudah tersimpan (cth dalam Google Sheet KBA1008 Naim: 107 kad,
+// lama yang sudah tersimpan (cth dalam simpanan awan KBA1008 Naim: 107 kad,
 // 0 kad ada bendera paksa) tidak pernah dibenderakan — tidak berkelip dan
 // tidak muncul dalam amaran Semakan data. Fungsi ini dipanggil dari
 // normalize() (mula app, selepas syncSheet muat state, selepas import) dan
@@ -3449,6 +4374,8 @@ function placeDroppedCard(move, d, p, removeCollisions = false, ignoreCollisions
   }
   else DB.cards.push({ lessonId: move.lessonId, day: d, period: p, len: move.len, locked: false });
   save(); render();
+  const langgarSeret = langgarPeraturanUniversal(DB.cards);
+  if (langgarSeret.length) toast('⚠ Kad diletakkan, tetapi melanggar peraturan universal: ' + langgarSeret.slice(0, 3).map(x => x.teks).join('; '));
   return true;
 }
 function showDropCollisions(move, d, p, collisions) {
@@ -4242,7 +5169,7 @@ function buildFromTabs(tabs, log) {
    | Jenis | ...); tab setiap sekolah diawali KOD_ (cth ABC1234_Subjects);
    tab penempatan guna kod pendek subjek (cth ABC1234_PIPM). App pecahkan
    fail ini ikut kod dan hantar setiap sekolah ke tabnya sendiri dalam
-   Google Sheet. App HANYA membaca melalui Google Sheet.
+   simpanan awan. App HANYA membaca melalui simpanan awan.
    ========================================================= */
 function isFailGabungan(tabs) {
   const sek = tabs['Sekolah'];
@@ -4285,12 +5212,12 @@ function pecahFailGabungan(tabs) {
   return { sekolah: hasil, pengguna };
 }
 /* =========================================================
-   FAIL FORMAT GOOGLE SHEET (v22) — data untuk Google Sheet sahaja.
+   FAIL FORMAT GOOGLE SHEET (v22) — data untuk simpanan awan sahaja.
    Bentuknya BERBEZA dari fail backup/contoh: satu tab setiap sekolah
    (dinamakan kod sekolah), isinya baris [Bahagian, Data (JSON)] — sama
    seperti yang disimpan dalam Sheet. Tab _SEKOLAH = daftar sekolah,
    _PENGGUNA = akaun (hash, bukan kata laluan teks jelas). Fail ini boleh
-   di-import terus dalam Google Sheets (File > Import) ATAU dimuat naik
+   di-import terus dalam simpanan awan (File > Import) ATAU dimuat naik
    melalui app (butang "Muat naik Excel baharu") — app akan pulihkan
    bahagian terus ke tab sekolah masing-masing. Fail backup pengguna
    (format contoh Rendah/Menengah: Subjects/Lessons/tab penempatan)
@@ -4335,6 +5262,7 @@ function applyImport(res, log) {
   const adaRekod = new Set((res.d.relief.rekod || []).map(kunciRekod));
   ((DB.relief && DB.relief.rekod) || []).forEach(r => { if (!adaRekod.has(kunciRekod(r))) { res.d.relief.rekod.push(r); adaRekod.add(kunciRekod(r)); } });
   res.d.settings.teacherFilters = { ...DB.settings.teacherFilters };
+  res.d.settings.peraturanUniversal = JSON.parse(JSON.stringify(DB.settings.peraturanUniversal || []));
   restoreSlotBlocks(res.d, DB.settings.blockOverrides);
   DB = res.d; normalize(); save();
   if (res.placedCount < res.totalPeriods) log(`⚠ ${res.totalPeriods - res.placedCount} waktu belum disusun — tekan "Semak & Jana" untuk lengkapkan secara automatik.`);
@@ -4345,8 +5273,8 @@ let syncing = false;
 async function syncSheet(manual) {
   if (syncing) return;
   const S = DB.settings;
-  if (demoMode || isDemoKod(S.kodSekolah)) { if (manual) toast('Mod contoh — data contoh tidak disegerak ke Google Sheet.'); return; }
-  // v17 — tiada lagi medan URL dalam app; URL Apps Script tetap (DEFAULT_API).
+  if (demoMode || isDemoKod(S.kodSekolah)) { if (manual) toast('Mod contoh — data contoh tidak disegerak ke simpanan awan.'); return; }
+  // v17 — tiada lagi medan URL dalam app; URL pelayan tetap (DEFAULT_API).
   if (manual && $('#g_auto')) {
     S.autoSync = $('#g_auto').checked; S.extraTabs = $('#g_extra').value;
     save();
@@ -4356,10 +5284,10 @@ async function syncSheet(manual) {
   const apiUrl = sheetUrlFor(S.kodSekolah).trim();
   const logEl = manual ? ($('#g_log') || $('#gateLog')) : null, bar = manual ? $('#g_bar') : null;
   const lines = []; const log = m => { lines.push(m); if (logEl) logEl.innerHTML = lines.map(esc).join('<br>'); };
-  if (!/script\.google(usercontent)?\.com\/macros\//.test(apiUrl)) { log('✖ URL Apps Script tidak sah — hubungi admin.'); if (manual) toast('URL Apps Script tidak sah.'); return; }
+  if (!/script\.google(usercontent)?\.com\/macros\//.test(apiUrl)) { log('✖ Sambungan pelayan tidak sah — hubungi admin.'); if (manual) toast('Sambungan pelayan tidak sah.'); return; }
   syncing = true; const btn = manual ? $('#g_btn') : null; if (btn) { btn.disabled = true; btn.textContent = '⏳ Memuatkan...'; }
   try {
-    log('⏳ Menghubungi Apps Script (' + S.kodSekolah + ') ...'); if (bar) bar.style.width = '30%';
+    log('⏳ Menghubungi pelayan (' + S.kodSekolah + ') ...'); if (bar) bar.style.width = '30%';
     const r = await fetch(apiUrl + (apiUrl.includes('?') ? '&' : '?') + 'kod=' + encodeURIComponent(S.kodSekolah) + authParams() + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
@@ -4371,18 +5299,18 @@ async function syncSheet(manual) {
         if (manual) toast('Kod sekolah belum berdaftar — daftar di bawah.');
         return;
       }
-      throw new Error(j.error || 'Apps Script ralat');
+      throw new Error(j.error || 'pelayan ralat');
     }
     // v42 — Sesi Kekal: perubahan tempatan belum disegerak (cth selepas log
     // masuk semula) dihantar dahulu — jangan tulis ganti DB tempatan dengan
     // salinan Sheet yang lebih lama. Jika hantaran gagal, kekalkan DB tempatan.
     if (adaPerubahanBelumSync(S.kodSekolah)) {
-      log('• Perubahan tempatan belum disegerak — menghantar ke Google Sheet dahulu ...');
+      log('• Perubahan tempatan belum disegerak — menghantar ke simpanan awan dahulu ...');
       const okHantar = await pushToSheet(true);
       if (!okHantar) {
         log('✖ Hantaran gagal — data tempatan dikekalkan. Semak internet dan cuba lagi.');
         if (manual) toast('Data tempatan belum sempat disegerak — dikekalkan. Cuba lagi sebentar lagi.');
-        else toast('Segerak Google Sheet gagal — memaparkan data tersimpan.');
+        else toast('Segerak simpanan awan gagal — memaparkan data tersimpan.');
         return;
       }
       log('✓ Perubahan tempatan dihantar — data tempatan dikekalkan.');
@@ -4396,7 +5324,7 @@ async function syncSheet(manual) {
       Object.assign(saved.settings, { autoSync: S.autoSync, extraTabs: S.extraTabs, kodSekolah: j.kod, namaSekolah: j.nama, jenisSekolah: j.jenis });
       suppressPush = true; DB = saved; normalize(); save(); suppressPush = false;
       simpanCapKotor(S.kodSekolah);
-      log('✓ Data ' + (j.nama || j.kod) + ' dimuat dari Google Sheet.'); if (bar) bar.style.width = '100%';
+      log('✓ Data ' + (j.nama || j.kod) + ' dimuat dari simpanan awan.'); if (bar) bar.style.width = '100%';
       if (manual) setTimeout(() => go('view'), 900); else go(current === 'home' ? 'view' : current);
       return;
     }
@@ -4408,7 +5336,7 @@ async function syncSheet(manual) {
     if (manual) setTimeout(() => go('view'), 900); else go(current === 'home' ? 'view' : current);
   } catch (e) {
     log('✖ Gagal: ' + e.message + '. Pastikan sheet dikongsi "Sesiapa yang mempunyai pautan" dan ada internet.');
-    if (!manual) toast('Segerak Google Sheet gagal — memaparkan data tersimpan.');
+    if (!manual) toast('Segerak simpanan awan gagal — memaparkan data tersimpan.');
   } finally {
     syncing = false; if (btn) { btn.disabled = false; btn.textContent = '⚡ Muat & bina jadual'; }
   }
@@ -4465,20 +5393,20 @@ async function readXlsxTabs(file, onProgress) {
   }
   return tabs;
 }
-// Hantar arahan tulis ke Apps Script (doPost). text/plain = tiada preflight CORS.
+// Hantar arahan tulis ke pelayan (doPost). text/plain = tiada preflight CORS.
 // v13 — Semua tulis berskop kod sekolah. Kunci: kata laluan admin (pemilik
 // Sheet) ATAU PIN sekolah (backend terima kedua-duanya). keyOverride untuk
 // pendaftaran (kata laluan admin ditaip dalam borang daftar).
 async function sheetPost(body, keyOverride) {
-  if (demoMode) throw new Error('Mod contoh — tidak disimpan ke Google Sheet.');
+  if (demoMode) throw new Error('Mod contoh — tidak disimpan ke simpanan awan.');
   const kod = normKod(body.kod || DB.settings.kodSekolah);
   if (!kod) throw new Error('Kod sekolah tiada — buka jadual sekolah dahulu.');
   const url = sheetUrlFor(kod).trim();
-  if (!/script\.google\.com\/macros\//.test(url)) throw new Error('Perlukan URL Apps Script (/exec), bukan pautan Google Sheet biasa.');
+  if (!/script\.google\.com\/macros\//.test(url)) throw new Error('Perlukan sambungan pelayan, bukan pautan simpanan awan biasa.');
   const key = keyOverride || $('#g_key')?.value || schoolPin() || adminKey();
   if (!key) throw new Error('Sila isi kata laluan admin atau PIN sekolah.');
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, kod, key, ...authBody() }), redirect: 'follow' });
-  let j; try { j = await r.json(); } catch (e) { throw new Error('Jawapan Apps Script tidak sah. Pastikan Code.gs terkini sudah di-Deploy (New version).'); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('Jawapan pelayan tidak sah. Pastikan kod pelayan terkini sudah diterbitkan.'); }
   if (perluLogin(j)) throw new Error('Sesi tamat — sila log masuk semula.');
   if (!j.ok) throw new Error(j.error || 'Gagal.'); return j;
 }
@@ -4493,7 +5421,7 @@ async function daftarSekolah() {
   const key = $('#regKey').value.trim();
   const logEl = $('#regLog');
   if (!kod || !nama || !/^\d{4,8}$/.test(pin) || !key) { if (logEl) logEl.textContent = '✖ Lengkapkan semua medan — PIN 4-8 digit, kata laluan admin diperlukan.'; return; }
-  if (isDemoKod(kod)) { if (logEl) logEl.textContent = '✖ Kod ' + kod + ' ialah kod contoh terbina dalam app — tidak boleh didaftar dalam Google Sheet.'; return; }
+  if (isDemoKod(kod)) { if (logEl) logEl.textContent = '✖ Kod ' + kod + ' ialah kod contoh terbina dalam app — tidak boleh didaftar dalam simpanan awan.'; return; }
   try {
     if (logEl) logEl.textContent = '⏳ Mendaftarkan ' + kod + ' ...';
     const j = await sheetPost({ action: 'register', kod, nama, jenis, pin }, key);
@@ -4518,7 +5446,7 @@ async function bukaSekolah() {
     await syncSheet(true);
   } finally { suppressPush = false; }
 }
-// v18 — Daftar / log masuk. Akaun disimpan dalam Google Sheet (tab _PENGGUNA).
+// v18 — Daftar / log masuk. Akaun disimpan dalam simpanan awan (tab _PENGGUNA).
 async function authPost(body) {
   const r = await fetch(DEFAULT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Gagal.'); return j;
@@ -4596,7 +5524,7 @@ async function migrasiSekolah() {
   if (!DB.settings.kodSekolah) return log('✖ Buka jadual sekolah dahulu.');
   if (demoMode) return log('✖ Mod contoh — migrasi tidak tersedia dalam jadual contoh.');
   if (!isMaster()) return log('✖ Migrasi hanya untuk Master Admin.');
-  if (!confirm('Salin SEMUA tab lama (gaya v11/v12) dalam Google Sheet ini ke dalam tab sekolah ' + DB.settings.kodSekolah + '? Tab lama TIDAK dipadam.')) return;
+  if (!confirm('Salin SEMUA tab lama (gaya v11/v12) dalam simpanan awan ini ke dalam tab sekolah ' + DB.settings.kodSekolah + '? Tab lama TIDAK dipadam.')) return;
   try { log('⏳ Memigrasi tab lama ...'); const j = await sheetPost({ action: 'migrate' }); log('✓ ' + j.bahagian.length + ' tab lama disalin: ' + j.bahagian.join(', ')); toast('Migrasi selesai — tekan Muat & bina jadual.'); }
   catch (e) { log('✖ ' + e.message); }
 }
@@ -4605,17 +5533,17 @@ async function downloadSheetXlsx() {
   // v13 — muat turun bahagian sekolah ini sahaja (fail=1: tabs, bukan state).
   const kod = normKod(DB.settings.kodSekolah);
   if (!kod) return log('✖ Buka jadual sekolah dahulu.');
-  if (demoMode) return log('✖ Mod contoh — muat turun dari Google Sheet tidak tersedia untuk jadual contoh.');
+  if (demoMode) return log('✖ Mod contoh — muat turun dari simpanan awan tidak tersedia untuk jadual contoh.');
   const url = sheetUrlFor(kod).trim();
-  if (!/script\.google\.com\/macros\//.test(url)) return log('✖ Perlukan URL Apps Script (/exec).');
+  if (!/script\.google\.com\/macros\//.test(url)) return log('✖ Perlukan sambungan pelayan.');
   try {
-    log('⏳ Memuat turun data ' + kod + ' dari Google Sheet ...');
+    log('⏳ Memuat turun data ' + kod + ' dari simpanan awan ...');
     if (!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'kod=' + encodeURIComponent(kod) + '&fail=1' + authParams() + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
-    const j = await r.json(); if (perluLogin(j)) return; if (!j.ok) throw new Error(j.error || 'Apps Script ralat');
+    const j = await r.json(); if (perluLogin(j)) return; if (!j.ok) throw new Error(j.error || 'pelayan ralat');
     const wb = XLSX.utils.book_new();
     Object.keys(j.tabs).forEach(n => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(j.tabs[n].length ? j.tabs[n] : [['']]), n.slice(0, 31)));
-    if (!wb.SheetNames.length) throw new Error('Google Sheet kosong untuk sekolah ini.');
+    if (!wb.SheetNames.length) throw new Error('simpanan awan kosong untuk sekolah ini.');
     XLSX.writeFile(wb, (kod + '-jadual').replace(/[^\w\- ]+/g, '_') + '.xlsx');
     log('✓ Fail Excel dimuat turun.');
   } catch (e) { log('✖ ' + e.message); }
@@ -4624,13 +5552,13 @@ async function clearSheetData() {
   const log = m => { const el = $('#s_log'); if (el) el.textContent = m; };
   // v13 — kosongkan data SEKOLAH INI sahaja; sekolah lain tidak terjejas.
   if (!DB.settings.kodSekolah) return log('✖ Buka jadual sekolah dahulu.');
-  if (demoMode) return log('✖ Mod contoh — tiada data contoh dalam Google Sheet untuk dikosongkan.');
-  if (!confirm('Kosongkan data sekolah ' + DB.settings.kodSekolah + ' sahaja dalam Google Sheet? Sekolah lain tidak terjejas. Tindakan ini tidak boleh diundur.')) return;
+  if (demoMode) return log('✖ Mod contoh — tiada data contoh dalam simpanan awan untuk dikosongkan.');
+  if (!confirm('Kosongkan data sekolah ' + DB.settings.kodSekolah + ' sahaja dalam simpanan awan? Sekolah lain tidak terjejas. Tindakan ini tidak boleh diundur.')) return;
   try { log('⏳ Mengosongkan data ' + DB.settings.kodSekolah + ' ...'); const j = await sheetPost({ action: 'clear' }); log('✓ Data ' + j.kod + ' dikosongkan.'); toast('Data sekolah dikosongkan.'); }
   catch (e) { log('✖ ' + e.message); }
 }
 let uploadingSheet = false;
-// Hantar satu set bahagian (satu sekolah) ke Google Sheet — satu bahagian
+// Hantar satu set bahagian (satu sekolah) ke simpanan awan — satu bahagian
 // setiap panggilan (v11). base/span = julat bar kemajuan untuk set ini.
 async function hantarBahagianKeSheet(tabsMap, kod, log, setBar, t0, base, span) {
   const names = Object.keys(tabsMap);
@@ -4661,7 +5589,7 @@ async function muatNaikFailGabungan(tabs, file, log, setBar, t0) {
   // (cth KBA1008 + KEA5023) sekali gus. Sekatan demo v20 dibuang.
   const senarai = gb.sekolah.map(x => x.kod + ' (' + x.nama + ')').join(' + ');
   const adaAkaun = gb.pengguna ? gb.pengguna.length + ' akaun pengguna' : 'tiada akaun';
-  if (!confirm('Gantikan data sekolah ' + senarai + ' dalam Google Sheet dengan fail ' + file.name + '? ' + adaAkaun + ' akan di-seed ke dalam Sheet. Sekolah lain tidak terjejas.')) return;
+  if (!confirm('Gantikan data sekolah ' + senarai + ' dalam simpanan awan dengan fail ' + file.name + '? ' + adaAkaun + ' akan di-seed ke dalam Sheet. Sekolah lain tidak terjejas.')) return;
   const totalBahagian = gb.sekolah.reduce((a, x) => a + Object.keys(x.tabs).length, 0);
   log('⏳ Fail gabungan: ' + gb.sekolah.length + ' sekolah · ' + totalBahagian + ' bahagian · ' + adaAkaun + ' — mula menghantar ...');
   const dbLama = DB; let bahagian = 0;
@@ -4689,7 +5617,7 @@ async function muatNaikFailGabungan(tabs, file, log, setBar, t0) {
     schedulePush();
     setBar(100);
     log('✓ Siap — ' + bahagian + ' bahagian · ' + gb.sekolah.length + ' sekolah contoh' + (gb.pengguna ? ' · akaun di-seed' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's.');
-    toast('Fail gabungan dimasukkan ke Google Sheet.');
+    toast('Fail gabungan dimasukkan ke simpanan awan.');
     setTimeout(() => go('view'), 900);
   } catch (e) { DB = dbLama; normalize(); throw e; } finally { suppressPush = false; }
 }
@@ -4705,11 +5633,11 @@ async function semakSenaraiTab() {
     const label = { sekolah: '🏫 sekolah', daftar: '📋 daftar', pengguna: '👤 akaun', lain: '⚠ lain' };
     el.innerHTML = '<b>' + tabs.length + ' tab keseluruhan · ' + bilSekolah + ' tab sekolah (satu setiap sekolah)</b><br>' +
       tabs.map(t => esc(t.nama) + ' — ' + (label[t.jenis] || t.jenis) + ' · ' + t.baris + ' baris').join('<br>') +
-      (lain.length ? '<br><span>Tab "lain" di atas bukan data sekolah (cth tab lama v11/v12) — boleh dipadam manual dalam Google Sheets selepas sahkan data sudah dalam tab sekolah.</span>' : '');
+      (lain.length ? '<br><span>Tab "lain" di atas bukan data sekolah (cth tab lama v11/v12) — boleh dipadam manual dalam simpanan awan selepas sahkan data sudah dalam tab sekolah.</span>' : '');
   } catch (e) { el.textContent = '✖ ' + e.message; }
 }
 async function muatNaikFailFormatSheet(tabs, file, log, setBar, t0) {
-  if (!isMaster()) throw new Error('Fail format Google Sheet hanya boleh dimuat naik oleh Master Admin.');
+  if (!isMaster()) throw new Error('Fail format simpanan awan hanya boleh dimuat naik oleh Master Admin.');
   const sekolah = [];
   Object.keys(tabs).forEach(n => {
     const r = tabs[n];
@@ -4721,11 +5649,11 @@ async function muatNaikFailFormatSheet(tabs, file, log, setBar, t0) {
     if (!peta['Sekolah'] && !peta['Subjects']) return; // bukan tab sekolah yang sah
     sekolah.push({ kod, tabs: peta });
   });
-  if (!sekolah.length) throw new Error('Fail format Google Sheet tiada tab sekolah — semak tab (kod sekolah) dalam fail.');
+  if (!sekolah.length) throw new Error('Fail format simpanan awan tiada tab sekolah — semak tab (kod sekolah) dalam fail.');
   const adaAkaun = tabs['_PENGGUNA'] && tabs['_PENGGUNA'].length > 1;
   const senarai = sekolah.map(x => x.kod).join(' + ');
-  if (!confirm('Pulihkan data sekolah ' + senarai + ' dalam Google Sheet dari fail format Sheet ' + file.name + '?' + (adaAkaun ? ' Akaun pengguna dalam tab _PENGGUNA juga akan dipulihkan.' : '') + ' Sekolah lain tidak terjejas.')) return;
-  log('⏳ Fail format Google Sheet: ' + sekolah.length + ' sekolah' + (adaAkaun ? ' + akaun pengguna' : '') + ' — mula memulihkan ...');
+  if (!confirm('Pulihkan data sekolah ' + senarai + ' dalam simpanan awan dari fail format Sheet ' + file.name + '?' + (adaAkaun ? ' Akaun pengguna dalam tab _PENGGUNA juga akan dipulihkan.' : '') + ' Sekolah lain tidak terjejas.')) return;
+  log('⏳ Fail format simpanan awan: ' + sekolah.length + ' sekolah' + (adaAkaun ? ' + akaun pengguna' : '') + ' — mula memulihkan ...');
   const dbLama = DB; let bahagian = 0;
   suppressPush = true;
   try {
@@ -4752,7 +5680,7 @@ async function muatNaikFailFormatSheet(tabs, file, log, setBar, t0) {
     schedulePush();
     setBar(100);
     log('✓ Siap — ' + bahagian + ' bahagian · ' + sekolah.length + ' sekolah' + (adaAkaun ? ' · akaun dipulihkan' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's.');
-    toast('Fail format Google Sheet dipulihkan.');
+    toast('Fail format simpanan awan dipulihkan.');
     setTimeout(() => go('view'), 900);
   } catch (e) { DB = dbLama; normalize(); throw e; } finally { suppressPush = false; }
 }
@@ -4761,11 +5689,11 @@ async function uploadXlsxToSheet(file) {
   const log = m => { if (logEl) logEl.textContent = m; };
   const setBar = p => { if (barEl) barEl.style.width = Math.max(0, Math.min(100, p)) + '%'; };
   if (uploadingSheet) return log('⏳ Muat naik sedang berjalan — sila tunggu sehingga selesai.');
-  if (demoMode) return log('✖ Mod contoh — keluar dari contoh dahulu untuk muat naik ke Google Sheet.');
+  if (demoMode) return log('✖ Mod contoh — keluar dari contoh dahulu untuk muat naik ke simpanan awan.');
   uploadingSheet = true; const t0 = Date.now();
   try {
     // v11 — Punca lag #2 & #3: kod lama hantar SEMUA tab dalam SATU POST gergasi
-    // (JSON.stringify berjuta sel di thread utama, tiada kemajuan, Apps Script pula
+    // (JSON.stringify berjuta sel di thread utama, tiada kemajuan, pelayan pula
     // mesti tulis semua sekali dalam satu execution 6 minit). Sekarang: satu bahagian
     // setiap panggilan, ada bar kemajuan + anggaran masa, dan UI sempat dikemas kini.
     log('⏳ Membaca ' + file.name + ' ...'); setBar(2);
@@ -4774,7 +5702,7 @@ async function uploadXlsxToSheet(file) {
     if (!names.length) throw new Error('Fail Excel kosong.');
     // v20 — Fail gabungan: SATU fail untuk kedua-dua sekolah contoh + akaun.
     if (isFailGabungan(tabs)) return await muatNaikFailGabungan(tabs, file, log, setBar, t0);
-    // v22 — Fail format Google Sheet (satu tab setiap sekolah, [Bahagian, JSON]).
+    // v22 — Fail format simpanan awan (satu tab setiap sekolah, [Bahagian, JSON]).
     if (isFailFormatSheet(tabs)) return await muatNaikFailFormatSheet(tabs, file, log, setBar, t0);
     // v13 — kod sekolah tujuan diambil dari tab Sekolah fail (jika ada); jika
     // tiada, guna sekolah yang sedang dibuka. Sekolah lain tidak terjejas.
@@ -4783,13 +5711,13 @@ async function uploadXlsxToSheet(file) {
     if (tSekUp) tSekUp.rows.forEach(r => { if (tSekUp.get(r, 'Medan') === 'Kod Sekolah') kodUp = normKod(tSekUp.get(r, 'Nilai')); });
     const upKod = kodUp || DB.settings.kodSekolah;
     if (!upKod) throw new Error('Kod sekolah tiada — fail mesti ada tab Sekolah, atau buka jadual sekolah dahulu.');
-    if (!confirm('Gantikan data sekolah ' + upKod + ' dalam Google Sheet dengan fail ' + file.name + '? Sekolah lain tidak terjejas.')) return;
+    if (!confirm('Gantikan data sekolah ' + upKod + ' dalam simpanan awan dengan fail ' + file.name + '? Sekolah lain tidak terjejas.')) return;
     const totalRows = names.reduce((a, n) => a + tabs[n].length, 0);
     const jsonKB = Math.round(JSON.stringify(tabs).length / 1024);
     log('⏳ ' + names.length + ' tab · ' + totalRows + ' baris sebenar · ' + jsonKB + ' KB — mula menghantar satu bahagian demi satu bahagian ke ' + upKod + ' ...');
     const j = { bahagian: await hantarBahagianKeSheet(tabs, upKod, log, setBar, t0, 25, 70) };
-    log('✓ ' + j.bahagian + ' bahagian dimasukkan ke Google Sheet. Membina jadual daripada data yang baru dimuat naik ...');
-    toast('Excel dimasukkan ke Google Sheet.');
+    log('✓ ' + j.bahagian + ' bahagian dimasukkan ke simpanan awan. Membina jadual daripada data yang baru dimuat naik ...');
+    toast('Excel dimasukkan ke simpanan awan.');
     // v11 — Punca lag #4: kod lama panggil syncSheet(true) selepas upload, iaitu
     // muat turun semula SEMUA tab dari Sheet + bina semula (kerja berganda).
     // Bina terus daripada tab yang sudah dibaca di atas — tiada muat turun kedua.
@@ -4829,7 +5757,7 @@ async function importXlsxFile(file) {
     let tabsPakai = tabs;
     if (isFailGabungan(tabs)) {
       // v20 — Fail gabungan dimuat tempatan: buka sekolah yang sedang dibuka
-      // (atau sekolah pertama). Untuk kedua-dua sekolah, guna "Muat naik ke Google Sheet".
+      // (atau sekolah pertama). Untuk kedua-dua sekolah, guna "Muat naik ke simpanan awan".
       const gb = pecahFailGabungan(tabs);
       const sasaran = gb.sekolah.find(x => x.kod === DB.settings.kodSekolah) || gb.sekolah[0];
       log('ℹ Fail gabungan — memuat ' + sasaran.kod + ' (' + sasaran.nama + ') secara tempatan.');
@@ -4842,8 +5770,8 @@ async function importXlsxFile(file) {
         const r = tabs[n];
         return r && r.length && String(r[0][0] || '').trim().toUpperCase() === 'BAHAGIAN';
       });
-      if (!namaTab) throw new Error('Fail format Google Sheet tiada tab sekolah.');
-      log('ℹ Fail format Google Sheet — memuat ' + namaTab + ' secara tempatan.');
+      if (!namaTab) throw new Error('Fail format simpanan awan tiada tab sekolah.');
+      log('ℹ Fail format simpanan awan — memuat ' + namaTab + ' secara tempatan.');
       tabsPakai = bahagianDariTabSheet(tabs[namaTab]);
     }
     const res = buildFromTabs(tabsPakai, log);
@@ -4963,19 +5891,261 @@ async function reliefUploadFail(input) {
     // Hurai dahulu; hanya ganti data lama selepas berjaya sepenuhnya.
     const data = ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(buf)));
     if (!data.guru.length || !data.kelas.length) throw new Error('Fail jadual ini tiada guru atau slot mengajar yang boleh dibaca.');
+    if (!data.kadAsal || !data.kadAsal.length) throw new Error('Kad jadual asal tidak dapat dibaca dari fail ini.');
+    const ring = data.ringkasan || {};
+    const sah = confirm(
+      'Upload fail jadual ' + (data.sekolah || f.name) + (data.tahun ? ' · Sesi ' + data.tahun : '') + '?\n\n' +
+      (ring.guru ?? data.guru.length) + ' guru · ' + (ring.kelas ?? (data.kelasSenarai || []).length) + ' kelas · ' +
+      (ring.subjek ?? (data.subjekSenarai || []).length) + ' subjek · ' + (ring.bilik ?? (data.bilikSenarai || []).length) + ' bilik khas · ' +
+      (ring.kad ?? data.kadAsal.length) + ' kad · ' + (ring.slot ?? data.kelas.length) + ' slot\n\n' +
+      'Susunan jadual semasa app ini akan diganti TEPAT seperti susunan asal fail ini, kad demi kad, tanpa sebarang kad diubah. ' +
+      'Jika susunan semasa sudah berterabur selepas Jana, upload ini memulihkannya kepada asal.\n\nTeruskan?');
+    if (!sah) { tunjuk('Upload dibatalkan — data lama tidak berubah.'); return; }
     reliefMuatFail();
     _reliefFailData = data;
     _reliefFailMeta = { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') };
     if (_reliefFailState) _reliefFailState.draft = null;
     reliefSimpanFailData(); reliefSimpanFailState();
     try { localStorage.setItem(reliefSumberKey(), 'failjadual'); } catch (e) {}
+    // Bina/pulihkan jadual utama app tepat seperti asal fail.
+    DB = binaDBDariFailJadual(data);
     DB.relief.sumber = 'failjadual'; reliefSlotAktif = null; _jadualPratonton = [];
-    save(); render();
-    toast('✅ Fail jadual dimuatkan: ' + (data.sekolah || f.name));
+    normalize(); save(); render();
+    toast('✅ Susunan asal dipulihkan: ' + (data.sekolah || f.name) + ' — ' +
+      DB.teachers.length + ' guru · ' + DB.classes.length + ' kelas · ' + DB.cards.length + ' kad pada kedudukan asal.');
   } catch (err) {
-    const mesej = '❌ ' + (err && err.message ? err.message : err) + ' Data relief lama tidak diubah.';
+    const mesej = '❌ ' + (err && err.message ? err.message : err) + ' Data lama tidak diubah.';
     tunjuk(mesej, 'ralat'); toast(mesej);
   }
+}
+// Bina DB jadual utama daripada data fail jadual: guru, kelas, subjek,
+// bilik khas, pelajaran dan kad pada hari/waktu/tempoh tepat asal.
+// Tiada solver, tiada kad dialih. Kad tidak dikunci secara lalai supaya
+// pengguna boleh ubah/Jana selepas itu; upload semula fail asal
+// memulihkan susunan asal tepat.
+function binaDBDariFailJadual(data) {
+  const lama = DB;
+  const db = blank();
+  const S = db.settings;
+  // Kekalkan tetapan pengguna yang tidak berkaitan kandungan jadual.
+  S.kodSekolah = lama.settings.kodSekolah || '';
+  S.teacherFilters = { ...defaultTeacherFilters(), ...(lama.settings.teacherFilters || {}) };
+  S.cetakan = { ...S.cetakan, ...(lama.settings.cetakan || {}) };
+  S.kepalaSurat = { ...S.kepalaSurat, ...(lama.settings.kepalaSurat || {}) };
+  S.mingguSekolah = lama.settings.mingguSekolah || 'auto';
+  S.autoSync = lama.settings.autoSync !== false;
+  db.relief = { freeze: [], status: {}, rekod: [], draft: null, sumber: 'semasa', ...(lama.relief || {}) };
+  S.school = data.sekolah || '';
+  S.namaSekolah = data.sekolah || '';
+  S.year = data.tahun || S.year;
+  S.cetakan.namaSekolah = data.sekolah || S.cetakan.namaSekolah || '';
+  if (data.alamat) S.cetakan.alamat = data.alamat;
+  if (data.tahun) S.cetakan.tahun = data.tahun;
+  const namaHari = h => { const x = String(h || '').toLowerCase(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
+  S.days = (data.hari && data.hari.length ? data.hari : ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis']).map(namaHari);
+  const waktuMaks = Math.max(1, ...Object.keys(data.masa || {}).map(Number),
+    ...(data.kadAsal || []).map(k => k.waktu + k.tempoh - 1));
+  S.periods = Math.min(20, waktuMaks);
+  S.times = [];
+  for (let w = 1; w <= S.periods; w++) {
+    const m = (data.masa || {})[w];
+    if (m && m.mula && m.tamat) S.times.push({ s: m.mula, e: m.tamat });
+    else { const l = S.times[S.times.length - 1]; S.times.push(defaultTimes(2, l ? l.e : '07:30')[0]); }
+  }
+  // Jurang masa antara waktu (cth label KARAKTER) jadi breaks supaya kad
+  // tidak merentasi jurang itu bila dijana semula.
+  const jurang = times => {
+    const out = [];
+    for (let i = 0; i + 1 < times.length; i++) if (times[i].e < times[i + 1].s) out.push(i);
+    return out;
+  };
+  S.breaks = jurang(S.times);
+  S.rehatSlots = [];
+  S.labelJadualAsal = data.labelJadual || [];
+  S.penapisAsal = analisisPenapisAsal(data);
+  // Peraturan hubungan kad asal fail masuk penapis universal automatik;
+  // upload semula fail asal memulihkan peraturan asal fail itu.
+  S.peraturanUniversal = (data.hubunganKad || []).map((h, i) => ({
+    id: 'pu-fail-' + i, jenis: h.jenis,
+    subjekA: h.subjekIdx && h.subjekIdx.length ? 's' + h.subjekIdx[0] : '',
+    subjekB: h.subjekIdx && h.subjekIdx.length > 1 ? 's' + h.subjekIdx[1] : '',
+    kelasIds: (h.kelasIdx || []).map(k => 'k' + k),
+    param: h.param || 2, hidup: !!(h.subjekIdx && h.subjekIdx.length),
+    sumber: 'fail',
+    nota: h.subjekIdx && h.subjekIdx.length
+      ? 'Diimport automatik dari fail jadual asal.'
+      : 'Diimport dari fail jadual asal, tetapi subjek peraturan ini tidak dinyatakan dalam fail — pilih subjek melalui Ubah untuk hidupkannya.'
+  }));
+  // Set masa ikut kelas: kelas berkongsi masaKelas yang sama = satu set.
+  const setIkutTandatangan = new Map();
+  const setUntuk = namaKelas => {
+    const mk = data.masaKelas && data.masaKelas[namaKelas];
+    if (!mk || !Object.keys(mk).length) return '';
+    const tandatangan = JSON.stringify(mk);
+    if (setIkutTandatangan.has(tandatangan)) return setIkutTandatangan.get(tandatangan);
+    if (setIkutTandatangan.size >= 9) return '';
+    const namaSet = 'Set ' + (setIkutTandatangan.size + 2);
+    const periods = Math.min(20, Math.max(...Object.keys(mk).map(Number)));
+    const times = [];
+    for (let w = 1; w <= periods; w++) {
+      const m = mk[w];
+      if (m && m.mula && m.tamat) times.push({ s: m.mula, e: m.tamat });
+      else { const l = times[times.length - 1] || S.times[w - 1]; times.push(l ? { s: l.s, e: l.e } : defaultTimes(2, '07:30')[0]); }
+    }
+    db.settings.setWaktu.push({ nama: namaSet, periods, times, breaks: jurang(times), rehatSlots: [] });
+    setIkutTandatangan.set(tandatangan, namaSet);
+    return namaSet;
+  };
+  S.setWaktu = [{ nama: 'Waktu Utama', periods: S.periods, times: S.times, breaks: S.breaks.slice(), rehatSlots: [] }];
+  db.teachers = (data.guru || []).map((g, i) => ({ id: 'g' + i, name: g.nama, short: g.singkat, off: {}, color: PALETTE[i % PALETTE.length], tel: '' }));
+  const idGuru = {}; db.teachers.forEach(t => idGuru[t.short] = t.id);
+  db.subjects = (data.subjekSenarai || []).map((x, i) => ({ id: 's' + i, name: x.nama, short: x.singkat, off: {}, color: PALETTE[i % PALETTE.length] }));
+  const idSubjek = {};
+  db.subjects.forEach(x => { if (!idSubjek[x.short]) idSubjek[x.short] = x.id; });
+  db.rooms = (data.bilikSenarai || []).map((n, i) => ({ id: 'b' + i, name: n, short: n, off: {} }));
+  const idBilik = {}; db.rooms.forEach(r => idBilik[r.name] = r.id);
+  db.classes = (data.kelasSenarai || []).map((n, i) => {
+    const kumpulan = [...new Set(((data.kumpulanKelas || {})[n] || []).filter(Boolean))];
+    return { id: 'k' + i, name: n, short: n, off: {},
+      guruKelas: (data.guruKelas && data.guruKelas[n]) || '',
+      groupSets: kumpulan.length > 1 ? kumpulan.join(', ') : '',
+      setWaktu: setUntuk(n) };
+  });
+  const idKelas = {}; db.classes.forEach(c => idKelas[c.name] = c.id);
+  const idPelajaran = {};
+  db.lessons = [];
+  (data.pelajaranAsal || []).forEach((pl, i) => {
+    if (!pl.bilKad) return;
+    const kumpulanNama = [...new Set((pl.kumpulan || []).map(x => x.nama).filter(Boolean))];
+    const pelajaran = {
+      id: 'p' + i,
+      classIds: pl.kelas.map(n => idKelas[n]).filter(Boolean),
+      teacherIds: pl.guru.map(g => idGuru[g]).filter(Boolean),
+      subjectId: idSubjek[pl.subjek] || (db.subjects[0] && db.subjects[0].id) || '',
+      roomId: pl.bilik ? (idBilik[pl.bilik] || '') : '',
+      group: kumpulanNama.length === 1 ? kumpulanNama[0] : '',
+      len: pl.tempohKad, perWeek: pl.bilKad * pl.tempohKad,
+      minBlok: Math.min(4, pl.tempohKad), maxBlok: Math.min(4, pl.tempohKad), single: false
+    };
+    idPelajaran[i] = pelajaran.id;
+    db.lessons.push(pelajaran);
+  });
+  const indeksHari = {};
+  S.days.forEach((h, i) => indeksHari[h.toUpperCase()] = i);
+  db.cards = (data.kadAsal || []).filter(k => idPelajaran[k.pelajaran] && indeksHari[String(k.hari).toUpperCase()] != null)
+    .map(k => ({ lessonId: idPelajaran[k.pelajaran], day: indeksHari[String(k.hari).toUpperCase()],
+      period: k.waktu - 1, len: k.tempoh, locked: false, asal: true }));
+  return db;
+}
+
+// Analisis penapis setara susunan asal: dikira daripada kad asal
+// sebenar dalam fail jadual. Fail tidak mendedahkan tetapan penapis
+// penjana asal secara eksplisit yang dapat disahkan, jadi nilai ini
+// ialah had yang susunan asal benar-benar patuhi — bukan dakwaan
+// tetapan asal fail. Nilai disahkan programatik terhadap susunan asal.
+function analisisPenapisAsal(data) {
+  const kad = (data && data.kadAsal) || [];
+  if (!kad.length) return null;
+  const hariSenarai = data.hari || [];
+  const guruHari = new Map(); // singkat|hari -> {sibuk:Set, kad:[]}
+  const bebanGuru = {};
+  kad.forEach(k => {
+    (k.guru || []).forEach(g => {
+      const kunci = g + '|' + k.hari;
+      if (!guruHari.has(kunci)) guruHari.set(kunci, { sibuk: new Set(), kad: [] });
+      const rekod = guruHari.get(kunci);
+      for (let w = k.waktu; w < k.waktu + k.tempoh; w++) rekod.sibuk.add(w);
+      rekod.kad.push(k);
+      bebanGuru[g] = (bebanGuru[g] || 0) + k.tempoh;
+    });
+  });
+  const guruAda = new Set(Object.keys(bebanGuru));
+  let maksSehari = 0, minSehari = Infinity, maksBerturut = 0;
+  const bebanHarian = [];
+  for (const g of guruAda) {
+    for (const hari of hariSenarai) {
+      const rekod = guruHari.get(g + '|' + hari);
+      const beban = rekod ? rekod.sibuk.size : 0;
+      bebanHarian.push(beban);
+      if (beban > maksSehari) maksSehari = beban;
+      if (beban < minSehari) minSehari = beban;
+      if (rekod) {
+        let run = 0, sebelum = -10;
+        [...rekod.sibuk].sort((a, b) => a - b).forEach(w => {
+          run = w === sebelum + 1 ? run + 1 : 1;
+          sebelum = w;
+          if (run > maksBerturut) maksBerturut = run;
+        });
+      }
+    }
+  }
+  if (minSehari === Infinity) minSehari = 0;
+  // Nilai rehat terbesar yang susunan asal masih patuhi (cuba 5 turun ke 0).
+  const lulusBerturut = rest => {
+    for (const rekod of guruHari.values()) {
+      let run = 0, gap = rest;
+      const maksW = Math.max(...rekod.sibuk);
+      for (let w = 1; w <= maksW; w++) {
+        if (rekod.sibuk.has(w)) { if (gap >= rest) run = 0; run++; gap = 0; if (run > maksBerturut) return false; }
+        else gap++;
+      }
+    }
+    return true;
+  };
+  let rehatBerturut = 0;
+  for (let r = 5; r >= 1; r--) if (lulusBerturut(r)) { rehatBerturut = r; break; }
+  const lulusKelasLain = rest => {
+    for (const rekod of guruHari.values()) {
+      const senarai = [...rekod.kad].sort((a, b) => a.waktu - b.waktu);
+      for (let i = 1; i < senarai.length; i++) {
+        const a = senarai[i - 1], b = senarai[i];
+        const kelasA = (a.kelas || []).slice().sort().join('|');
+        const kelasB = (b.kelas || []).slice().sort().join('|');
+        if (kelasA !== kelasB && b.waktu - (a.waktu + a.tempoh) < rest) return false;
+      }
+    }
+    return true;
+  };
+  let rehatKelasLain = 0;
+  for (let r = 5; r >= 1; r--) if (lulusKelasLain(r)) { rehatKelasLain = r; break; }
+  const beban = Object.values(bebanGuru);
+  return {
+    maksSehari, minSehari, maksBerturut, rehatBerturut, rehatKelasLain,
+    bebanMaks: Math.max(...beban), bebanMin: Math.min(...beban),
+    bebanPurata: Math.round(beban.reduce((a, b) => a + b, 0) / beban.length * 10) / 10,
+    bilanganGuru: beban.length, bilanganKad: kad.length
+  };
+}
+function penapisDariAnalisisAsal(a) {
+  if (!a) return null;
+  return {
+    minEnabled: a.minSehari > 0, minDay: Math.max(0, a.minSehari),
+    maxEnabled: true, maxDay: Math.max(1, a.maksSehari),
+    consecutiveEnabled: true, consecutiveMax: Math.max(1, a.maksBerturut),
+    consecutiveRest: Math.max(1, a.rehatBerturut),
+    restEnabled: a.rehatKelasLain > 0, classRest: Math.max(1, a.rehatKelasLain)
+  };
+}
+function htmlPenapisAsal() {
+  const a = DB.settings.penapisAsal;
+  if (!a) return '';
+  return `<div class="card" style="border:2px solid #0ea5e9;background:#f0f9ff;color:#0f172a">
+    <h3 style="margin-top:0">🎛️ Penapis setara susunan asal</h3>
+    <p class="muted">Dikira dari susunan asal fail jadual (${a.bilanganKad} kad, ${a.bilanganGuru} guru) — <b>bukan tetapan asal fail</b>. Kekangan hubungan kad asal fail memang dibaca terus dan masuk penapis universal di bawah; tetapi had penapis guru penjana asal tidak dinyatakan secara sahih dalam fail, jadi nilai guru ini ialah had yang susunan asal benar-benar patuhi.</p>
+    <ul style="margin:6px 0;padding-left:18px">
+      <li>Maksimum mengajar sehari: <b>${a.maksSehari} waktu</b> · Minimum sehari: <b>${a.minSehari} waktu</b></li>
+      <li>Maksimum berturut-turut: <b>${a.maksBerturut} waktu</b> · Rehat selepas berturut-turut: <b>${a.rehatBerturut} waktu</b></li>
+      <li>Rehat sebelum masuk kelas lain: <b>${a.rehatKelasLain} waktu</b></li>
+      <li>Beban guru seminggu: maks <b>${a.bebanMaks}</b> · min <b>${a.bebanMin}</b> · purata <b>${a.bebanPurata}</b> waktu</li>
+    </ul>
+    <div class="row"><button class="btn pri" onclick="gunaPenapisAsal()">✔ Guna penapis cadangan ini untuk Jana</button></div>
+  </div>`;
+}
+function gunaPenapisAsal() {
+  const f = penapisDariAnalisisAsal(DB.settings.penapisAsal);
+  if (!f) return toast('Tiada analisis penapis susunan asal — upload fail jadual dahulu.');
+  DB.settings.teacherFilters = f; save(); render();
+  toast('Penapis setara susunan asal dipakai. Pergi ke Semak & Jana untuk jana semula.');
 }
 function reliefBuangFail() {
   reliefMuatFail();
@@ -4994,11 +6164,11 @@ function reliefSumberHTML(data) {
   const failJ = _reliefFailData, meta = _reliefFailMeta || {};
   const ring = failJ ? (failJ.ringkasan || {}) : {};
   const statusFail = failJ
-    ? `✅ ${esc(failJ.sekolah || 'Fail jadual dimuatkan')}${failJ.tahun ? ' · Sesi ' + esc(failJ.tahun) : ''} — ${ring.guru ?? failJ.guru.length} guru · ${ring.kelas ?? (failJ.kelasSenarai || []).length} kelas · ${ring.bilik ?? (failJ.bilikSenarai || []).length} bilik khas${meta.namaFail ? ' · Fail: ' + esc(meta.namaFail.replace(/\.[^.]+$/, '')) : ''}${meta.dimuat ? ' · Dimuat: ' + esc(meta.dimuat) : ''}`
-    : 'Belum ada fail jadual dalam peranti ini. Upload fail jadual sekolah anda — guru, kelas, bilik khas, hari, waktu dan masa loceng dibaca terus dari fail.';
+    ? `✅ ${esc(failJ.sekolah || 'Fail jadual dimuatkan')}${failJ.tahun ? ' · Sesi ' + esc(failJ.tahun) : ''} — ${ring.guru ?? failJ.guru.length} guru · ${ring.kelas ?? (failJ.kelasSenarai || []).length} kelas · ${ring.subjek ?? (failJ.subjekSenarai || []).length} subjek · ${ring.bilik ?? (failJ.bilikSenarai || []).length} bilik khas · ${ring.kad ?? (failJ.kadAsal || []).length} kad · ${ring.slot ?? (failJ.kelas || []).length} slot${meta.namaFail ? ' · Fail: ' + esc(meta.namaFail.replace(/\.[^.]+$/, '')) : ''}${meta.dimuat ? ' · Dimuat: ' + esc(meta.dimuat) : ''}`
+    : 'Belum ada fail jadual dalam peranti ini. Upload fail jadual sekolah anda — guru, kelas, bilik khas, hari, waktu dan masa loceng dibaca terus dari fail, dan susunan jadual utama app dipulihkan tepat seperti asal fail itu. Jika susunan sudah berterabur selepas Jana, upload semula fail asal untuk pulihkan.';
   const amaran = failJ && failJ.amaran && failJ.amaran.length
     ? `<div class="rel-status amaran">⚠️ ${failJ.amaran.map(a => esc(a)).join('<br>⚠️ ')}</div>` : '';
-  return `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
+  return htmlPenapisAsal() + `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
     <p class="muted">Pilih sumber yang hendak digunakan. Data dua sumber <b>tidak dicampur</b> — status tidak hadir, draf, freeze dan rekod setiap sumber disimpan berasingan.</p>
     <div class="rel-sumber">
       <button class="btn ${sumber === 'semasa' ? 'aktif' : ''}" onclick="reliefTukarSumber('semasa')">▦ Jadual semasa app ini<br><small>${esc(DB.settings.namaSekolah || DB.settings.school || 'Sekolah semasa')} · ${DB.teachers.length} guru · ${DB.classes.length} kelas · ${DB.rooms.length} bilik</small></button>
@@ -5188,9 +6358,10 @@ function reliefCtx(dateStr) {
     history: ReliefEngine.historyCounts(st.rekod || [], dateStr) };
 }
 
+function tarikhTempatan(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function reliefTarikhSemasa() {
   const st = reliefState();
-  return reliefDateSel || (st.draft && st.draft.tarikh) || new Date().toISOString().slice(0, 10);
+  return reliefDateSel || (st.draft && st.draft.tarikh) || tarikhTempatan();
 }
 function reliefTarikhBM(dateStr) {
   return new Date(dateStr + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -5272,8 +6443,8 @@ async function reliefSimpanLaksana() {
   st.draft = null; save();
   if (demoMode) { toast('Rekod relief contoh disimpan untuk sesi ini sahaja — tutup app untuk kembali ke asal.'); render(); return; }
   if (reliefSumber() === 'failjadual') { toast('Rekod relief ' + tarikh + ' disimpan dalam peranti ini (sumber fail jadual).'); render(); return; }
-  try { await reliefSimpanSheet(); toast('Rekod relief ' + tarikh + ' disimpan ke Google Sheet.'); }
-  catch (e) { toast('Rekod disimpan dalam peranti — gagal ke Google Sheet: ' + e.message); }
+  try { await reliefSimpanSheet(); toast('Rekod relief ' + tarikh + ' disimpan ke simpanan awan.'); }
+  catch (e) { toast('Rekod disimpan dalam peranti — gagal ke simpanan awan: ' + e.message); }
   render();
 }
 function reliefFreezeTambah() {
@@ -5401,10 +6572,11 @@ function reliefSekat(short, w, on) {
 }
 function reliefMulaSemula() {
   const dateStr = $('#relDate').value; if (!dateStr) return;
-  if (!confirm('Mula semula untuk ' + dateStr + '? Draf dan tanda tidak hadir hari ini akan dipadam.')) return;
-  reliefState().draft = null; reliefSlotAktif = null;
-  if (reliefState().status[dateStr]) Object.values(reliefState().status[dateStr]).forEach(s => { s.reason = 'Hadir'; s.ajarSendiri = []; s.blocked = []; });
-  save(); render(); toast('↺ Mula semula — draf dan tanda hari ini dipadam.');
+  if (!confirm('Mula semula untuk ' + dateStr + '? Draf, tanda tidak hadir, sekatan dan ajar sendiri hari ini akan dipadam sepenuhnya.')) return;
+  const st = reliefState();
+  st.draft = null; reliefSlotAktif = null;
+  if (st.status) delete st.status[dateStr];
+  save(); render(); toast('↺ Mula semula — draf dan semua tanda hari ini dipadam.');
 }
 
 /* ---------- Ringkasan + jadual draf ---------- */
@@ -5942,13 +7114,13 @@ function jadualKepala() {
   return { logo: c.logoSekolah || '', sekolah: c.namaSekolah || '' };
 }
 const SENARAI_DESIGN_JADUAL = [
-  ['pelangi','🌈 Pelangi Ceria'],['lautan','🌊 Lautan Biru'],['matahari','☀️ Matahari Jingga'],
-  ['rimba','🌿 Rimba Hijau'],['gulagula','🍭 Gula-gula Pink'],['hitamputih','⬛ Hitam Putih'],
-  ['abstrak','🔷 Abstrak Berani'],['gelombang','〰️ Gelombang Laut'],['angkasa','🚀 Angkasa Ungu'],
-  ['komik','💥 Komik Pop'],['emas','👑 Emas Diraja'],['sijil','📜 Sijil Klasik'],
-  ['akhbar','📰 Akhbar Retro'],['tiket','🎟️ Tiket Panggung'],['puzzle','🧩 Puzzle Ceria'],
-  ['batik','🪡 Batik Canting'],['kawalan','🕹️ Bilik Kawalan'],['papanhitam','🏫 Papan Hitam'],
-  ['catair','🎨 Cat Air Pastel'],['sukan','🏆 Sukan Juara'],['islam','🕌 Islamik Geometrik']
+  ['pelangi','🌈 Pelangi 3D'],['lautan','🌊 Lautan 3D'],['matahari','☀️ Matahari 3D'],
+  ['rimba','🌿 Rimba 3D'],['gulagula','🍬 Gula-gula 3D'],['hitamputih','⬛ Hitam Putih 3D'],
+  ['abstrak','🔷 Abstrak Geometrik'],['gelombang','🫧 Gelombang'],['angkasa','🚀 Angkasa Neon'],
+  ['komik','💥 Retro Komik'],['emas','👑 Elegan Emas'],['sijil','🏛️ Klasik Sijil'],
+  ['akhbar','📰 Akhbar Retro'],['tiket','🎫 Tiket Bas'],['puzzle','🧩 Puzzle Ceria'],
+  ['batik','🌿 Batik Malaysia'],['kawalan','🚀 Papan Kawalan'],['papanhitam','📚 Papan Hitam'],
+  ['catair','🎨 Cat Air'],['sukan','🏁 Sukan'],['islam','🕌 Geometrik Islam']
 ];
 const SWATCH_WARNA_JADUAL = ['#ff3b6b','#0369a1','#dc2626','#166534','#a21caf','#111111','#f59e0b','#0d9488','#7c3aed','#db2777'];
 function jadualDesignHTML(data) {
@@ -6018,13 +7190,13 @@ function jadualSemua(jenis) {
   pratontonJadual(jenis, ids);
 }
 function jadualTukarDesign(v) {
-  DB.settings.cetakan.designJadual = v; save(); lukisPilihDesign(); jadualSegarPratonton();
+  DB.settings.cetakan.designJadual = v; saveTempatan(); lukisPilihDesign(); jadualSegarPratonton();
 }
 function jadualTetapkanWarna(w) {
   DB.settings.cetakan.warnaDesign = DB.settings.cetakan.warnaDesign || {};
   if (w) DB.settings.cetakan.warnaDesign[designJadual()] = w;
   else delete DB.settings.cetakan.warnaDesign[designJadual()];
-  save(); lukisPilihDesign(); jadualSegarPratonton();
+  saveTempatan(); lukisPilihDesign(); jadualSegarPratonton();
 }
 function jadualLogoUbah(input) {
   const f = input.files && input.files[0]; input.value = ''; if (!f) return;
@@ -6033,7 +7205,7 @@ function jadualLogoUbah(input) {
     const m = 240, sk = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
     c.width = Math.round(im.width * sk); c.height = Math.round(im.height * sk);
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    DB.settings.cetakan.logoSekolah = c.toDataURL('image/png'); save(); jadualSegarPratonton();
+    DB.settings.cetakan.logoSekolah = c.toDataURL('image/png'); saveTempatan(); jadualSegarPratonton();
     toast('✅ Logo sekolah disimpan');
   }; im.src = r.result; };
   r.readAsDataURL(f);
@@ -6170,11 +7342,22 @@ function helaianJadual(jenis,id){ jadualData();
  const lajur=[...new Set(Object.values(DATA_JADUAL.waktu||{}).flat())].sort((a,b)=>a-b);
  const jumlahWaktu=[...sel.keys()].length;
  const subjekAda=[...new Set([...sel.values()].flatMap(x=>x.bahagian.map(b=>b.sj)))].sort();
- const namaSubjek={};(DATA_JADUAL.subjekSenarai||[]).forEach(x=>{namaSubjek[x.singkat]=x.nama;});
+ const namaSubjek={};(DATA_JADUAL.subjekSenarai||[]).forEach(x=>{if(!namaSubjek[x.singkat])namaSubjek[x.singkat]=x.nama;});
+ const namaSubjekUntuk=sj=>{
+  const calon=(DATA_JADUAL.subjekSenarai||[]).filter(x=>x.singkat===sj);
+  if(calon.length<2)return namaSubjek[sj]||sj;
+  if(jenis==='kelas'){
+   const tepat=calon.find(x=>x.nama.toUpperCase()===String(id).toUpperCase());
+   if(tepat)return tepat.nama;
+   const tahun=parseInt((String(id).match(/^(\d)/)||[])[1]||'0',10);
+   if(tahun){const thp=tahun<=3?'THP 1':'THP 2';const padan=calon.find(x=>x.nama.toUpperCase().includes(thp));if(padan)return padan.nama;}
+  }
+  return calon[0].nama;
+ };
  const namaGuru={};DATA_JADUAL.guru.forEach(g=>{namaGuru[g.singkat]=g.nama;});
  const guruAda=jenis==='kelas'?[...new Set(slotJadualData().filter(x=>(x.kelas===id||x.kelas.startsWith(id+' ('))&&x.guru).map(x=>x.guru))].sort():jenis==='bilik'?[...new Set(slotJadualData().filter(x=>x.bilik===id&&x.guru).map(x=>x.guru))].sort():[];
  // Label jadual bermasa dari fail jadual (cth. KARAKTER): print sahaja, bukan relief.
- const adaRehatKad=[...sel.values()].some(x=>x.bahagian.some(b=>/REHAT/i.test(namaSubjek[b.sj]||b.sj)));
+ const adaRehatKad=[...sel.values()].some(x=>x.bahagian.some(b=>/REHAT/i.test(namaSubjekUntuk(b.sj)||b.sj)));
  const namaLabelIkutTahun=label=>{
   if(jenis!=='kelas')return label.nama;
   const tahun=(id.match(/^(\d)/)||[])[1];
@@ -6208,7 +7391,7 @@ function helaianJadual(jenis,id){ jadualData();
   ...labelCetak.map(l=>({jenis:'label',label:l,mula:minitMasa(l.mula)}))
  ].sort((a,b)=>a.mula-b.mula||(a.jenis==='label'?-1:1));
  let baris='',gridHtml='';
- const selHtml=c=>{const rehat=c.bahagian.some(b=>/REHAT/i.test(namaSubjek[b.sj]||b.sj));const warna=rehat?'#fde68a':c.bahagian.length===1?warnaSubjek(c.bahagian[0].sj):'#f1f5fa';
+ const selHtml=c=>{const rehat=c.bahagian.some(b=>/REHAT/i.test(namaSubjekUntuk(b.sj)||b.sj));const warna=rehat?'#fde68a':c.bahagian.length===1?warnaSubjek(c.bahagian[0].sj):'#f1f5fa';
   return `style="background:${warna}">`+c.bahagian.map(b=>`<span class="sj">${esc(b.sj)}</span>${b.dt?`<span class="dt">${esc(b.dt)}</span>`:''}`).join('');};
  if(lajur.length>13){
   // Sekolah menengah banyak waktu: waktu jadi baris, hari jadi lajur.
@@ -6282,7 +7465,7 @@ function helaianJadual(jenis,id){ jadualData();
  }
  const barisLegenda=(senarai,nama)=>senarai.map(k=>`<tr><td class="singkatan">${esc(k)}</td><td>${esc((nama[k]||k).toUpperCase())}</td></tr>`);
  const jadualLegenda=(tajuk,baris,lajur=3)=>{if(!baris.length)return'';const t=Math.ceil(baris.length/lajur);let jadual='';for(let i=0;i<lajur;i++)jadual+=`<table>${baris.slice(i*t,(i+1)*t).join('')}</table>`;return `<div class="kumpulan" style="grid-template-columns:repeat(${lajur},1fr)"><div class="tajuk">${tajuk}</div>${jadual}</div>`;};
- const adaRehatLegenda=subjekAda.some(sj=>/REHAT/i.test(namaSubjek[sj]||sj));const legendaSubjek=jenis==='kelas'?jadualLegenda('MATA PELAJARAN',[...barisLegenda(subjekAda.filter(sj=>!/REHAT/i.test(namaSubjek[sj]||sj)&&namaSubjek[sj]&&namaSubjek[sj].toUpperCase()!==sj.toUpperCase()),namaSubjek),...(adaRehatLegenda?['<tr><td class="singkatan">R E H A T</td><td>REHAT</td></tr>']:[])],3):'';
+ const adaRehatLegenda=subjekAda.some(sj=>/REHAT/i.test(namaSubjekUntuk(sj)||sj));const namaLegenda={};subjekAda.forEach(sj=>namaLegenda[sj]=namaSubjekUntuk(sj));const legendaSubjek=jenis==='kelas'?jadualLegenda('MATA PELAJARAN',[...barisLegenda(subjekAda.filter(sj=>!/REHAT/i.test(namaSubjekUntuk(sj)||sj)&&namaLegenda[sj]&&namaLegenda[sj].toUpperCase()!==sj.toUpperCase()),namaLegenda),...(adaRehatLegenda?['<tr><td class="singkatan">R E H A T</td><td>REHAT</td></tr>']:[])],3):'';
  const legendaGuru=jadualLegenda('GURU',barisLegenda(guruAda,namaGuru),2);
  const legendaHtml=(legendaSubjek||legendaGuru)?`<div class="legenda-jadual${legendaSubjek&&legendaGuru?'':' satu'}">${legendaSubjek}${legendaGuru}</div>`:'';
  return `<div class="helaian tema tema-${designJadual()}${lajur.length>13?' padat':''}${jenis==='guru'?' jenis-guru':''}"${gayaWarnaDesign()}><div class="isi">
@@ -6314,7 +7497,7 @@ function fitHelaian(kotak){
  });
 }
 function muatLebarPratonton(){
- const kotak=document.getElementById('pratontonJadual');if(kotak.hidden)return;
+ const kotak=document.getElementById('pratontonJadual');if(!kotak||kotak.hidden)return;
  const lebar=kotak.clientWidth-20;if(lebar<100)return;
  kotak.querySelectorAll('.helaian').forEach(h=>{h.style.zoom=Math.min(1,lebar/1047);});
 }
@@ -6363,8 +7546,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     if (normKod(DB.settings.kodSekolah) !== laluanLink.kod) { DB = blank(); demoMode = false; demoBackup = null; }
   }
   if (laluanLink.jenis === 'tidak-sah') { DB = blank(); demoMode = false; demoBackup = null; }
-  // v17 — URL Apps Script tetap (DEFAULT_API). Parameter ?sheet= / ?api= lama
-  // diabaikan — semua pengguna baca dari SATU Google Sheet yang sama.
+  // v17 — URL pelayan tetap (DEFAULT_API). Parameter ?sheet= / ?api= lama
+  // diabaikan — semua pengguna baca dari SATU simpanan awan yang sama.
   // v14 — kod contoh tidak pernah disimpan; jika tersimpan (versi lama),
   // kosongkan supaya pintu kod ditunjukkan dan contoh dibuka segar.
   if (isDemoKod(DB.settings.kodSekolah)) { DB.settings.kodSekolah = ''; DB.settings.namaSekolah = ''; DB.settings.jenisSekolah = ''; save(); }

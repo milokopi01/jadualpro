@@ -537,8 +537,84 @@ function huraiFailJadual(input){
  const sekolah=medanSekolah('#1166'), tahun=medanSekolah('#1167');
  const alamat=[medanSekolah('#3149'),medanSekolah('#3150')].filter(Boolean).join(', ');
 
+ // Kad + pelajaran asal (v47): untuk bina semula jadual utama app
+ // tepat seperti susunan asal fail, kad demi kad, tanpa solver.
+ const bilikSah=idx=>(idx>=0&&idx<bilikNama.length)?bilikNama[idx]:'';
+ const pelajaranAsal=pelajaran.map((p,i)=>({
+  subjek:subjek[p.subjek],
+  guru:p.guru.map(gi=>guru[gi].singkat),
+  kelas:[...new Set(p.kumpulan.map(ki=>kelasNama[kumpulan[ki].kelas]))],
+  kumpulan:p.kumpulan.map(ki=>({kelas:kelasNama[kumpulan[ki].kelas],nama:kumpulan[ki].seluruh?'':(kumpulan[ki].nama||'')})),
+  bilik:(p.bilik||[]).map(bilikSah).filter(Boolean)[0]||'',
+  tempohKad:Math.min(5,Math.max(1,p.tempohKad||1)),
+  bilKad:kad.filter(k=>k.pelajaran===i).length
+ }));
+ const kadAsal=kad.map(k=>{
+  const p=pelajaranAsal[k.pelajaran];
+  return {pelajaran:k.pelajaran,hari:hari[Math.log2(k.hariBit)],waktu:k.waktu,tempoh:p.tempohKad,
+   subjek:p.subjek,guru:p.guru.slice(),kelas:p.kelas.slice(),
+   kumpulan:p.kumpulan.map(x=>({...x})),bilik:bilikSah(k.bilik)||p.bilik};
+ });
+ const kumpulanKelas={};
+ kumpulan.forEach(k=>{
+  if(k.seluruh||!k.nama)return;
+  const namaK=kelasNama[k.kelas];
+  (kumpulanKelas[namaK]=kumpulanKelas[namaK]||[]).push(k.nama);
+ });
+
+ // Rekod hubungan kad (v47): kekangan penjana asal yang tersimpan
+ // berteks dalam fail, disahkan merentas beberapa fail contoh.
+ // Struktur selepas teks (i32): [bilKelas, indeksKelas..., bilSubjek,
+ // indeksSubjek..., kodJenis]. Kod: 0 tidak boleh diikut, 1 tidak
+ // boleh hari sama, 4 agihan hari berturutan, 5 mesti ikut,
+ // 8 mesti satu hari, 14 waktu sama setiap hari. Rekod yang coraknya
+ // tidak sepadan teks/kod ditolak — tidak diteka.
+ const hubunganKad=[];
+ {
+  const i32=o=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24));
+  const JENIS={0:'tidakBolehDiikut',1:'tidakHariSama',4:'agihanBerturutan',5:'mestiIkut',8:'mestiHariSama',14:'waktuSama'};
+  const frasa=t=>{t=t.toLowerCase();
+   if(/cannot be the same day|tidak boleh pada hari yang sama/.test(t))return 'tidakHariSama';
+   if(/cannot follow|tidak boleh diikut/.test(t))return 'tidakBolehDiikut';
+   if(/must follow|mesti ikut|harus ikut/.test(t))return 'mestiIkut';
+   if(/must be in one day|mesti[^.]*satu hari/.test(t))return 'mestiHariSama';
+   if(/same period each day|waktu yang sama setiap hari/.test(t))return 'waktuSama';
+   if(/agihan|hari berturutan/.test(t))return 'agihanBerturutan';
+   return null;};
+  const strs=[];let str='',st=0;
+  for(let i=0;i<=b.length;i++){const c=i<b.length?b[i]:0;
+   if(c>=32&&c<=126){if(!str)st=i;str+=String.fromCharCode(c);}
+   else{if(str.length>=20)strs.push({o:st,s:str});str='';}}
+  const nampak=new Set();
+  for(const x of strs){
+   if(!x.s.includes('  -  '))continue;
+   const bahagian=x.s.split('  -  ');
+   if(bahagian.length<3)continue;
+   const jenis=frasa(bahagian.slice(2).join('  -  '));
+   if(!jenis)continue;
+   const a=[];for(let i=0;i<40;i++)a.push(i32(x.o+x.s.length+i*4));
+   const bilKelas=a[0];
+   if(bilKelas<0||bilKelas>40)continue;
+   const kelasIdx=a.slice(1,1+bilKelas);
+   if(!kelasIdx.every(v=>v>=0&&v<kelasNama.length))continue;
+   const bilSubjek=a[1+bilKelas];
+   if(bilSubjek<0||bilSubjek>4)continue;
+   const subjekIdx=a.slice(2+bilKelas,2+bilKelas+bilSubjek);
+   if(!subjekIdx.every(v=>v>=0&&v<subjek.length))continue;
+   const kodJenis=a[2+bilKelas+bilSubjek];
+   if(JENIS[kodJenis]!==jenis)continue;
+   const teks=x.s.replace(/^[^A-Za-z0-9]+/,'').trim();
+   let param=0;
+   if(jenis==='agihanBerturutan'){const m=teks.match(/(\d+)\s*hari berturutan/i);param=m?+m[1]:2;}
+   const kunci=jenis+'|'+subjekIdx.join(',')+'|'+kelasIdx.join(',');
+   if(nampak.has(kunci))continue;
+   nampak.add(kunci);
+   hubunganKad.push({jenis,subjekIdx,kelasIdx,semuaKelas:bilKelas===0,param,teks});
+  }
+ }
  return {
-  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,labelJadual:labelJadual.map(({nama,penuh,mula,tamat})=>({nama,penuh,mula,tamat})),
+  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,kadAsal,pelajaranAsal,kumpulanKelas,hubunganKad,
+  labelJadual:labelJadual.map(({nama,penuh,mula,tamat})=>({nama,penuh,mula,tamat})),
   subjekSenarai:subjekMentah.map((x,i)=>({nama:x.nama,singkat:subjek[i]})),
   kelasSenarai:kelasNama,guruKelas,bilikSenarai:bilikNama,
   sumber:'failjadual',sekolah,tahun,alamat,amaran,hariAndaian,

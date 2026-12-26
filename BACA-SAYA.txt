@@ -1,3 +1,122 @@
+JadualPro v47 — Otak Penjana + Pulih Susunan Asal + Penapis Universal
+=====================================================================
+
+App live: https://milokopi01.github.io/jadualpro/
+Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
+              (contoh: https://milokopi01.github.io/jadualpro/KBA1008)
+Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v47
+---------------------
+1. OTAK PENJANA BAHARU (Semak & Jana):
+   - Analisis kebolehlaksanaan awal: sebelum Jana, app kira kapasiti
+     guru/kelas/bilik lawan beban dan penapis. Jika penapis menjadikan
+     jadual penuh MUSTAHIL secara matematik (contoh guru beban 34
+     waktu, maksimum 6 x 5 hari = 30), app terangkan tepat siapa dan
+     berapa lebihannya, cadangkan pelonggaran minimum (contoh naikkan
+     maksimum kepada 7) dengan butang guna cadangan, dan susun hasil
+     terbaik yang mematuhi penapis. Penapis tidak dilanggar senyap.
+   - Pencarian pintar: kad paling sukar disusun dahulu, semakan ke
+     hadapan, pembaikan konflik setempat (gugur kad penghalang paling
+     sedikit, musnah-susun semula kawasan bermasalah), banyak cubaan
+     benih berbeza, hasil terbaik dikekalkan, kad terkunci tidak dialih.
+   - Kemajuan hidup (peratus, cubaan, hasil terbaik, masa) dan butang
+     Berhenti yang menyimpan hasil terbaik setakat itu.
+   - Skor kualiti selepas 100% kad masuk: agihan beban guru seimbang
+     antara hari, elak hari terlalu berat, rentetan panjang dan jurang
+     kosong panjang. Mesej akhir Jana ada ringkasan keselesaan guru.
+
+2. PENAPIS MESRA GURU (cikgu tidak stres):
+   - Butang "Guna penapis mesra guru automatik" dalam Semak & Jana:
+     maksimum sehari paling rendah yang lojik ikut beban guru paling
+     berat, minimum ikut guru aktif paling ringan, berturut-turut
+     maks 5 + rehat 1, rehat 1 antara kelas lain.
+   - Contoh SK Tandop Besar: beban paling berat 29 waktu, 5 hari ->
+     maksimum mesra 6 (maksimum 5 tidak lojik: 31 guru beban melebihi
+     25). Dengan penapis mesra, semua 595 kad masuk dalam kira-kira
+     masa ujian penerimaan, sifar clash, sifar langgar penapis,
+     keselesaan guru maksimum 6 sehari dan berturut-turut paling
+     panjang 4 waktu.
+
+3. UPLOAD FAIL JADUAL = PULIH SUSUNAN ASAL TEPAT:
+   - Setiap upload fail jadual membina semula jadual utama app ikut
+     susunan asal fail itu kad demi kad (guru, kelas, subjek, bilik
+     khas, pelajaran, hari/waktu/tempoh kad, kumpulan, guru kelas,
+     label masa, set masa loceng) tanpa solver menyusun semula.
+   - CARA RESTORE: jika susunan sudah berterabur selepas Jana/seret,
+     upload semula fail jadual asal sahaja — susunan asal kembali
+     tepat 100%. Sebelum ganti, app minta pengesahan (nama sekolah +
+     bilangan guru/kelas/kad); batal = data lama tidak berubah. Fail
+     rosak ditolak tanpa merosakkan data lama.
+   - Kad yang dipulihkan TIDAK dikunci secara lalai supaya boleh
+     diubah/dijana semula. Kunci sendiri kad khas (perhimpunan,
+     rehat) sebelum Jana jika mahu kekalkan kedudukannya.
+   - Status upload kini papar bilangan penuh, contoh: 40 guru ·
+     20 kelas · 38 subjek · 595 kad · 899 slot.
+
+4. PENAPIS UNIVERSAL HUBUNGAN KAD (semua sekolah, semua sumber data):
+   - Enam jenis peraturan: tidak boleh hari sama; mesti ikut
+     bersebelahan; tidak boleh diikut subjek sama; mesti hari sama;
+     waktu sama setiap hari; agihan hari berturutan.
+   - Tambah/ubah/padam/hidup-mati dalam Semak & Jana, skop semua
+     kelas atau kelas tertentu, tersimpan dalam data sekolah.
+   - Peraturan asal fail jadual diimport automatik semasa upload dan
+     ditanda "dari fail jadual"; upload semula fail asal memulihkan
+     peraturan asal fail itu. Otak penjana menghormati peraturan yang
+     hidup; kad diseret manual diberi amaran jika melanggar.
+   - SETIAP penapis (guru dan universal) ada penerangan kegunaan dan
+     contoh konkrit dalam app.
+   - Nota jujur: kekangan hubungan kad asal memang tersimpan berteks
+     dalam fail jadual dan dibaca terus. Tetapi had penapis guru
+     penjana asal tidak dinyatakan secara sahih dalam fail (medan
+     numerik ekor guru/matriks masa belum disahkan semantiknya dan
+     susunan asal melanggarnya sebagai had keras), jadi panel
+     "Penapis setara susunan asal" dikira dari susunan asal — bukan
+     dakwaan tetapan asal fail. Perlukan fail pembezaan sebelum/
+     selepas satu tetapan diubah untuk sahkan medan itu.
+
+5. PEMBAIKAN DARI UJIAN LIVE:
+   - Tarikh lalai Relief ikut tarikh tempatan pengguna (bukan UTC).
+   - Pratonton jadual/design tidak lagi mencetus simpan pelayan atau
+     toast ralat sekolah belum berdaftar.
+   - Legenda subjek ikut kelas helaian (PRA WIRA tidak lagi sebut
+     PRA WAJA; PJ/TSK ikut tahap kelas).
+   - Butang Mula Semula relief memadam draf, tanda tidak hadir,
+     sekatan dan ajar sendiri hari itu sepenuhnya.
+   - Nama 21 design ikut sumber asal (Pelangi 3D, Lautan 3D, dan
+     seterusnya); bentuk design sama seperti sumber.
+   - Sebutan teknikal penyedia pada paparan dineutralkan (simpanan
+     awan / pelayan). Excel dan WhatsApp dikekalkan kerana itu nama
+     ciri yang pengguna faham.
+
+CARA UJI DI PERANTI
+------------------
+1. Buka link sekolah, upload fail jadual — semak status bilangan,
+   paparan Kelas/Guru/Pelajaran/Jadual Waktu ikut susunan asal.
+2. Serakkan kad atau tekan Jana, kemudian upload semula fail asal —
+   susunan asal mesti kembali tepat.
+3. Semak & Jana: tekan "Guna penapis mesra guru automatik", kunci
+   kad khas (perhimpunan/rehat) dalam Jadual Waktu jika perlu, tekan
+   Jana Jadual — semak kemajuan hidup, butang Berhenti, mesej akhir
+   dan ringkasan keselesaan guru.
+4. Cuba maksimum sehari yang tidak lojik (contoh 5 untuk sekolah
+   beban berat) — panel mustahil matematik + cadangan mesti keluar.
+5. Tambah satu peraturan universal, Jana semula, semak dipatuhi.
+6. Relief: tarikh hari ini betul, Mula Semula bersih tanda, pratonton
+   21 design dan Simpan PDF A4 melintang.
+7. Telefon: zoom grid relief, kongsi WhatsApp/gambar, PDF.
+
+NOTA
+----
+- Code.gs TIDAK berubah dalam v47 — jangan deploy semula backend.
+- Cache app: digital-timetable-v47. Jika paparan lama, refresh
+  (Ctrl+Shift+R) atau tutup-buka app.
+- v47 belum fasa anti-clone dan belum sesuai dijual selagi repo
+  awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
+
+---------------------------------------------------------------------
+SEJARAH v46 (kekal berfungsi)
+---------------------------------------------------------------------
 JadualPro v46 — Relief Jadual Ganti Pro + 21 Design + Link Sekolah/Pemilik
 ========================================================================
 

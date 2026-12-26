@@ -372,9 +372,11 @@ assert.equal(buildReliefData().sekolah,sekolahLama,'fail bukan fail jadual ditol
 await reliefUploadFail({files:[{name:'rosak.' + 'r' + 'oz',arrayBuffer:async()=>new ArrayBuffer(64)}],value:''});
 assert.equal(buildReliefData().sekolah,sekolahLama,'fail jadual rosak ditolak, data lama kekal');
 assert.equal(reliefSumber(),'failjadual');
-// tukar kembali ke jadual semasa: data semasa utuh
+// v47: upload turut bina jadual utama tepat seperti asal fail,
+// jadi sumber semasa kini sekolah fail itu juga.
 reliefTukarSumber('semasa');
-assert.equal(buildReliefData().sekolah,'SK UJIAN');
+assert.equal(buildReliefData().sekolah,sekolahLama,'jadual utama dipulihkan dari fail');
+assert.equal(DB.teachers.length,40);assert.equal(DB.classes.length,20);assert.equal(DB.cards.length,595);
 reliefTukarSumber('failjadual');
 assert.equal(buildReliefData().sekolah,sekolahLama,'data fail jadual kekal selepas tukar sumber');
 // backup v2 bawa kedua-dua sumber
@@ -410,5 +412,285 @@ assert.ok(bannerLaluanHTML().includes('Laluan Pemilik'));
 laluanLink={jenis:'sekolah',kod:'KBA1008'};
 assert.ok(bannerLaluanHTML().includes('KBA1008'));
 `});
+
+
+/* ===== v47: otak penjana + pulih susunan asal + penapis setara ===== */
+const mustahilFixture = `
+render=()=>{}; toast=()=>{}; save=()=>{};
+DB=blank(); normalize();
+DB.settings.days=['Ahad','Isnin','Selasa','Rabu','Khamis'];
+DB.settings.periods=10; DB.settings.times=defaultTimes(10);
+DB.settings.setWaktu=[{id:'sw1',nama:'Waktu Utama',periods:10,times:DB.settings.times,rehatSlots:[],breaks:[]}];
+DB.settings.autoSync=false;
+DB.classes=[1,2,3].map(i=>({id:'c'+i,name:'KELAS '+i,short:'K'+i,off:{},setWaktu:'Waktu Utama'}));
+DB.teachers=[{id:'ga',name:'GURU A',short:'GA',off:{}},{id:'gc',name:'GURU C',short:'GC',off:{}},{id:'gd',name:'GURU D',short:'GD',off:{}}];
+DB.subjects=[{id:'s',name:'Subjek',short:'S',off:{}}];
+DB.lessons=[{id:'la',classIds:['c1'],teacherIds:['ga'],subjectId:'s',group:'',len:1,perWeek:34,minBlok:1,maxBlok:1},
+{id:'lc',classIds:['c2'],teacherIds:['gc'],subjectId:'s',group:'',len:1,perWeek:34,minBlok:1,maxBlok:1},
+{id:'ld',classIds:['c3'],teacherIds:['gd'],subjectId:'s',group:'',len:1,perWeek:31,minBlok:1,maxBlok:1}];
+DB.cards=[];
+function setPenapisUI(f){
+  DB.settings.teacherFilters={...defaultTeacherFilters(),...f};
+  for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled']){
+    document.querySelector('#tf_'+k).checked=!!DB.settings.teacherFilters[k];}
+  for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest']){
+    document.querySelector('#tf_'+k).value=String(DB.settings.teacherFilters[k]);}
+}
+`;
+suites.push(
+{name:'v47 analisis mustahil maksimum 6 cadangan 7',run:mustahilFixture+`(async()=>{
+setPenapisUI({maxEnabled:true,maxDay:6});
+const analisis=analisisKebolehlaksanaan(buildCtx(0));
+assert.equal(analisis.mustahil.length,3);
+assert.equal(analisis.mustahil.reduce((a,m)=>a+m.lebihan,0),9,'lebihan 4+4+1');
+assert.equal(analisis.batasBawah,9);
+assert.equal(analisis.cadangan.maxDay,7);
+assert.ok(analisis.mustahil[0].mesej.includes('34 waktu'));
+document.querySelector('#g_time').value='10';
+const t0=Date.now(); await runGenerate(false);
+assert.equal(DB.cards.length,90,'hasil terbaik patuh maksimum 6: 30+30+30');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'tiada langgar penapis');
+assert.ok(document.querySelector('#gmsg').textContent.includes('mustahil')||document.querySelector('#gCadangan').innerHTML.includes('mustahil'));
+assert.ok(Date.now()-t0<9000,'berhenti awal bila batas bawah dicapai: '+(Date.now()-t0)+'ms');
+console.log('  mustahil maksimum 6: 90/99 masuk, mesej tepat, '+(Date.now()-t0)+'ms');
+// guna cadangan maksimum 7 -> semua masuk
+DB.cards=[]; setPenapisUI({maxEnabled:true,maxDay:7});
+await runGenerate(false);
+assert.equal(DB.cards.length,99,'maksimum 7 semua kad masuk');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0);
+})()`},
+{name:'v47 kes besar 20 kelas 40 guru 900 slot semua penapis',run:`
+render=()=>{}; toast=()=>{}; save=()=>{};
+DB=blank(); normalize();
+DB.settings.days=['Ahad','Isnin','Selasa','Rabu','Khamis'];
+DB.settings.periods=11; DB.settings.times=defaultTimes(11);
+DB.settings.setWaktu=[{id:'sw1',nama:'Waktu Utama',periods:11,times:DB.settings.times,rehatSlots:[4],breaks:[]}];
+DB.settings.autoSync=false;
+DB.classes=Array.from({length:20},(_,c)=>({id:'c'+c,name:'KELAS '+(c+1),short:'K'+(c+1),off:{},setWaktu:'Waktu Utama'}));
+DB.teachers=Array.from({length:40},(_,t)=>({id:'t'+t,name:'GURU '+(t+1),short:'G'+(t+1),off:{}}));
+DB.subjects=Array.from({length:10},(_,x)=>({id:'s'+x,name:'Subjek '+(x+1),short:'S'+(x+1),off:{}}));
+const teachable=[0,1,2,3,5,6,7,8,9]; const kira={};
+for(let c=0;c<20;c++)for(let d=0;d<5;d++){
+  const A='t'+((c+d)%20), B='t'+(20+((c+2*d)%20));
+  teachable.forEach((p,q)=>{const subj='s'+((q+d+c)%10);const t=(q<4||q===8)?A:B;
+    const k=c+'|'+t+'|'+subj; kira[k]=(kira[k]||0)+1;});
+}
+DB.lessons=Object.entries(kira).map(([k,n],i)=>{const [c,t,subj]=k.split('|');
+  return {id:'l'+i,classIds:['c'+c],teacherIds:[t],subjectId:subj,group:'',len:1,perWeek:n,minBlok:1,maxBlok:1};});
+DB.cards=[];
+const penapis={minEnabled:true,minDay:3,maxEnabled:true,maxDay:6,consecutiveEnabled:true,consecutiveMax:4,consecutiveRest:1,restEnabled:true,classRest:1};
+DB.settings.teacherFilters={...defaultTeacherFilters(),...penapis};
+for(const [k,v] of Object.entries(penapis)){const el=document.querySelector('#tf_'+k);
+  if(typeof v==='boolean')el.checked=v; else el.value=String(v);}
+document.querySelector('#g_time').value='15';
+(async()=>{
+const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
+assert.equal(DB.cards.reduce((a,c)=>a+c.len,0),900,'100% kad masuk');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'sifar langgar penapis');
+// pemeriksa bebas
+const ctx=buildCtx(0),seenK=new Set(),seenG=new Set();let clash=0;
+const beban={},sibuk={},kelasGuru={};
+for(const c of DB.cards){const l=ctx.lmap[c.lessonId];
+  for(let k=0;k<c.len;k++){const kk=l.classIds[0]+'|'+c.day+'|'+(c.period+k);
+    if(seenK.has(kk))clash++;seenK.add(kk);
+    for(const t of l.teacherIds){const gk=t+'|'+c.day+'|'+(c.period+k);
+      if(seenG.has(gk))clash++;seenG.add(gk);
+      (sibuk[t+':'+c.day]=sibuk[t+':'+c.day]||new Set()).add(c.period+k);
+      (kelasGuru[t+':'+c.day]=kelasGuru[t+':'+c.day]||[]).push({p:c.period+k,kelas:l.classIds[0]});}}
+  for(const t of l.teacherIds)beban[t+':'+c.day]=(beban[t+':'+c.day]||0)+c.len;}
+assert.equal(clash,0,'sifar clash kelas/guru');
+for(const t of DB.teachers)for(let d=0;d<5;d++){
+  const b=beban[t.id+':'+d]||0;
+  assert.ok(b>=3&&b<=6,'beban sehari '+t.id+' hari '+d+' = '+b);
+  const slot=[...(sibuk[t.id+':'+d]||[])].sort((a,b2)=>a-b2);
+  let run=0,prev=-10;
+  for(const p of slot){run=p===prev+1?run+1:1;prev=p;assert.ok(run<=4,'berturut-turut <=4');}
+  const senarai=(kelasGuru[t.id+':'+d]||[]).sort((a,b2)=>a.p-b2.p);
+  for(let i=1;i<senarai.length;i++)
+    if(senarai[i].kelas!==senarai[i-1].kelas)
+      assert.ok(senarai[i].p-(senarai[i-1].p+1)>=1,'rehat antara kelas lain');
+}
+assert.ok(ms<15000,'masa jana '+ms+'ms');
+console.log('  kes besar 900 slot semua penapis: 100% dalam '+ms+'ms, sifar clash, sifar langgar');
+})()`},
+{name:'v47 pulih susunan asal fail jadual tepat 100%',run:reliefFixture+`(async()=>{
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const buf=FAIL_BYTES.buffer.slice(FAIL_BYTES.byteOffset,FAIL_BYTES.byteOffset+FAIL_BYTES.byteLength);
+const fail=()=>({files:[{name:'contoh.'+'r'+'oz',arrayBuffer:async()=>buf}],value:''});
+const hashKad=senarai=>senarai.slice().sort().join(';');
+const tupleAsal=data=>data.kadAsal.map(k=>[k.kelas.join('+'),k.guru.join('+'),k.subjek,k.hari,k.waktu,k.tempoh].join('|'));
+const tupleDB=()=>DB.cards.map(c=>{const l=lessonOf(c.lessonId);
+  return [l.classIds.map(id=>klass(id).name).join('+'),
+    l.teacherIds.map(id=>teach(id).short).join('+'),subj(l.subjectId).short,
+    DB.settings.days[c.day].toUpperCase(),c.period+1,c.len].join('|');});
+await reliefUploadFail(fail());
+assert.equal(DB.teachers.length,40);assert.equal(DB.classes.length,20);
+assert.equal(DB.subjects.length,38);assert.equal(DB.cards.length,595);
+assert.equal(DB.settings.school,'SK TANDOP BESAR');
+const dataFail=buildReliefData();
+assert.equal(hashKad(tupleDB()),hashKad(tupleAsal(dataFail)),'kad app sama tepat kad asal 100%');
+assert.ok(reliefSumberHTML(dataFail).includes('38 subjek'));
+assert.ok(reliefSumberHTML(dataFail).includes('595 kad'));
+assert.ok(reliefSumberHTML(dataFail).includes('899 slot'));
+const hashAsal=hashKad(tupleDB());
+// serakkan susunan seperti selepas Jana/seret
+DB.cards.forEach((c,i)=>{c.period=(c.period+3)%11;c.day=(c.day+1)%5;});
+assert.notEqual(hashKad(tupleDB()),hashAsal);
+// batal upload: data berterabur kekal tidak berubah
+confirm=()=>false;
+await reliefUploadFail(fail());
+assert.notEqual(hashKad(tupleDB()),hashAsal,'batal = data lama tidak berubah');
+// upload semula fail asal: pulih tepat
+confirm=()=>true;
+await reliefUploadFail(fail());
+assert.equal(hashKad(tupleDB()),hashAsal,'upload semula pulihkan susunan asal tepat');
+assert.ok(DB.cards.every(c=>!c.locked),'kad pulih tidak dikunci lalai');
+// penapis setara susunan asal
+const a=DB.settings.penapisAsal;
+assert.ok(a,'analisis penapis asal wujud');
+assert.equal(a.maksSehari,9);assert.equal(a.maksBerturut,6);assert.equal(a.bebanMaks,29);
+DB.settings.teacherFilters=penapisDariAnalisisAsal(a);
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'susunan asal lulus penapis cadangan 100%');
+assert.ok(htmlPenapisAsal().includes('bukan tetapan asal fail'));
+// legenda ikut kelas helaian
+reliefTukarSumber('semasa');
+const helaianPra=helaianJadual('kelas','PRA WIRA');
+assert.ok(helaianPra.includes('PRA WIRA'));
+assert.ok(!helaianPra.includes('PW</td><td>PRA WAJA'),'legenda PRA WIRA bukan PRA WAJA');
+const helaian1=helaianJadual('kelas','1 WAJA');
+assert.ok(helaian1.includes('PENDIDIKAN JASMANI THP 1'),'legenda PJ THP 1 untuk Tahun 1');
+assert.ok(helaian1.includes('TASMIK THP 1'),'legenda TSK THP 1 untuk Tahun 1');
+console.log('  pulih asal: 40 guru 20 kelas 38 subjek 595 kad hash sama; penapis asal maks9 berturut6 bebanMaks29');
+})()`},
+{name:'v47 tarikh tempatan mula semula design sumber',run:reliefFixture+`
+assert.equal(tarikhTempatan(new Date(2026,11,27,2,47)),'2026-12-27','tarikh tempatan bukan UTC');
+assert.equal(tarikhTempatan(new Date(2026,0,1,0,5)),'2026-01-01');
+const label=Array.from(SENARAI_DESIGN_JADUAL,d=>d[1]);
+assert.deepEqual(label,['🌈 Pelangi 3D','🌊 Lautan 3D','☀️ Matahari 3D','🌿 Rimba 3D','🍬 Gula-gula 3D','⬛ Hitam Putih 3D','🔷 Abstrak Geometrik','🫧 Gelombang','🚀 Angkasa Neon','💥 Retro Komik','👑 Elegan Emas','🏛️ Klasik Sijil','📰 Akhbar Retro','🎫 Tiket Bas','🧩 Puzzle Ceria','🌿 Batik Malaysia','🚀 Papan Kawalan','📚 Papan Hitam','🎨 Cat Air','🏁 Sukan','🕌 Geometrik Islam']);
+// Mula Semula bersih draf + tanda sepenuhnya
+reliefTukarSumber('semasa');
+document.querySelector('#relDate').value='2026-12-27';
+reliefState().status={'2026-12-27':{GA:{reason:'MC',blocked:[1],ajarSendiri:[2]}}};
+reliefState().draft={tarikh:'2026-12-27',rows:[{pengganti:'GB'}]};
+confirm=()=>true;
+reliefMulaSemula();
+assert.equal(reliefState().draft,null);
+assert.equal(reliefState().status['2026-12-27'],undefined,'tanda hari itu dipadam sepenuhnya');
+`},
+{name:'v47 penapis universal enam jenis solver import CRUD contoh',run:`
+render=()=>{}; toast=()=>{}; save=()=>{};
+DB=blank(); normalize();
+DB.settings.days=['Ahad','Isnin','Selasa','Rabu','Khamis'];
+DB.settings.periods=6; DB.settings.times=defaultTimes(6);
+DB.settings.setWaktu=[{id:'sw1',nama:'Waktu Utama',periods:6,times:DB.settings.times,rehatSlots:[],breaks:[]}];
+DB.settings.autoSync=false;
+DB.classes=[{id:'c1',name:'1 WAJA',short:'1W',off:{},setWaktu:'Waktu Utama'}];
+const subjek=['BM','PJ','PAI','PH','IPS','MZ'];
+DB.subjects=subjek.map(x=>({id:'s'+x,name:x,short:x,off:{}}));
+DB.teachers=subjek.map(x=>({id:'g'+x,name:'Guru '+x,short:x,off:{}}));
+const beban={BM:2,PJ:2,PAI:2,PH:3,IPS:1,MZ:1};
+DB.lessons=subjek.map(x=>({id:'l'+x,classIds:['c1'],teacherIds:['g'+x],subjectId:'s'+x,group:'',len:1,perWeek:beban[x],minBlok:1,maxBlok:1}));
+DB.cards=[];
+DB.settings.peraturanUniversal=[
+ {id:'r1',jenis:'tidakHariSama',subjekA:'sBM',subjekB:'sPJ',kelasIds:[],hidup:true,sumber:'manual'},
+ {id:'r2',jenis:'mestiIkut',subjekA:'sIPS',subjekB:'sMZ',kelasIds:[],hidup:true,sumber:'manual'},
+ {id:'r3',jenis:'tidakBolehDiikut',subjekA:'sBM',subjekB:'',kelasIds:[],hidup:true,sumber:'manual'},
+ {id:'r4',jenis:'mestiHariSama',subjekA:'sPAI',subjekB:'sBM',kelasIds:[],hidup:true,sumber:'manual'},
+ {id:'r5',jenis:'waktuSama',subjekA:'sPH',subjekB:'',kelasIds:[],hidup:true,sumber:'manual'},
+ {id:'r6',jenis:'agihanBerturutan',subjekA:'sPAI',subjekB:'',kelasIds:[],param:2,hidup:true,sumber:'manual'}
+];
+// susunan langgar dikesan pemeriksa
+const langgarKad=[{lessonId:'lBM',day:0,period:0,len:1},{lessonId:'lBM',day:0,period:1,len:1},
+ {lessonId:'lPJ',day:0,period:2,len:1},{lessonId:'lPH',day:0,period:3,len:1},
+ {lessonId:'lPH',day:1,period:4,len:1},{lessonId:'lIPS',day:2,period:0,len:1},
+ {lessonId:'lMZ',day:3,period:0,len:1},{lessonId:'lPAI',day:0,period:4,len:1},
+ {lessonId:'lPAI',day:3,period:1,len:1}];
+assert.ok(langgarPeraturanUniversal(langgarKad).length>=6,'semua jenis pelanggaran dikesan: '+langgarPeraturanUniversal(langgarKad).map(x=>x.teks).join('; '));
+// Jana hasilkan susunan patuh semua peraturan
+for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=false;
+for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value='1';
+document.querySelector('#g_time').value='10';
+(async()=>{
+await runGenerate(false);
+assert.equal(DB.cards.length,11,'semua kad masuk');
+assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'Jana patuh enam peraturan universal: '+langgarPeraturanUniversal(DB.cards).map(x=>x.teks).join('; '));
+// CRUD manual melalui UI fungsi
+document.querySelector('#pu_jenis').value='tidakHariSama';
+document.querySelector('#pu_a').value='sPJ';
+document.querySelector('#pu_b').value='sPAI';
+document.querySelector('#pu_skop').value='semua';
+document.querySelector('#pu_param').value='2';
+document.querySelector('#pu_kelas').selectedOptions=[];
+peraturanSimpan();
+assert.equal(senaraiPeraturan().length,7,'tambah peraturan manual');
+const baharu=senaraiPeraturan()[6];
+peraturanHidupMati(baharu.id,false);
+assert.equal(peraturanHidup().length,6,'matikan peraturan');
+peraturanEdit(baharu.id);
+assert.equal(_peraturanEditId,baharu.id);
+document.querySelector('#pu_jenis').value='mestiHariSama';
+document.querySelector('#pu_a').value='sPJ';
+document.querySelector('#pu_b').value='sMZ';
+document.querySelector('#pu_skop').value='semua';
+document.querySelector('#pu_param').value='2';
+document.querySelector('#pu_kelas').selectedOptions=[];
+peraturanSimpan();
+assert.equal(senaraiPeraturan().find(r=>r.id===baharu.id).jenis,'mestiHariSama','edit peraturan');
+confirm=()=>true; peraturanPadam(baharu.id);
+assert.equal(senaraiPeraturan().length,6,'padam peraturan');
+// contoh + kegunaan setiap penapis dalam UI
+const htmlU=htmlPeraturanUniversal(), htmlG=teacherFilterHTML();
+for(const j of Object.values(JENIS_PERATURAN)){
+  assert.ok(htmlU.includes(j.kegunaan),'kegunaan universal: '+j.label);
+  assert.ok(htmlU.includes(j.contoh),'contoh universal: '+j.label);}
+assert.ok((htmlG.match(/Kegunaan:/g)||[]).length>=4,'kegunaan penapis guru');
+assert.ok((htmlG.match(/Contoh:/g)||[]).length>=4,'contoh penapis guru');
+// import peraturan dari fail contoh (Tandop: 2 PJ tidak hari sama)
+if(FAIL_BYTES){
+  const data=FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES));
+  assert.equal(data.hubunganKad.length,2,'Tandop 2 rekod hubungan kad');
+  const dbFail=binaDBDariFailJadual(data);
+  assert.equal(dbFail.settings.peraturanUniversal.length,2,'peraturan import masuk senarai universal');
+  assert.ok(dbFail.settings.peraturanUniversal.every(r=>r.jenis==='tidakHariSama'&&r.sumber==='fail'&&r.hidup));
+  assert.notEqual(dbFail.settings.peraturanUniversal[0].subjekA,dbFail.settings.peraturanUniversal[1].subjekA,'PJ THP1 dan THP2 subjek berasingan');
+  DB=dbFail; normalize();
+  assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'susunan asal Tandop patuh peraturan asalnya');
+}
+console.log('  penapis universal: 6 jenis patuh Jana, CRUD lulus, import Tandop 2 peraturan');
+})()`}
+,
+{name:'v47 ujian penerimaan Tandop maks5 tidak lojik mesra guru semua masuk',run:reliefFixture+`(async()=>{
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES));
+DB=binaDBDariFailJadual(data); normalize();
+const subjekKhas=new Set(DB.subjects.filter(x=>x.short==='PH'||['R','E','H','A','T'].includes(x.short)).map(x=>x.id));
+DB.cards.forEach(c=>{if(subjekKhas.has(lessonOf(c.lessonId).subjectId))c.locked=true;});
+assert.equal(DB.cards.filter(c=>c.locked).length,108,'PH perhimpunan + REHAT dikunci');
+const kedudukanKunci=DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
+function setUI(f){DB.settings.teacherFilters={...defaultTeacherFilters(),...f};
+ for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k];
+ for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=String(f[k]||1);}
+setUI({maxEnabled:true,maxDay:5});
+const analisis=analisisKebolehlaksanaan(buildCtx(0));
+assert.ok(analisis.mustahil.length>=30,'maksimum 5 dikesan tidak lojik: '+analisis.mustahil.length+' guru');
+assert.equal(analisis.cadangan.maxDay,6,'cadangan lojik maksimum 6');
+const mesra=cadanganPenapisMesra();
+assert.equal(mesra.penapis.maxDay,6);assert.equal(mesra.penapis.minDay,1);
+assert.equal(mesra.penapis.consecutiveMax,5);assert.equal(mesra.penapis.classRest,1);
+DB.cards=DB.cards.filter(c=>c.locked);
+setUI(mesra.penapis);
+document.querySelector('#g_time').value='30';
+const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
+assert.equal(DB.cards.length,595,'semua 595 kad masuk');
+assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'sifar clash');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'sifar langgar penapis');
+assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'PJ tidak hari sama dipatuhi');
+assert.equal(DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),kedudukanKunci,'kad khas kekal');
+const selesa=ringkasanKeselesaan(DB.cards);
+assert.ok(selesa.maksSehari<=6&&selesa.maksBerturut<=5,'keselesaan guru: '+selesa.teks);
+console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+' guru), mesra maks6 semua 595 kad dalam '+ms+'ms; '+selesa.teks);
+})()`}
+
+);
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
