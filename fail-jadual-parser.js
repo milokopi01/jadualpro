@@ -541,7 +541,7 @@ function huraiFailJadual(input){
  // tepat seperti susunan asal fail, kad demi kad, tanpa solver.
  const bilikSah=idx=>(idx>=0&&idx<bilikNama.length)?bilikNama[idx]:'';
  const pelajaranAsal=pelajaran.map((p,i)=>({
-  subjek:subjek[p.subjek],
+  subjek:subjek[p.subjek],subjekIdx:p.subjek,
   guru:p.guru.map(gi=>guru[gi].singkat),
   kelas:[...new Set(p.kumpulan.map(ki=>kelasNama[kumpulan[ki].kelas]))],
   kumpulan:p.kumpulan.map(ki=>({kelas:kelasNama[kumpulan[ki].kelas],nama:kumpulan[ki].seluruh?'':(kumpulan[ki].nama||'')})),
@@ -552,7 +552,7 @@ function huraiFailJadual(input){
  const kadAsal=kad.map(k=>{
   const p=pelajaranAsal[k.pelajaran];
   return {pelajaran:k.pelajaran,hari:hari[Math.log2(k.hariBit)],waktu:k.waktu,tempoh:p.tempohKad,
-   subjek:p.subjek,guru:p.guru.slice(),kelas:p.kelas.slice(),
+   subjek:p.subjek,subjekIdx:p.subjekIdx,guru:p.guru.slice(),kelas:p.kelas.slice(),
    kumpulan:p.kumpulan.map(x=>({...x})),bilik:bilikSah(k.bilik)||p.bilik};
  });
  const kumpulanKelas={};

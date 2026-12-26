@@ -1,3 +1,76 @@
+JadualPro v49 — Kunci Kad Khas + PJ Tepat + Amaran Penapis Serta-Merta
+=====================================================================
+
+App live: https://milokopi01.github.io/jadualpro/
+Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
+              (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
+Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v49
+---------------------
+1. KUNCI KAD KHAS PUKAL (Semak & Jana):
+   - Butang "Kunci kad khas (dikunci/jumlah)" kunci semua kad
+     perhimpunan (PH), rehat dan pembentukan karakter pada
+     kedudukan semasa sekali tekan; "Buka kunci kad khas" buka
+     semula. Jana tidak mengalih kad khas yang dikunci.
+   - Contoh SK Tandop: 108 kad khas (PH Ahad waktu 1 + REHAT),
+     dikunci -> Jana penapis mesra maks 6 -> semua 595 kad masuk,
+     kad khas kekal kedudukan asal, sifar clash/langgar.
+
+2. SUBJEK IKUT INDEKS ASAL FAIL (pepijat PJ dibaiki):
+   - Singkatan subjek boleh pendua dalam fail (PJ THP1/PJ THP2,
+     TSK THP1/THP2, R/E/H/A/T rehat, PW). Sebelum ini pelajaran
+     dipeta ikut singkatan, jadi semua kad PJ jadi PJ THP1 dan
+     peraturan "PJ THP2 tidak boleh hari sama" tidak berkesan.
+   - Kini pelajaran/kad dipeta ikut indeks subjek asal fail tepat;
+     kedua-dua peraturan PJ THP1 dan PJ THP2 berkesan, tiada lagi
+     amaran subjek tiada pelajaran. Susunan kad tidak berubah.
+
+3. AMARAN PENAPIS TIDAK LOJIK SERTA-MERTA:
+   - Bila penapis guru diubah, app terus semak dan papar amaran
+     tanpa perlu tekan Jana. Contoh SK Tandop maksimum 5 sehari:
+     "Maksimum 5 waktu sehari tidak lojik: 30 guru beban melebihi
+     25 waktu seminggu (5 x 5 hari). Cadangan lojik minimum:
+     maksimum 6 waktu sehari" + butang Guna cadangan (pakai
+     sahaja) atau Guna cadangan & Jana semula.
+
+4. RESTORE TETAPKAN PENAPIS SETARA ASAL:
+   - Upload/import fail asal kini menetapkan penapis guru kepada
+     penapis setara susunan asal fail (Tandop: maks 9 sehari,
+     berturut-turut 6 + rehat 1) supaya kad asal tidak ditanda
+     paksa/langgar oleh penapis lama (cth mesra maks 6). Modal dan
+     toast memaklumkan perkara ini. Laraskan semula penapis
+     (cth butang mesra guru) sebelum Jana jika mahu. Peraturan
+     universal asal fail kekal diimport.
+
+5. LABEL MASA ASAL KEKAL:
+   - Label KARAKTER (T1)/NILAM (T2 3)/KHATAM (T456) 9:45-10:00
+     kekal sebagai label masa asal; tiada kad KARAKTER direka.
+
+CARA UJI DI PERANTI
+------------------
+1. Buka /jadualpro/KBA7010, upload/import fail SK Tandop, Teruskan
+   modal — jadual utama 40 guru, 20 kelas, 595 kad, penapis guru
+   maks 9 (setara asal), kad asal tiada tanda paksa.
+2. Semak & Jana: tetapkan maksimum 5 — amaran tidak lojik 30 guru
+   melebihi 25 + cadangan 6 mesti keluar serta-merta.
+3. Tekan Kunci kad khas (108/108), guna penapis mesra guru, Jana
+   sehingga siap — 595/595 masuk, PH kekal Ahad waktu 1, REHAT
+   kekal, sifar clash.
+4. Upload semula fail asal untuk restore — susunan asal kembali,
+   penapis kembali maks 9, tiada tanda paksa.
+
+NOTA
+----
+- Code.gs TIDAK berubah dalam v49 — jangan deploy semula backend.
+- Cache app: digital-timetable-v49. Jika paparan lama, refresh
+  (Ctrl+Shift+R) atau tutup-buka app.
+- v49 belum fasa anti-clone dan belum sesuai dijual selagi repo
+  awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
+
+---------------------------------------------------------------------
+SEJARAH v48 (kekal berfungsi)
+---------------------------------------------------------------------
 JadualPro v48 — Modal Pengesahan Dalam App + Import Fail Peranti
 ================================================================
 

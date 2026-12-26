@@ -707,7 +707,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v48"),'cache v48');
+assert.ok(SW_JS.includes("digital-timetable-v49"),'cache v49');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -748,6 +748,76 @@ assert.equal(DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';')
 assert.equal(DB.cards.length,595,'terima upload modal = 595 kad asal');
 assert.notEqual(DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),hashSerak,'susunan asal dipulihkan');
 console.log('  v48 modal: batal kekal, terima 40/20/38/595, butang import fail peranti, dialog natif sifar');
+})()`}
+
+,
+{name:'v49 kunci kad khas PJ indeks amaran serta-merta restore penapis asal',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Kunci kad khas'),'butang kunci kad khas wujud');
+assert.ok(HTML_APP.includes('Buka kunci kad khas'),'butang buka kunci kad khas wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
+// label masa asal kekal, tiada kad KARAKTER direka
+assert.ok((data.labelJadual||[]).some(l=>l.nama==='KARAKTER'&&l.mula==='09:45'&&l.tamat==='10:00'),'label KARAKTER 9:45-10:00 kekal');
+DB=binaDBDariFailJadual(data); normalize();
+assert.equal(DB.cards.length,595);
+assert.ok(!DB.subjects.some(x=>/KARAKTER/.test(x.name)),'tiada subjek/kad KARAKTER direka');
+assert.ok((DB.settings.labelJadualAsal||[]).some(l=>l.nama==='KARAKTER'),'label asal disimpan dalam DB');
+// 4. restore: penapis guru setara asal (maks9 berturut6), kad asal tiada langgar/paksa
+assert.equal(DB.settings.teacherFilters.maxDay,9,'restore tetapkan maks setara asal 9');
+assert.equal(DB.settings.teacherFilters.consecutiveMax,6,'restore berturut-turut setara asal 6');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'kad asal tiada langgar penapis selepas restore');
+// 2. PJ THP1/THP2 ikut indeks asal: kedua-dua ada pelajaran + kad, peraturan berkesan
+const pj1=DB.subjects.find(x=>/JASMANI THP 1/.test(x.name)), pj2=DB.subjects.find(x=>/JASMANI THP 2/.test(x.name));
+assert.ok(pj1&&pj2&&pj1.id!==pj2.id,'PJ THP1/THP2 subjek berasingan');
+const kadSubjek=id=>DB.cards.filter(c=>lessonOf(c.lessonId).subjectId===id).length;
+assert.ok(kadSubjek(pj1.id)>0,'kad PJ THP1 wujud: '+kadSubjek(pj1.id));
+assert.ok(kadSubjek(pj2.id)>0,'kad PJ THP2 wujud (bukan semua THP1): '+kadSubjek(pj2.id));
+const tsk1=DB.subjects.find(x=>/TASMIK THP 1/.test(x.name)), tsk2=DB.subjects.find(x=>/TASMIK THP 2/.test(x.name));
+assert.ok(kadSubjek(tsk1.id)>0&&kadSubjek(tsk2.id)>0,'TSK THP1/THP2 kad berasingan');
+const analisisPJ=analisisKebolehlaksanaan(buildCtx(0));
+assert.ok(!analisisPJ.mustahil.some(m=>m.jenis==='peraturan'),'tiada amaran peraturan PJ tidak berkesan');
+assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'susunan asal patuh peraturan PJ');
+// 3. amaran serta-merta maks5 melalui saveTeacherFilters (tanpa Jana)
+render=()=>{}; save=()=>{}; toast=()=>{};
+assert.ok(teacherFilterHTML().includes('tf_maxDay'),'kawalan penapis wujud');document.querySelector('#g_time').value='30';
+function setUI(f){for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k];
+ for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=String(f[k]||1);}
+setUI({maxEnabled:true,maxDay:5});
+saveTeacherFilters();
+const htmlAmaran=document.querySelector('#gCadangan').innerHTML;
+assert.ok(htmlAmaran.includes('tidak lojik'),'amaran serta-merta maks5 dipapar: '+htmlAmaran.slice(0,200));
+assert.ok(/30 guru beban melebihi 25/.test(htmlAmaran),'ringkasan 30 guru melebihi 25: '+htmlAmaran.slice(0,300));
+assert.ok(htmlAmaran.includes('Cadangan lojik minimum')&&htmlAmaran.includes('6 waktu sehari'),'cadangan lojik 6 dipapar');
+assert.ok(htmlAmaran.includes('Guna cadangan'),'butang guna cadangan ada');
+assert.equal(cadanganTerkini.maxDay,6,'cadanganTerkini maks6');
+// guna cadangan tanpa Jana
+gunaCadanganPenapis(false);
+assert.equal(DB.settings.teacherFilters.maxDay,6,'guna cadangan tetapkan maks6 tanpa Jana');
+// 1. kunci kad khas pukal -> Jana mesra -> kad khas kekal, 595 masuk
+const bil=bilanKadKhasSafe();
+function bilanKadKhasSafe(){return bilanganKadKhas();}
+assert.equal(bil.jumlah,108,'kad khas PH+REHAT 108: '+bil.jumlah);
+kunciKadKhas();
+assert.equal(bilanganKadKhas().dikunci,108,'semua kad khas dikunci pukal');
+const kedudukan=DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
+assert.ok(DB.cards.filter(c=>c.locked).some(c=>c.day===0&&c.period===0&&subj(lessonOf(c.lessonId).subjectId).short==='PH'),'PH Ahad waktu1 dikunci');
+const mesra=cadanganPenapisMesra(); DB.settings.teacherFilters=mesra.penapis; setUI(mesra.penapis);
+DB.cards=DB.cards.filter(c=>c.locked);
+document.querySelector('#g_time').value='30';
+const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
+assert.equal(DB.cards.length,595,'semua 595 kad masuk selepas kunci kad khas');
+assert.equal(DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';'),kedudukan,'kad khas kekal kedudukan asal selepas Jana');
+assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'sifar clash');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'sifar langgar penapis mesra');
+assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'peraturan PJ THP1+THP2 dipatuhi selepas Jana');
+// buka kunci kad khas pukal
+bukaKunciKadKhas();
+assert.equal(bilanganKadKhas().dikunci,0,'buka kunci kad khas pukal');
+// restore semula: penapis kembali setara asal, tiada tanda langgar
+DB=binaDBDariFailJadual(data); normalize();
+assert.equal(DB.settings.teacherFilters.maxDay,9,'restore kedua penapis asal maks9');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'restore tiada kad paksa/langgar');
+console.log('  v49: kad khas 108 kunci kekal Jana 595 dalam '+ms+'ms, PJ THP1 '+kadSubjek(pj1.id)+' THP2 '+kadSubjek(pj2.id)+', amaran maks5 serta-merta, restore penapis asal');
 })()`}
 
 );
