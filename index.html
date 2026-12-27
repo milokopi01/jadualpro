@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=109"></script>
+<script src="relief-engine.js?v=110"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4281,8 +4281,8 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
 // label NILAM/KHATAM). Dikenal dari nama/singkatan subjek pelajaran kad.
 function kadKhas(c) {
   if (c.khasMasa || c.khas === 'rehat' || c.khas === 'karakter') return true;
-  const l = lessonOf(c.lessonId); if (!l) return false;
-  const s = subj(l.subjectId);
+  const l = DB.lessons.find(x=>x.id===c.lessonId); if (!l) return false;
+  const s = DB.subjects.find(x=>x.id===l.subjectId)||{name:'',short:''};
   const teks = ((s.name || '') + ' ' + (s.short || '')).toUpperCase();
   return /PERHIMPUNAN|REHAT|KARAKTER|NILAM|KHATAM/.test(teks) || (s.short || '').toUpperCase() === 'PH';
 }
