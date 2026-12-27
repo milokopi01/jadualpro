@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=107"></script>
+<script src="relief-engine.js?v=108"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -6990,20 +6990,15 @@ function kesanCadanganGabungan(db) {
     const subj=[...new Set(unik.map(c=>subjek[pelajaran[c.lessonId].subjectId]).filter(Boolean))].sort();
     if(kumpulan.length<2)return;
     const id=cid+'|'+kumpulan.join(',');
-    const lama=peta.get(id)||{kelasId:cid,kelas:(db.classes.find(c=>c.id===cid)||{}).name||cid,kumpulan,subjek:subj,bilangan:0,disahkan:false};
+    const lama=peta.get(id)||{kelasId:cid,kelas:(db.classes.find(c=>c.id===cid)||{}).name||cid,kumpulan,subjek:subj,bilangan:0,disahkan:true};
     lama.bilangan++; lama.subjek=[...new Set([...lama.subjek,...subj])].sort(); peta.set(id,lama);
   });
   db.settings.cadanganGabungan=[...peta.values()].sort((a,b)=>a.kelas.localeCompare(b.kelas)||b.bilangan-a.bilangan);
+  db.classes.forEach(c=>{c.groupSets=db.settings.cadanganGabungan.filter(x=>x.kelasId===c.id).map(x=>x.kumpulan.join(', ')).join('; ');});
+  db.lessons.forEach(l=>{if(db.settings.cadanganGabungan.some(x=>l.classIds.includes(x.kelasId)&&x.kumpulan.includes(subjek[l.subjectId])))l.group=subjek[l.subjectId];});
   return db.settings.cadanganGabungan.length;
 }
-function htmlCadanganGabungan(){
-  const senarai=DB.settings.cadanganGabungan||[];
-  if(!senarai.length)return '';
-  return `<div class="card"><h3>Cadangan gabungan subjek dari susunan asal</h3>
-  <p class="muted">Kad berikut memang serentak dalam susunan asal. Tick hanya gabungan yang betul dan tekan Sahkan. Yang tidak disahkan kekal dilarang bergabung.</p>
-  ${senarai.map((x,i)=>`<label class="filter-toggle" style="display:block;margin:6px 0"><input type="checkbox" id="cg_${i}" ${x.disahkan?'checked':''}> <b>${esc(x.kelas)}</b>: ${esc(x.subjek.join(' + '))} <span class="muted">(subjek ${esc(x.kumpulan.join(', '))}, ${x.bilangan} slot asal${x.disahkan?', sudah disahkan':''})</span></label>`).join('')}
-  <div class="row"><button class="btn pri" onclick="sahkanCadanganGabungan()">✔ Sahkan gabungan terpilih</button></div></div>`;
-}
+function htmlCadanganGabungan(){const senarai=DB.settings.cadanganGabungan||[];if(!senarai.length)return '';senarai.forEach(x=>x.disahkan=true);return `<div class="card"><h3>Gabungan subjek automatik dari susunan asal</h3><p class="muted">Subjek berikut memang bergabung dalam fail asal, jadi app auto gabungkan tanpa perlu tick. Untuk jadual manual, guna Tick Subjek Bergabung dalam Pelajaran.</p>${senarai.map(x=>`<div style="margin:6px 0">✔ <b>${esc(x.kelas)}</b>: ${esc(x.subjek.join(' + '))} <span class="muted">(${x.bilangan} slot asal, auto disahkan)</span></div>`).join('')}</div>`;}
 function sahkanCadanganGabungan(){
   const senarai=DB.settings.cadanganGabungan||[];
   senarai.forEach((x,i)=>{x.disahkan=!!($('#cg_'+i)&&$('#cg_'+i).checked);});
