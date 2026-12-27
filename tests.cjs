@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v55"),'cache v55');
+assert.ok(SW_JS.includes("digital-timetable-v56"),'cache v56');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1110,6 +1110,15 @@ console.log('  v54 auto-ejas UI/log lulus');
 assert.ok(HTML_APP.includes('untilComplete && elapsed() < 25'),'fasa kualiti Jana sehingga siap wujud');
 assert.ok(HTML_APP.includes('Math.min(q, 900)'),'skor kualiti tidak terhad kecil');
 console.log('  v55 kualiti lulus');
+})()`}
+,
+{name:'v56 gabungan subjek hanya set pengguna',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('gabungan hanya jika pengguna set sendiri'),'peraturan gabungan pengguna wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
+DB=binaDBDariFailJadual(data); normalize();
+assert.ok(DB.classes.every(c=>!c.groupSets),'lalai tiada gabungan automatik selepas upload');
+console.log('  v56 gabungan lalai kosong lulus');
 })()`}
 
 );

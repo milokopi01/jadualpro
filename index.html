@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=55"></script>
-<script src="fail-jadual-parser.js?v=55"></script>
+<script src="relief-engine.js?v=56"></script>
+<script src="fail-jadual-parser.js?v=56"></script>
 
 <script>
 'use strict';
@@ -6936,7 +6936,7 @@ function binaDBDariFailJadual(data) {
     const kumpulan = [...new Set(((data.kumpulanKelas || {})[n] || []).filter(Boolean))];
     return { id: 'k' + i, name: n, short: n, off: {},
       guruKelas: (data.guruKelas && data.guruKelas[n]) || '',
-      groupSets: kumpulan.length > 1 ? kumpulan.join(', ') : '',
+      groupSets: '', // v56 gabungan hanya jika pengguna set sendiri, bukan automatik dari fail
       setWaktu: setUntuk(n) };
   });
   const idKelas = {}; db.classes.forEach(c => idKelas[c.name] = c.id);

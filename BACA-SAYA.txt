@@ -1,10 +1,17 @@
-JadualPro v55 — Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v56 — Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v56
+---------------------
+Subjek bergabung (cth Pendidikan Islam + Moral) hanya
+serentak jika pengguna set gabungan itu sendiri dalam
+tetapan kelas. Lalai selepas upload tiada gabungan
+automatik dari fail.
 
 APA BERUBAH DALAM v55
 ---------------------
@@ -155,10 +162,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v55 — jangan deploy semula backend.
-- Cache app: digital-timetable-v55. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v56 — jangan deploy semula backend.
+- Cache app: digital-timetable-v56. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v55 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v56 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
