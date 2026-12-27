@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=106"></script>
+<script src="relief-engine.js?v=107"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -907,7 +907,7 @@ function normalize() {
   DB.cards = (DB.cards || []).filter(c => ids.has(c.lessonId) && c.day >= 0 && c.day < S.days.length && c.period >= 0 && c.period + c.len <= S.periods);
   // v51 — Data lama (peranti/awan) dinaik taraf: kad karakter dari label
   // masa asal + kad REHAT penuh, tanpa hilang susunan sedia ada.
-  naikTarafKadKhasMasa(DB);
+  naikTarafKadKhasMasa(DB); DB.cards.filter(kadKhas).forEach(c=>c.locked=true);
   // v37 — Kesan automatik kad lama yang dipaksa letak (tanpa bendera paksa).
   // Pulangkan bilangan kad yang benderanya berubah (untuk simpan di mula app).
   return kesanKadPaksaLama();
@@ -1295,7 +1295,6 @@ const VIEWS = {
         <button class="btn danger big" id="genStopBtn" onclick="stopGenerate()" disabled>⏹ Berhenti</button>
         <button class="btn" onclick="clearCards(false)">Kosongkan (kekal kunci)</button>
         <button class="btn" onclick="kunciKadKhas()">🔒 Kunci kad khas (${bilanganKadKhas().dikunci}/${bilanganKadKhas().jumlah})</button>
-        <button class="btn" onclick="bukaKunciKadKhas()">🔓 Buka kunci kad khas</button>
         <button class="btn" onclick="kunciSemulaRuangKosong()">🔒 Kunci ruang kosong asal (${bilanganRuangKosong().dikunci}/${bilanganRuangKosong().jumlah})</button>
         <button class="btn" onclick="bukaKunciRuangKosong()">🔓 Buka kunci ruang kosong</button>
         <button class="btn" onclick="unlockAll()">🔓 Buka kunci semua</button>
@@ -4319,7 +4318,7 @@ async function unlockAll() {
 async function clearCards(all) {
   if (generating) return toast('Tekan Berhenti sebelum mengosongkan jadual.');
   if (!await sahDalamApp('Kosongkan jadual?', teksSah(all ? 'Kosongkan semua slot termasuk yang dikunci?' : 'Kosongkan semua slot yang tidak dikunci?'), 'Kosongkan', true)) return;
-  DB.cards = DB.cards.filter(c => c.khasMasa || c.khas === 'rehat' || (!all && c.locked)); save(); render(); toast('Jadual dikosongkan. Kad karakter dan REHAT kekal.');
+  DB.cards = DB.cards.filter(c => kadKhas(c) || (!all && c.locked)); save(); render(); toast('Jadual dikosongkan. Kad karakter dan REHAT kekal.');
 }
 
 /* =========================================================
