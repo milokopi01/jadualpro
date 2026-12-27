@@ -538,8 +538,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=94"></script>
-<script src="fail-jadual-parser.js?v=94"></script>
+<script src="relief-engine.js?v=95"></script>
+<script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
 'use strict';
@@ -1403,7 +1403,7 @@ const VIEWS = {
       <p class="muted">Satu tiket untuk setiap guru ganti. Cetak, gunting di garis putus-putus dan beri kepada guru.</p>
       <div class="tiket-grid" id="relTiket">${reliefTiketHTML()}</div>
     </div>` : ''}
-    <div class="card"><h3>❄️ Freeze guru</h3>
+    <div class="card admin-sahaja"><h3>❄️ Freeze guru</h3>
       <p class="muted">Guru freeze tidak akan diberi relief automatik (kecuali mod kecemasan).</p>
       <div class="row"><select id="relFreezePilih">${calonFreeze.map(t => `<option value="${esc(t.short)}">${esc(t.name)} (${esc(t.short)})</option>`).join('')}</select>
       <button class="btn" onclick="reliefFreezeTambah()">❄️ Freeze</button></div>
@@ -1415,12 +1415,12 @@ const VIEWS = {
       <p class="muted">Sejarah ini kekal walaupun Excel baharu dimuat naik — Susun Automatik beri relief kepada guru paling kurang dahulu. Ia hanya dipadam jika anda tekan Reset Statistik.</p>
     </div>
     <details class="card"><summary style="cursor:pointer"><b>📅 Rekod relief lepas (ikut tarikh)</b></summary><div style="margin-top:10px">${reliefRekodLepasHTML()}</div></details>
-    <div class="card"><h3>📱 No. telefon WhatsApp guru ${telLock ? '<span class="pill">🔒 Dikunci</span>' : '<span class="pill">🔓 Boleh ubah</span>'}</h3>
+    <div class="card admin-sahaja"><h3>📱 No. telefon WhatsApp guru ${telLock ? '<span class="pill">🔒 Dikunci</span>' : '<span class="pill">🔓 Boleh ubah</span>'}</h3>
       <p class="muted">Nombor telefon guru sumber relief semasa (jadual semasa atau fail jadual). Dikunci dengan PIN pada peranti ini — hanya pentadbir boleh ubah. Nombor dipakai untuk hantar Kad Relief WhatsApp.</p>
       <div class="row"><button class="btn" onclick="reliefTelBukaDialog()">${telLock ? '🔓 Buka dengan PIN' : '🔒 Kunci'}</button><button class="btn" onclick="reliefTelTukarPinDialog()">🔑 Tukar PIN</button><input id="relTelCari" placeholder="🔎 Cari guru..." style="flex:1;min-width:180px"></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px">${telItems}</div>
     </div>
-    <details class="card"><summary style="cursor:pointer"><b>🏫 Kepala surat rasmi sekolah</b> <span class="muted">(dipaparkan pada laporan, tiket dan gambar)</span></summary>
+    <details class="card admin-sahaja"><summary style="cursor:pointer"><b>🏫 Kepala surat rasmi sekolah</b> <span class="muted">(dipaparkan pada laporan, tiket dan gambar)</span></summary>
       <div class="kepala-borang" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px">
         <label>Tajuk laporan<input id="kp_tajuk" value="${esc(k.tajuk)}"></label>
         <label>Nama sekolah<input id="kp_sekolah" value="${esc(k.sekolah)}"></label>
@@ -6927,7 +6927,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v94',
+    'Versi cache: digital-timetable-v95',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -7323,7 +7323,7 @@ function reliefSumberHTML(data) {
       <button class="btn ${sumber === 'semasa' ? 'aktif' : ''}" onclick="reliefTukarSumber('semasa')">▦ Jadual semasa app ini<br><small>${esc(DB.settings.namaSekolah || DB.settings.school || 'Sekolah semasa')} · ${DB.teachers.length} guru · ${DB.classes.length} kelas · ${DB.rooms.length} bilik</small></button>
       <button class="btn ${sumber === 'failjadual' ? 'aktif' : ''}" onclick="reliefTukarSumber('failjadual')" ${failJ ? '' : 'disabled'}>📂 Fail jadual<br><small>${failJ ? esc(failJ.sekolah || 'Fail jadual') : 'Belum diupload'}</small></button>
     </div>
-    <label class="rel-upload">📂 Tekan di sini untuk ${failJ ? 'ganti' : 'upload'} fail jadual
+    <label class="rel-upload admin-sahaja">📂 Tekan di sini untuk ${failJ ? 'ganti' : 'upload'} fail jadual
       <small>Fail dibaca dalam peranti ini sahaja dan disimpan dalam peranti supaya kekal selepas refresh. Fail rosak atau bukan fail jadual akan ditolak tanpa mengubah data lama.</small>
       <input type="file" id="relFailIn" style="display:none" onchange="reliefUploadFail(this)">
     </label>
