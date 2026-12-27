@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=123"></script>
+<script src="relief-engine.js?v=124"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7806,7 +7806,7 @@ function reliefGridHTML(ctx) {
       const rel = rows.map((b, i) => i).find(i => rows[i].waktu === w && rows[i].pengganti === g.singkat);
       if (rel !== undefined) {
         const rk = ReliefEngine.coTeachers(ctx, rows[rel]).includes(g.singkat);
-        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" title="${rk ? 'Rakan sekelas guru tidak hadir · ' : ''}Seret untuk pindah; tekan untuk pilih, tekan sekali lagi untuk batal"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}${reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}</small>` : ''}${rows[rel].bilik ? `<small class="masa-kad">${esc(rows[rel].bilik)}</small>` : ''}</td>`;
+        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" title="RELIEF ${esc(rows[rel].kelas)} · ${esc(rows[rel].subjek)} · ${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}&#10;Guru tidak hadir: ${esc(namaGuru(rows[rel].guruAsal))} (${esc(rows[rel].guruAsal)})&#10;Pengganti: ${esc(namaGuru(rows[rel].pengganti))} (${esc(rows[rel].pengganti)})${rows[rel].bilik ? '&#10;Bilik: ' + esc(rows[rel].bilik) : ''}"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}${reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}</small>` : ''}${rows[rel].bilik ? `<small class="masa-kad">${esc(rows[rel].bilik)}</small>` : ''}</td>`;
       }
       const a = ajar(g.singkat, w);
       if (a.length) {
