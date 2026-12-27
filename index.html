@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=115"></script>
+<script src="relief-engine.js?v=116"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4147,7 +4147,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
     return n;
   };
   let best = { placed: baseline, missing: missingOf(baseline), clash: kiraClashKad(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
-  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 100000 + r.filterIssues.length * 100 + kiraLebihanSubjek(ctx,r.placed) * 50000 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
+  const skorHasil = r => r.missing * 1000000 + kiraClashKad(r.placed) * 100000 + r.filterIssues.length * 100 + kiraLebihanSubjek(ctx,r.placed) * 50000 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
   // v53 — Susunan semasa yang LENGKAP (cth susunan asal selepas upload,
   // ruang kosong asal dikunci) ialah calon terbaik permulaan walaupun
   // melanggar penapis baharu: pembaikan setempat bermula daripadanya
@@ -4199,7 +4199,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
           shouldStop,
           onProgress: () => showProgress(),
         });
-      } else if (best.missing === 0 && ((best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length)) && (tries % 3 !== 2 || best.filterIssues.length <= 20)) {
+      } else if (best.missing === 0 && ((best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length) || kiraLebihanSubjek(ctx,best.placed)>0) && (tries % 3 !== 2 || best.filterIssues.length <= 20)) {
         // v53 — Pembaikan setempat dari susunan lengkap: tukar kad
         // antara hari/slot sehingga penapis lulus, tanpa kad hilang
         // dan tanpa masuk ruang kosong terkunci. Hirisan berulang
@@ -4244,7 +4244,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   const peratusAkhir = total ? Math.round((total - best.missing) / total * 100) : 100;
   bar.style.width = peratusAkhir + '%';
   if (error) msg.textContent = 'Ralat: ' + error.message + '. Hasil terbaik disimpan.';
-  else if (best.missing === 0 && !best.filterIssues.length && !(best.langgarUniversal && best.langgarUniversal.length)) {
+  else if (best.missing === 0 && !(best.clash||0) && !best.filterIssues.length && !(best.langgarUniversal && best.langgarUniversal.length) && !kiraLebihanSubjek(ctx,best.placed)) {
     msg.textContent = `✔ Berjaya! Semua ${total} waktu disusun mematuhi semua penapis dalam ${elapsed().toFixed(1)} saat (${tries} cubaan).`;
     toast('Jadual berjaya dijana!');
   } else if (analisis.mustahil.length && best.missing <= batasBawah && best.filterIssues.length <= batasIsu) {
@@ -4257,6 +4257,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
       ' Cuba Jana sehingga siap untuk carian lebih lama.';
   }
   msg.textContent += ' ' + ringkasanKeselesaan(best.placed, ctx).teks;
+  if (kiraLebihanSubjek(ctx,best.placed)) msg.textContent += ' ⚠ Lebihan subjek sehari: ' + kiraLebihanSubjek(ctx,best.placed) + '.';
   if (best.langgarUniversal && best.langgarUniversal.length) msg.textContent += ' ⚠ ' + best.langgarUniversal.length + ' peraturan universal belum dipatuhi: ' + best.langgarUniversal.slice(0, 5).map(x => x.teks).join('; ') + (best.langgarUniversal.length > 5 ? '; …' : '') + '.';
   if (clSelepas.length) msg.textContent += ' ⚠ ' + clSelepas.length + ' clash masa sebenar masih ada — tekan "Semak Clash" dalam paparan jadual.';
   const ae = DB.settings.autoEjas || {};
@@ -7047,7 +7048,7 @@ function bilanganRuangKosong() {
   const dikunci = senarai.filter(x => { const k = byId(DB.classes, x.kelasId); return k && k.off && k.off[x.day + '-' + x.period]; }).length;
   return { jumlah: senarai.length, dikunci };
 }
-function bukaKunciRuangKosong() {
+function bukaKunciRuangKosong() { DB.settings.ruangKosongDikunci=false;
   (DB.settings.ruangKosongAsal || []).forEach(x => { const k = byId(DB.classes, x.kelasId); if (k && k.off) delete k.off[x.day + '-' + x.period]; });
   save(); render(); toast('🔓 Ruang kosong asal dibuka kunci — Jana boleh guna ruang itu.');
 }
