@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=120"></script>
+<script src="relief-engine.js?v=121"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1356,7 +1356,7 @@ const VIEWS = {
       const st = status[t.short];
       const waktuGuru = [...new Set(data.kelas.filter(k => k.guru === t.short && k.hari === dayLabel).map(k => k.waktu))].sort((a, b) => a - b);
       return `<div class="card rel-cip" data-k="${esc((t.name + ' ' + t.short).toLowerCase())}" style="padding:10px;${isAbs ? 'border:2px solid #dc2626;background:#fef2f2' : ''}">
-        <b>${esc(t.name)}</b> <span class="muted">${esc(t.short)}</span><br>
+        <b>${esc(t.name)}</b> <span class="muted">${esc(t.short)}</span><br><span class="pill" style="margin-top:6px">${waktuGuru.length} waktu ${esc(dayLabel)}${waktuGuru.length ? ' · W' + waktuGuru.join(', W') : ''}</span><br>
         <button class="btn ${isAbs ? 'danger' : ''}" style="margin-top:6px" onclick="reliefTandaGuru('${esc(t.short)}')">${isAbs ? '✖ Tidak hadir' : 'Tanda tidak hadir'}</button>
         ${isAbs ? `<div style="margin-top:8px"><select onchange="reliefSebab('${esc(t.short)}',this.value)">
           ${RELIEF_SEBAB.map(r => `<option ${st.reason === r ? 'selected' : ''}>${r}</option>`).join('')}
