@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=81"></script>
-<script src="fail-jadual-parser.js?v=81"></script>
+<script src="relief-engine.js?v=82"></script>
+<script src="fail-jadual-parser.js?v=82"></script>
 
 <script>
 'use strict';
@@ -1033,31 +1033,28 @@ const AFTER = {};
 const VIEWS = {
   // v18 — Daftar / log masuk. Akaun disimpan dalam simpanan awan (tab _PENGGUNA).
   auth() {
-    return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam simpanan awan.') + bannerLaluanHTML() + `
-    <div class="card"><h3>🔐 Log masuk</h3>
-      <p class="muted">Emel, Password dan Kod Sekolah.</p><label>Emel</label>
-      <div class="row"><input id="a_emel" type="email" placeholder="Emel" autocomplete="off"></div>
-      <div class="row" style="margin-top:8px"><label>Password</label><input id="a_pass" type="password" placeholder="Password" autocomplete="off">
-      <label>Kod Sekolah</label><input id="a_kod" placeholder="Kod Sekolah" autocomplete="off" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
-      <div class="row" style="margin-top:10px"><button class="btn pri" onclick="logMasuk()">Log masuk</button></div>
-      <p class="muted" id="a_log"></p>
-    </div>
-    <div class="card"><h3>🆕 Daftar akaun baharu</h3>
-      <p class="muted">Nama, emel, kata laluan (sekurang-kurangnya 6 aksara) dan kod sekolah anda. Kod sekolah yang belum wujud akan <b>didaftarkan automatik</b> — tiada pengesahan Master Admin diperlukan (PIN sekolah dijana automatik dan disimpan di peranti anda). Kod contoh ABC1234 / CBA1234 juga boleh digunakan.</p>
-      <div class="row"><input id="r_nama" placeholder="Nama penuh"></div>
-      <div class="row" style="margin-top:8px"><input id="r_emel" type="email" placeholder="Emel"></div>
-      <div class="row" style="margin-top:8px"><input id="r_pass" type="password" placeholder="Kata laluan (min 6 aksara)" autocomplete="new-password">
-      <input id="r_kod" placeholder="Kod sekolah" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
-      <div class="row" style="margin-top:10px"><button class="btn pri" onclick="daftarPengguna()">Daftar akaun</button></div>
-      <p class="muted" id="r_log"></p>
-    </div>
-    <div class="card" style="border:2px solid ${laluanLink.jenis === 'pemilik' ? '#f5b942' : '#1d4ed8'}" id="kadPemilik"><h3>👑 ${laluanLink.jenis === 'pemilik' ? 'Pemilik (Master Admin)' : 'Master Admin'}</h3>
-      <p class="muted">Master Admin hanya perlu kata laluan — boleh buka mana-mana sekolah, daftar sekolah baharu dan seed jadual contoh.</p>
-      <div class="row"><input id="m_pass" type="password" placeholder="Kata laluan Master Admin" autocomplete="current-password">
-      <button class="btn pri" onclick="logMasukMaster()">Log masuk Master Admin</button></div>
-      <p class="muted" id="m_log"></p>
+    const kod = laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : '';
+    return `<div style="min-height:78vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#202124;border-radius:24px;padding:24px">
+      <div style="width:min(920px,100%);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center">
+        <div><div style="font-size:34px;font-weight:500;letter-spacing:-.5px"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
+        <h1 style="font-size:44px;line-height:1.15;margin:28px 0 16px;font-weight:400">Log masuk</h1>
+        <p style="font-size:18px;color:#444746">Gunakan Akaun Google anda</p>
+        ${kod?`<p style="margin-top:24px;font-size:16px">Sekolah: <b>${kod}</b></p>`:''}
+        </div>
+        <div>
+          <button class="btn pri" style="width:100%;min-height:64px;font-size:18px;border-radius:999px" onclick="logMasukGoogle()">Log masuk dengan Google</button>
+          <p class="muted" style="color:#5f6368;margin-top:18px">Pengguna biasa hanya login akaun Google. Tiada password app, tiada daftar akaun baharu pada link sekolah. 10 pengguna pertama aktif, pengguna ke-11 menunggu pengesahan Master Admin sekolah.</p>
+          <p class="muted" id="a_log" style="color:#b3261e"></p>
+          <hr style="border:0;border-top:1px solid #dadce0;margin:28px 0">
+          <label style="color:#202124">Master Admin Sekolah / Pemilik</label>
+          <div class="row" style="margin-top:8px"><input id="m_pass" type="password" placeholder="Password Master Admin" autocomplete="off" style="background:#fff;color:#202124;border:1px solid #747775">
+          <button class="btn" onclick="logMasukMaster()">Masuk Master</button></div>
+          <p class="muted" id="m_log"></p>
+        </div>
+      </div>
     </div>`;
   },
+
   // v13 — Pintu kod sekolah. Satu simpanan awan dikongsi banyak sekolah;
   // kod sekolah ialah kunci yang menentukan sekolah mana dibuka.
   gate() {
@@ -6432,6 +6429,7 @@ async function daftarPengguna() {
     go('gate');
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
+function logMasukGoogle(){ window.open("https://accounts.google.com/AccountChooser?continue="+encodeURIComponent(location.href),"_blank"); const el=document.querySelector("#a_log"); if(el) el.textContent="Pilih akaun Google dalam tab baharu, kemudian kembali ke halaman ini."; }
 async function logMasuk() {
   const emel = $('#a_emel').value.trim(), pass = $('#a_pass').value, kod = normKod($('#a_kod').value);
   const logEl = $('#a_log');
@@ -6922,7 +6920,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v81',
+    'Versi cache: digital-timetable-v82',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
