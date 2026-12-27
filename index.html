@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=54"></script>
-<script src="fail-jadual-parser.js?v=54"></script>
+<script src="relief-engine.js?v=55"></script>
+<script src="fail-jadual-parser.js?v=55"></script>
 
 <script>
 'use strict';
@@ -2516,7 +2516,7 @@ let rngJana = Math.random;
 function benihRng(benih) { let a = (benih >>> 0) || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function score(occ, ctx, lessonId, len, d, p) {
   const l = ctx.lmap[lessonId];
-  let sc = rngJana() * 3 + p * 0.12;
+  let sc = rngJana() * 1.5 + p * 0.35;
   // v38 — Kad single berturutan: bonus LEMBUT yang kuat bila slot bersebelahan
   // dengan unit pelajaran sama yang sudah diletak, selagi turutan terhasil
   // tidak melebihi maxBlok. Bonus sahaja — kalau tiada slot bersebelahan
@@ -2999,15 +2999,15 @@ function skorKualiti(ctx, cards) {
         run = pp === prev + 1 ? run + 1 : 1; prev = pp;
         if (run > 4) q += (run - 4) * 0.8;
       });
-      if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 0.3;
+      if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 1.0;
     }
   }
   for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
     const busy = new Set();
     for (let p = 0; p < ctx.P; p++) if ((occ.cls[c.id] || {})[key3(d, p)]) busy.add(p);
-    if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 0.15;
+    if (busy.size) { q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 3.0; q += Math.max(...busy) * 0.2; }
   }
-  return Math.min(q, 90);
+  return Math.min(q, 900);
 }
 function sumberPelajaran(ctx, lessonId) {
   const cache = ctx._sumberLesson || (ctx._sumberLesson = {});
@@ -4079,7 +4079,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   let error = null;
   showProgress();
   try {
-    while ((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) && !shouldStop()) {
+    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < 25 && tries < 14)) && !shouldStop()) {
       const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
       const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
       const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),

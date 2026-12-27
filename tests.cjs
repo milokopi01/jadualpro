@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v54"),'cache v54');
+assert.ok(SW_JS.includes("digital-timetable-v55"),'cache v55');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1104,6 +1104,12 @@ assert.ok(HTML_APP.includes('OFF = penapis fix tepat ikut kehendak pengguna'),'O
 assert.ok(HTML_APP.includes('Maksimum sehari Auto (langkah terakhir)'),'maksimum sehari langkah terakhir');
 assert.ok(HTML_APP.includes('Auto-ejas dipakai'),'log ejasan wujud');
 console.log('  v54 auto-ejas UI/log lulus');
+})()`}
+,
+{name:'v55 kualiti susunan padat bukan laju sahaja',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('untilComplete && elapsed() < 25'),'fasa kualiti Jana sehingga siap wujud');
+assert.ok(HTML_APP.includes('Math.min(q, 900)'),'skor kualiti tidak terhad kecil');
+console.log('  v55 kualiti lulus');
 })()`}
 
 );
