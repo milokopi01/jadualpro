@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=111"></script>
+<script src="relief-engine.js?v=112"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -2871,7 +2871,7 @@ function analisisKebolehlaksanaan(ctx) {
     }
     if (f.minEnabled && hariAda && beban < hariAda * f.minDay) {
       guruMinKurang.push({ t, hariAda, beban });
-      batasIsu += 1;
+      batasIsu += hariAda * f.minDay - beban;
       mustahil.push({ jenis: 'minimum', nama: t.name, beban, kapasiti: hariAda * f.minDay, lebihan: hariAda * f.minDay - beban,
         mesej: `${t.name}: beban ${beban} waktu seminggu tidak cukup untuk minimum ${f.minDay} waktu × ${hariAda} hari (${hariAda * f.minDay} waktu) — kurangan ${hariAda * f.minDay - beban} waktu.` });
     }
@@ -3093,7 +3093,7 @@ function skorKualiti(ctx, cards) {
       const set=new Set();
       cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId]; if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}});
       const maks=DB.settings.maksSubjekSehari||5;
-      if(set.size>maks)q+=(set.size-maks)*80;
+      if(set.size>maks)q+=(set.size-maks)*800;
     }
   }
   for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
@@ -3101,7 +3101,7 @@ function skorKualiti(ctx, cards) {
     for (let p = 0; p < ctx.P; p++) if ((occ.cls[c.id] || {})[key3(d, p)]) busy.add(p);
     if (busy.size) { q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 3.0; q += Math.max(...busy) * 0.2; }
   }
-  return Math.min(q, 900);
+  return Math.min(q, 9000);
 }
 function sumberPelajaran(ctx, lessonId) {
   const cache = ctx._sumberLesson || (ctx._sumberLesson = {});
@@ -4143,7 +4143,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
     return n;
   };
   let best = { placed: baseline, missing: missingOf(baseline), clash: kiraClashKad(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
-  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 1000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
+  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 100000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
   // v53 — Susunan semasa yang LENGKAP (cth susunan asal selepas upload,
   // ruang kosong asal dikunci) ialah calon terbaik permulaan walaupun
   // melanggar penapis baharu: pembaikan setempat bermula daripadanya
