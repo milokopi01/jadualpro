@@ -247,6 +247,29 @@ function logMasuk_(ss, body) {
   if (u.peranan !== 'master' && normKod_(u.kod) !== kod) throw new Error('Kod sekolah tidak sepadan dengan akaun ini.');
   return sesiOut_(u, dapatkanToken_(ss, u));
 }
+
+var GOOGLE_CLIENT_ID = '977378378749-3os0qorsenbk17j242vikfem0gkkpto7.apps.googleusercontent.com';
+function logMasukGoogle_(ss, body) {
+  var kod = normKod_(body.kod);
+  if (!validKod_(kod)) throw new Error('Kod sekolah tidak sah.');
+  var school = findSchool_(ss, kod);
+  if (!school) throw new Error('Kod sekolah ' + kod + ' belum berdaftar. Hanya pemilik boleh daftar sekolah baharu.');
+  var resp = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(body.credential || '')), { muteHttpExceptions: true });
+  var info = JSON.parse(resp.getContentText() || '{}');
+  if (resp.getResponseCode() !== 200 || info.aud !== GOOGLE_CLIENT_ID || !info.email || String(info.email_verified) !== 'true') throw new Error('Akaun Google tidak dapat disahkan.');
+  var emel = String(info.email).toLowerCase();
+  var u = cariPengguna_(ss, emel);
+  if (u && normKod_(u.kod) !== kod) throw new Error('Kod sekolah tidak sepadan dengan akaun Google ini.');
+  if (!u) {
+    var rows = usersRows_(ss).filter(function(x){ return normKod_(x.kod) === kod && x.peranan !== 'menunggu'; });
+    var peranan = rows.length < 10 ? 'guru' : 'menunggu';
+    var salt = buatSalt_();
+    usersSheet_(ss).appendRow([String(info.name || emel), emel, sha256Hex_(salt + ':google'), salt, kod, peranan, new Date().toISOString().slice(0,10), '', '']);
+    u = cariPengguna_(ss, emel);
+  }
+  if (u.peranan === 'menunggu') throw new Error('Akaun Google anda menunggu pengesahan Master Admin sekolah.');
+  return sesiOut_(u, dapatkanToken_(ss, u));
+}
 function logMasukMaster_(ss, body) {
   var m = pastikanMaster_(ss);
   var pass = String(body.password || '');
@@ -414,12 +437,13 @@ function doPost(e) {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var action = String(body.action || '');
     // v18 — Daftar / log masuk: tanpa token (tindakan ini yang MENCIPTA sesi).
-    if (action === 'daftarPengguna' || action === 'logMasuk' || action === 'logMasukMaster') {
+    if (action === 'daftarPengguna' || action === 'logMasuk' || action === 'logMasukMaster' || action === 'logMasukGoogle') {
       var ssAuth = SpreadsheetApp.openById(SPREADSHEET_ID);
       var lockA = LockService.getScriptLock(); lockA.waitLock(30000);
       try {
         if (action === 'daftarPengguna') out = daftarPengguna_(ssAuth, body);
         else if (action === 'logMasuk') out = logMasuk_(ssAuth, body);
+        else if (action === 'logMasukGoogle') out = logMasukGoogle_(ssAuth, body);
         else out = logMasukMaster_(ssAuth, body);
       } finally { lockA.releaseLock(); }
       return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
