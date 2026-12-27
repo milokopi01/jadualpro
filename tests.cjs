@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v63"),'cache v63');
+assert.ok(SW_JS.includes("digital-timetable-v67"),'cache v67');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1170,6 +1170,28 @@ console.log('  v62 auto tepi penapis lulus');
 {name:'v63 gabungan tidak disahkan dibuang',run:reliefFixture+`(async()=>{
 assert.ok(HTML_APP.includes('cadanganGabungan'),'semakan gabungan disahkan wujud');
 console.log('  v63 gabungan lulus');
+})()`}
+,
+{name:'v64 ubah guru kelas draf',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Ubah Guru Kelas'),'butang ubah guru kelas wujud');
+console.log('  v64 guru kelas lulus');
+})()`}
+,
+{name:'v65 tetapan cetakan jadual waktu',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('htmlTetapanCetakan'),'tetapan cetakan wujud');
+assert.equal((HTML_APP.match(/id="kadCetakan"/g)||[]).length,1,'satu kad cetakan sahaja');
+console.log('  v65 tetapan cetakan lulus');
+})()`}
+,
+{name:'v66 baris karakter set waktu',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Pembentukan Karakter / NILAM / KHATAM'),'baris karakter wujud');
+console.log('  v66 karakter lulus');
+})()`}
+,
+{name:'v67 analisis upload fail',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Analisis Upload Fail Jadual'),'panel analisis wujud');
+assert.ok(HTML_APP.includes('senarai penambahbaikan app'),'senarai penambahbaikan wujud');
+console.log('  v67 analisis upload lulus');
 })()`}
 
 );

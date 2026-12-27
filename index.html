@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=63"></script>
-<script src="fail-jadual-parser.js?v=63"></script>
+<script src="relief-engine.js?v=67"></script>
+<script src="fail-jadual-parser.js?v=67"></script>
 
 <script>
 'use strict';
@@ -1158,23 +1158,7 @@ const VIEWS = {
   settings() {
     const s = DB.settings, c = s.cetakan || {};
     // v43 — Kad Tetapan Cetakan (header, logo, design).
-    const kadCetakan = `<div class="card" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
-    <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke simpanan awan bersama jadual.</p>
-    <div class="grid2">
-      <div><label>Nama sekolah (header)</label><input id="c_nama" value="${esc(c.namaSekolah || '')}" placeholder="${esc(s.namaSekolah || s.school || 'SK SELAMA (K)')}"></div>
-      <div><label>Tahun</label><input id="c_tahun" value="${esc(c.tahun || '')}" placeholder="${esc(s.year || '')}"></div>
-      <div><label>Alamat sekolah</label><input id="c_alamat" value="${esc(c.alamat || '')}" placeholder="09810 Serdang, Kedah Darul Aman"></div>
-      <div><label>Program</label><input id="c_program" value="${esc(c.program || '')}" placeholder="Program Transformasi Sekolah 2025 (TS25)"></div>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div><label>Logo sekolah (kiri)</label><div class="row" style="align-items:center">${c.logoSekolah ? `<img src="${esc(c.logoSekolah)}" alt="Logo sekolah" style="height:56px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">` : '<span class="muted">Tiada logo</span>'}<input type="file" id="c_logo" accept="image/*" style="display:none" onchange="muatLogoCetakan(this, 'logoSekolah')"><button class="btn sm" onclick="document.getElementById('c_logo').click()">Muat naik logo</button>${c.logoSekolah ? `<button class="btn sm danger" onclick="padamLogoCetakan('logoSekolah')">Padam logo</button>` : ''}</div></div>
-      <div><label>Logo kedua (kanan, cth logo TS25)</label><div class="row" style="align-items:center">${c.logoKedua ? `<img src="${esc(c.logoKedua)}" alt="Logo kedua" style="height:56px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">` : '<span class="muted">Tiada logo</span>'}<input type="file" id="c_logo2" accept="image/*" style="display:none" onchange="muatLogoCetakan(this, 'logoKedua')"><button class="btn sm" onclick="document.getElementById('c_logo2').click()">Muat naik logo</button>${c.logoKedua ? `<button class="btn sm danger" onclick="padamLogoCetakan('logoKedua')">Padam logo</button>` : ''}</div></div>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div><label>Design — Jadual Guru</label><select id="c_tg">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatGuru === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">1 Klasik (gaya jadual asal) · 2 Korporat Moden (jalur header navy, baris berselang) · 3 Premium Elegan (navy + emas, fon serif)</p></div>
-      <div><label>Design — Jadual Kelas</label><select id="c_tk">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatKelas === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">Design terakhir yang dipilih dalam pratonton cetakan jadi lalai untuk paparan itu.</p></div>
-    </div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="simpanCetakan()">Simpan tetapan cetakan</button></div></div>`;
+
     return head('Maklumat Asas', 'Nama sekolah, hari persekolahan, bilangan waktu sehari dan masa setiap waktu.') +
     `<div class="card"><div class="grid2">
       <div><label>Nama sekolah</label><input id="s_school" value="${esc(s.school)}" placeholder="cth: SK Taman Ilmu"></div>
@@ -1208,13 +1192,14 @@ const VIEWS = {
           <td><input type="time" class="t_e" data-set="${si}" data-i="${i}" value="${t.e}" onchange="tetapTamatSet(${si}, ${i})"></td>
           <td><span class="sw_tempoh" data-set="${si}" data-i="${i}">${tempoh != null && tempoh >= 0 ? tempoh + ' minit' : '—'}</span></td>
           <td><input type="checkbox" class="t_r" data-set="${si}" data-i="${i}" ${adaWaktuRehat ? 'checked' : ''} onchange="kemasKiniRehat(${si})" title="Waktu ini sendiri jadi REHAT (tiada pelajaran)"></td>
-          <td>${st.times.length > 1 ? `<button class="btn sm" onclick="padamWaktuSet(${si}, ${i})" title="Padam waktu ini">×</button>` : ''}</td></tr>`;
+          <td>${st.times.length > 1 ? `<button class="btn sm" onclick="padamWaktuSet(${si}, ${i})" title="Padam waktu ini">×</button>` : ''}</td></tr>` +
+          (st.times[i+1] && jurangMinit(t.e, st.times[i+1].s) > 0 ? `<tr style="background:rgba(20,184,166,.15)"><td><b>KARAKTER</b></td><td>${esc(t.e)}</td><td>${esc(st.times[i+1].s)}</td><td><b>${jurangMinit(t.e, st.times[i+1].s)} minit</b></td><td colspan="2" class="muted">Pembentukan Karakter / NILAM / KHATAM ikut tahap kelas</td></tr>` : '');
       }).join('')}
       </table>
       <p class="muted sw_ringkas" data-set="${si}">${ringkasanRehat(st)}</p>
       <p class="muted" style="font-size:12px">Kelas guna set ini: ${kelasGunaSet(st.nama).join(', ') || '— (tiada kelas — jadi Waktu Utama)'}</p>
     </div>`).join('')}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="tambahSetWaktu()" ${s.setWaktu.length >= 10 ? 'disabled' : ''}>+ Tambah set waktu (maks 10)</button><button class="btn pri" onclick="saveSettings()">Simpan</button></div></div>${kadCetakan}` + nextBtn('classes', 'Seterusnya: Kelas');
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="tambahSetWaktu()" ${s.setWaktu.length >= 10 ? 'disabled' : ''}>+ Tambah set waktu (maks 10)</button><button class="btn pri" onclick="saveSettings()">Simpan</button></div></div>` + nextBtn('classes', 'Seterusnya: Kelas');
   },
 
   classes() {
@@ -1251,7 +1236,7 @@ const VIEWS = {
     const baris = senarai.map((l,i)=>{const s=subj(l.subjectId);
       return `<tr><td>${i+1}</td><td><b>${esc(kelas.name)}</b></td><td>${esc(lTeachers(l)||'Tanpa guru')}</td><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td style="text-align:center"><b>${l.perWeek}</b></td><td style="text-align:center">${l.perWeek*minitSeWaktu}</td><td style="white-space:nowrap"><button class="btn" style="min-height:44px" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn danger" style="min-height:44px" onclick="removeItem('lessons','${l.id}')">Buang</button></td></tr>`;}).join('');
     const draf = kelas ? `<div class="card"><h3>Draf Jadual Kelas ${esc(kelas.name)}</h3>
-      <p style="font-size:17px"><b>GURU KELAS :</b> ${esc(kelas.guruKelas||'—')}</p>
+      <div class="row" style="align-items:center"><p style="font-size:17px;margin:0"><b>GURU KELAS :</b> ${esc(kelas.guruKelas||'—')}</p><button class="btn" style="min-height:44px" onclick="ubahGuruKelas('${kelas.id}')">Ubah Guru Kelas</button></div>
       <p class="muted">Jumlah draf kelas ini: <b>${jumlahKali} kali</b> (${jumlahKali*minitSeWaktu} minit). Tambah atau buang subjek di sini sebelum Jana.</p>
       <div class="tt-wrap"><table class="list"><tr><th>BIL</th><th>KELAS</th><th>NAMA GURU</th><th>MATA PELAJARAN</th><th>KALI</th><th>JUMLAH (minit)</th><th></th></tr>${baris||'<tr><td colspan="7">Belum ada subjek untuk kelas ini.</td></tr>'}</table></div>
       <div class="row" style="margin-top:12px"><button class="btn pri big" onclick="editLesson(null,{classIds:['${kelas.id}']})">＋ Tambah Subjek ${esc(kelas.name)}</button>
@@ -1303,6 +1288,7 @@ const VIEWS = {
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
       <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></div>
+    ${htmlAnalisisUpload()}
     ${htmlCadanganGabungan()}
     ${htmlPenapisAsal()}
     ${teacherFilterHTML()}
@@ -1793,6 +1779,16 @@ function editOff(kind, id) {
   $('#offSave').onclick = () => { o.off = off; save(); closeModal(); render(); toast('Disimpan.'); };
 }
 
+
+function ubahGuruKelas(kelasId){
+  const kelas=DB.classes.find(c=>c.id===kelasId); if(!kelas)return;
+  openModal(`<h3>Ubah Guru Kelas — ${esc(kelas.name)}</h3>
+  <p class="muted">Tick seorang guru kelas.</p>
+  <input id="gk_cari" placeholder="Cari nama guru…" oninput="document.querySelectorAll('.tick-gk').forEach(x=>x.style.display=x.textContent.toUpperCase().includes(this.value.toUpperCase())?'block':'none')" style="width:100%;margin-bottom:8px">
+  <div style="max-height:300px;overflow:auto">${DB.teachers.map(t=>`<label class="tick-gk" style="display:block;padding:12px;font-size:17px;cursor:pointer"><input type="radio" name="gk_pilih" value="${esc(t.name)}" ${(kelas.guruKelas||'').toUpperCase()===t.name.toUpperCase()?'checked':''} style="width:24px;height:24px;vertical-align:middle"> ${esc(t.name)}</label>`).join('')}</div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="gkSimpan">Simpan Guru Kelas</button></div>`);
+  $('#gkSimpan').onclick=()=>{const pilih=document.querySelector('input[name=gk_pilih]:checked'); if(!pilih)return toast('Tick seorang guru kelas dahulu.'); kelas.guruKelas=pilih.value; save(); closeModal(); render(); toast('Guru kelas '+kelas.name+': '+pilih.value);};
+}
 function tetapGabunganKelas(kelasId){
   const kelas=DB.classes.find(c=>c.id===kelasId); if(!kelas)return;
   const senarai=DB.lessons.filter(l=>l.classIds.includes(kelasId));
@@ -2093,6 +2089,26 @@ function skorPeraturanCalon(occ, ctx, lessonId, len, d, p) {
   return sc;
 }
 
+function htmlTetapanCetakan(){
+  const s=DB.settings, c=s.cetakan||{};
+  return `<div class="card" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
+    <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke simpanan awan bersama jadual.</p>
+    <div class="grid2">
+      <div><label>Nama sekolah (header)</label><input id="c_nama" value="${esc(c.namaSekolah || '')}" placeholder="${esc(s.namaSekolah || s.school || 'SK SELAMA (K)')}"></div>
+      <div><label>Tahun</label><input id="c_tahun" value="${esc(c.tahun || '')}" placeholder="${esc(s.year || '')}"></div>
+      <div><label>Alamat sekolah</label><input id="c_alamat" value="${esc(c.alamat || '')}" placeholder="09810 Serdang, Kedah Darul Aman"></div>
+      <div><label>Program</label><input id="c_program" value="${esc(c.program || '')}" placeholder="Program Transformasi Sekolah 2025 (TS25)"></div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><label>Logo sekolah (kiri)</label><div class="row" style="align-items:center">${c.logoSekolah ? `<img src="${esc(c.logoSekolah)}" alt="Logo sekolah" style="height:56px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">` : '<span class="muted">Tiada logo</span>'}<input type="file" id="c_logo" accept="image/*" style="display:none" onchange="muatLogoCetakan(this, 'logoSekolah')"><button class="btn sm" onclick="document.getElementById('c_logo').click()">Muat naik logo</button>${c.logoSekolah ? `<button class="btn sm danger" onclick="padamLogoCetakan('logoSekolah')">Padam logo</button>` : ''}</div></div>
+      <div><label>Logo kedua (kanan, cth logo TS25)</label><div class="row" style="align-items:center">${c.logoKedua ? `<img src="${esc(c.logoKedua)}" alt="Logo kedua" style="height:56px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">` : '<span class="muted">Tiada logo</span>'}<input type="file" id="c_logo2" accept="image/*" style="display:none" onchange="muatLogoCetakan(this, 'logoKedua')"><button class="btn sm" onclick="document.getElementById('c_logo2').click()">Muat naik logo</button>${c.logoKedua ? `<button class="btn sm danger" onclick="padamLogoCetakan('logoKedua')">Padam logo</button>` : ''}</div></div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><label>Design — Jadual Guru</label><select id="c_tg">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatGuru === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">1 Klasik (gaya jadual asal) · 2 Korporat Moden (jalur header navy, baris berselang) · 3 Premium Elegan (navy + emas, fon serif)</p></div>
+      <div><label>Design — Jadual Kelas</label><select id="c_tk">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatKelas === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">Design terakhir yang dipilih dalam pratonton cetakan jadi lalai untuk paparan itu.</p></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="simpanCetakan()">Simpan tetapan cetakan</button></div></div>`;
+}
 function teacherFilterHTML() {
   const f = DB.settings.teacherFilters;
   const toggle = (key, text) => `<label class="filter-toggle"><input type="checkbox" id="tf_${key}" ${f[key] ? 'checked' : ''} onchange="saveTeacherFilters()">${text}</label>`;
@@ -6843,6 +6859,38 @@ async function reliefUploadFail(input) {
 // pengguna boleh ubah/Jana selepas itu; upload semula fail asal
 // memulihkan susunan asal tepat.
 
+
+function analisisUploadFail(data, db){
+  const r=data.ringkasan||{};
+  const item=[];
+  const tambah=(nama,ada,butiran)=>item.push({nama,status:ada?'Ada dalam app':'Belum ada / belum disahkan',butiran});
+  tambah('Guru',db.teachers.length===r.guru,db.teachers.length+' guru');
+  tambah('Kelas',db.classes.length===r.kelas,db.classes.length+' kelas');
+  tambah('Subjek',db.subjects.length>0,db.subjects.length+' subjek dalam app, '+r.subjek+' dalam fail');
+  tambah('Bilik khas',(r.bilik||0)===db.rooms.length,db.rooms.length+' bilik');
+  tambah('Kad asal',db.cards.length>0,db.cards.length+' kad dalam app, '+r.kad+' kad asal fail');
+  tambah('Kad belum letak dalam fail',!r.kadBelumLetak,(r.kadBelumLetak||0)+' kad belum letak');
+  tambah('Label masa karakter/rehat',(data.labelJadual||[]).length>0,(data.labelJadual||[]).map(x=>x.nama+' '+x.mula+'-'+x.tamat).join(', ')||'tiada label');
+  tambah('Hubungan kad / penapis asal',(data.hubunganKad||[]).length>0,(data.hubunganKad||[]).length+' peraturan hubungan kad');
+  tambah('Kumpulan kelas',Object.keys(data.kumpulanKelas||{}).length>0,Object.values(data.kumpulanKelas||{}).flat().length+' kumpulan');
+  tambah('Guru kelas',Object.keys(data.guruKelas||{}).length>0,Object.keys(data.guruKelas||{}).length+' kelas ada guru kelas');
+  tambah('Set masa loceng',(db.settings.setWaktu||[]).length>0,(db.settings.setWaktu||[]).length+' set waktu dalam app');
+  tambah('Alamat sekolah',!!data.alamat,data.alamat||'tiada alamat dalam fail');
+  tambah('Tahun / sesi',!!data.tahun,data.tahun||'tiada tahun dalam fail');
+  (data.amaran||[]).forEach(a=>tambah('Amaran fail',false,a));
+  tambah('Medan numerik guru / matriks masa',false,'Belum disahkan semantiknya — perlu fail sebelum/selepas satu tetapan diubah untuk sahkan. App tidak meneka medan ini.');
+  db.settings.analisisUpload=item;
+  return item;
+}
+function htmlAnalisisUpload(){
+  const senarai=DB.settings.analisisUpload||[];
+  if(!senarai.length)return '';
+  const belum=senarai.filter(x=>x.status!=='Ada dalam app');
+  return `<div class="card"><h3>Analisis Upload Fail Jadual</h3>
+  <p class="muted">Semua isi fail disemak lawan app. <b>${belum.length} perkara</b> belum ada atau belum disahkan — ini senarai penambahbaikan app.</p>
+  <div class="tt-wrap"><table class="list"><tr><th>Perkara dalam fail</th><th>Status</th><th>Butiran</th></tr>
+  ${senarai.map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td><span class="pill ${x.status==='Ada dalam app'?'ok':'bad'}">${esc(x.status)}</span></td><td>${esc(x.butiran)}</td></tr>`).join('')}</table></div></div>`;
+}
 function kesanCadanganGabungan(db) {
   const pelajaran={}; db.lessons.forEach(l=>pelajaran[l.id]=l);
   const subjek={}; db.subjects.forEach(x=>subjek[x.id]=x.short);
@@ -7056,6 +7104,7 @@ function binaDBDariFailJadual(data) {
   // tidak masukkan kad ke ruang kelas yang memang kosong/tamat awal.
   kunciRuangKosongAsal(db);
   kesanCadanganGabungan(db);
+  analisisUploadFail(data, db);
   return db;
 }
 
@@ -8165,6 +8214,7 @@ const SENARAI_DESIGN_JADUAL = [
 ];
 const SWATCH_WARNA_JADUAL = ['#ff3b6b','#0369a1','#dc2626','#166534','#a21caf','#111111','#f59e0b','#0d9488','#7c3aed','#db2777'];
 function jadualDesignHTML(data) {
+  const tetapanCetakan = htmlTetapanCetakan();
   const bilik = (data.bilikSenarai && data.bilikSenarai.length) ? data.bilikSenarai
     : [...new Set((data.slotJadual || []).map(k => k.bilik).filter(Boolean))];
   return `<div class="card"><h3>🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design</h3>
@@ -8198,7 +8248,7 @@ function jadualDesignHTML(data) {
     </div>
     <p class="muted" id="jdInfo">Pilih guru, kelas atau bilik khas untuk pratonton.</p>
     <div id="pratontonJadual" hidden></div>
-  </div>`;
+  </div>` + tetapanCetakan;
 }
 function jadualSegarPratonton() {
   if (_jadualPratonton.length) pratontonJadual(_jadualPratonton[0].jenis, _jadualPratonton.map(x => x.id), false);
