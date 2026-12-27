@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=73"></script>
-<script src="fail-jadual-parser.js?v=73"></script>
+<script src="relief-engine.js?v=74"></script>
+<script src="fail-jadual-parser.js?v=74"></script>
 
 <script>
 'use strict';
@@ -1275,6 +1275,7 @@ const VIEWS = {
         <div><label>Had masa Jana (minit, maks 120 = 2 jam)</label><input id="g_time" type="number" min="1" max="120" value="${DB.settings.hadMasaJanaMinit||10}" onchange="DB.settings.hadMasaJanaMinit=Math.min(120,Math.max(1,parseInt(this.value)||10));save()"><p class="muted">Lalai 10 minit. Lepas had masa, Jana berhenti dan report khas dikeluarkan. Ejas ikut suka, contoh 120 untuk 2 jam.</p></div>
 
       </div>
+      <div style="margin-top:12px"><b>Kelas Jana dahulu (tick beberapa kelas)</b><p class="muted">Tick kelas yang mahu disusun dahulu. Tiada tick = semua kelas sama rata.</p><div class="row">${DB.classes.map(c=>`<label style="padding:10px;font-size:16px;cursor:pointer"><input type="checkbox" class="kelas-jana-dahulu" value="${c.id}" ${(DB.settings.kelasJanaDahulu||[]).includes(c.id)?'checked':''} onchange="DB.settings.kelasJanaDahulu=[...document.querySelectorAll('.kelas-jana-dahulu:checked')].map(x=>x.value);save()" style="width:22px;height:22px;vertical-align:middle"> ${esc(c.name)}</label>`).join('')}</div></div>
       <div class="row" style="margin-top:14px">
         <button class="btn pri big" id="genBtn" onclick="runGenerate()">⚡ Jana Jadual</button>
         <button class="btn pri big" id="genUntilBtn" onclick="runGenerate(true)">⚡ Jana sehingga siap</button>
@@ -4087,7 +4088,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
     const offs = l.teacherIds.reduce((a, t) => a + Object.keys(ctx.tMap[t]?.off || {}).length, 0) + l.classIds.reduce((a, c) => a + Object.keys(ctx.cMap[c]?.off || {}).length, 0);
     const diff = tLoad / (ctx.D * ctx.P) * 10 + cLoad / (ctx.D * ctx.P) * 6 + offs * 0.15 +
       (l.roomId ? 3 + (bebanBilik[l.roomId] || 0) / (ctx.D * ctx.P) * 6 : 0) +
-      l.classIds.length * 2 + l.teacherIds.length * 2 + (l.group ? 3 : 0);
+      l.classIds.length * 2 + l.teacherIds.length * 2 + (l.group ? 3 : 0) + (l.classIds.some(cid=>(DB.settings.kelasJanaDahulu||[]).includes(cid)) ? 100 : 0);
     units.push(...unitUntukLarian(l, parts, diff, ctx));
   });
   const total = units.reduce((a, u) => a + u.len, 0) + locked.reduce((a, c) => a + c.len, 0);
@@ -6907,7 +6908,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v73',
+    'Versi cache: digital-timetable-v74',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
