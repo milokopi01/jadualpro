@@ -29,7 +29,7 @@ aside{background:linear-gradient(180deg,#0e1730,#0b1220);border-right:1px solid 
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px}
 .logo i{border-radius:4px}.logo i:nth-child(1){background:var(--amber)}.logo i:nth-child(2){background:var(--cyan)}.logo i:nth-child(3){background:var(--green)}.logo i:nth-child(4){background:var(--pink)}
 .brand b{font-family:Sora;font-size:17px;line-height:1.1}.brand small{color:var(--muted);font-size:11px;display:block}
-body.mod-login .app{display:block!important} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
+body.mod-login .app{display:block!important} body.mod-login #menuBtn,body.mod-login .menu-btn{display:none!important} .kad-login{width:min(1040px,100%);box-sizing:border-box} @media(max-width:760px){.kad-login{grid-template-columns:1fr!important;gap:28px!important;padding:32px 24px!important;border-radius:24px!important}.kad-login h1{font-size:36px!important;margin:24px 0 12px!important}.kad-login section{min-width:0}.kad-login input,.kad-login button{max-width:100%} body{overflow-x:hidden} main{max-width:100vw;overflow-x:hidden} .card{max-width:100%;box-sizing:border-box} table{display:block;max-width:100%;overflow-x:auto} .row{flex-wrap:wrap} button,input,select,textarea{max-width:100%}} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
 .nav:hover{background:var(--panel2);color:var(--text)}
 .nav.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--amber)}
 .nav .n{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:var(--line)}
@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=88"></script>
-<script src="fail-jadual-parser.js?v=88"></script>
+<script src="relief-engine.js?v=89"></script>
+<script src="fail-jadual-parser.js?v=89"></script>
 
 <script>
 'use strict';
@@ -1036,7 +1036,7 @@ const VIEWS = {
     const kod = laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : '';
     return `<style>body.mod-login{background:#f0f4f9!important}body.mod-login main{padding:0!important;background:#f0f4f9!important}</style>
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f4f9;color:#1f1f1f;padding:32px 20px;font-family:Arial,sans-serif">
-      <div style="width:min(1040px,100%);background:#fff;border-radius:28px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:64px;box-shadow:0 1px 2px rgba(60,64,67,.15)">
+      <div class="kad-login" style="background:#fff;border-radius:28px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:64px;box-shadow:0 1px 2px rgba(60,64,67,.15)">
         <section>
           <div style="font-size:32px;font-weight:500;letter-spacing:-1px"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
           <h1 style="font-size:44px;font-weight:400;margin:36px 0 18px">Log masuk</h1>
@@ -6926,7 +6926,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v88',
+    'Versi cache: digital-timetable-v89',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
