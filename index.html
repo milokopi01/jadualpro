@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=113"></script>
+<script src="relief-engine.js?v=115"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -3064,6 +3064,7 @@ function ringkasanKeselesaan(cards, ctx) {
     teks: `Keselesaan guru: maksimum ${maksSehari} waktu sehari, berturut-turut paling panjang ${maksBerturut} waktu` +
       (guruBerat ? `, hari paling berat ${guruBerat} (${hariBerat}, ${maksSehari} waktu)` : '') + '.' };
 }
+function kiraLebihanSubjek(ctx,cards){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};let n=0;for(const c of DB.classes)for(let d=0;d<ctx.D;d++){const set=new Set();cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId];if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId);if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));}});const maks=DB.settings.maksSubjekSehari||5;if(set.size>maks)n+=set.size-maks;}return n;}
 function skorKualiti(ctx, cards) {
   const occ = emptyOcc(); cards.forEach(c => occAdd(occ, ctx, c, 1));
   let q = 0;
@@ -3101,7 +3102,7 @@ function skorKualiti(ctx, cards) {
     for (let p = 0; p < ctx.P; p++) if ((occ.cls[c.id] || {})[key3(d, p)]) busy.add(p);
     if (busy.size) { q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 3.0; q += Math.max(...busy) * 0.2; }
   }
-  return Math.min(q, 9000);
+  return q;
 }
 function sumberPelajaran(ctx, lessonId) {
   const cache = ctx._sumberLesson || (ctx._sumberLesson = {});
@@ -3829,6 +3830,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
     }
     return keras;
   }
+  function kosSubjekHypo(cid,d,gerak){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};const set=new Set();(kadKelasSemua[cid]||[]).forEach(i=>{const c=cards[i],g=gerak&&gerak.get(i),hari=g?g.d:c.day;if(hari!==d)return;const sub=ctx.sMap[pelajaranKad[i].subjectId];if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));});return Math.max(0,set.size-(DB.settings.maksSubjekSehari||5))*60;}
   function kosPenuh() {
     let keras = 0, kualiti = 0;
     Object.keys(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++) {
@@ -3837,18 +3839,19 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
     DB.lessons.forEach(l => { for (let d = 0; d < ctx.D; d++)
       keras += Math.max(0, (sesiHari.get(l.id + '|' + d) || 0) - hadSesi(l)) * 35; });
     peraturan.forEach((r, ri) => DB.classes.forEach(c => keras += kosPeraturanHypo(ri, c.id, null)));
+    DB.classes.forEach(c=>{for(let d=0;d<ctx.D;d++)keras+=kosSubjekHypo(c.id,d,null);});
     if (gunaKosKelas) DB.classes.forEach(c => { for (let d = 0; d < ctx.D; d++) for (let p = 0; p < ctx.P; p++)
       keras += kosKelasSlotHypo(c.id, d, p, null); });
     return { keras, kualiti };
   }
   // Delta kos satu gerakan tanpa mengubah keadaan.
   function deltaGerak(gerak) {
-    const guruTerlibat = new Set(), bilikTerlibat = new Set(), peraturanTerlibat = new Set(), kelasTerlibat = new Set();
+    const guruTerlibat = new Set(), bilikTerlibat = new Set(), peraturanTerlibat = new Set(), kelasTerlibat = new Set(), kelasHariTerlibat = new Set();
     for (const [i, g] of gerak) {
       const c = cards[i], l = pelajaranKad[i];
       l.teacherIds.forEach(t => { guruTerlibat.add(t + '|' + c.day); guruTerlibat.add(t + '|' + g.d); });
       if (l.roomId) { bilikTerlibat.add(l.roomId + '|' + c.day); bilikTerlibat.add(l.roomId + '|' + g.d); }
-      l.classIds.forEach(cid => {
+      l.classIds.forEach(cid => { kelasHariTerlibat.add(cid+'|'+c.day); kelasHariTerlibat.add(cid+'|'+g.d);
         for (let k = 0; k < c.len; k++) kelasTerlibat.add(cid + '|' + c.day + '|' + (c.period + k));
         for (let k = 0; k < c.len; k++) kelasTerlibat.add(cid + '|' + g.d + '|' + (g.p + k));
       });
@@ -3872,6 +3875,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
       const j = k.indexOf('|');
       dKeras += kosPeraturanHypo(+k.slice(0, j), k.slice(j + 1), gerak) - kosPeraturanHypo(+k.slice(0, j), k.slice(j + 1), null);
     });
+    kelasHariTerlibat.forEach(k=>{const j=k.lastIndexOf('|');dKeras+=kosSubjekHypo(k.slice(0,j),+k.slice(j+1),gerak)-kosSubjekHypo(k.slice(0,j),+k.slice(j+1),null);});
     if (gunaKosKelas) kelasTerlibat.forEach(k => {
       const bahagian = k.split('|'), cid = bahagian.slice(0, -2).join('|');
       const d = +bahagian[bahagian.length - 2], p = +bahagian[bahagian.length - 1];
@@ -4143,7 +4147,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
     return n;
   };
   let best = { placed: baseline, missing: missingOf(baseline), clash: kiraClashKad(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
-  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 100000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
+  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 100000 + r.filterIssues.length * 100 + kiraLebihanSubjek(ctx,r.placed) * 50000 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
   // v53 — Susunan semasa yang LENGKAP (cth susunan asal selepas upload,
   // ruang kosong asal dikunci) ialah calon terbaik permulaan walaupun
   // melanggar penapis baharu: pembaikan setempat bermula daripadanya
@@ -4177,7 +4181,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   let error = null;
   showProgress();
   try {
-    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < secs && tries < 1000)) && !shouldStop()) {
+    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0 || kiraLebihanSubjek(ctx,best.placed)>0) || (untilComplete && elapsed() < secs && tries < 1000)) && !shouldStop()) {
       const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
       const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
       const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),
