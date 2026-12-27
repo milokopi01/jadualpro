@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v67"),'cache v67');
+assert.ok(SW_JS.includes("digital-timetable-v68"),'cache v68');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1192,6 +1192,11 @@ console.log('  v66 karakter lulus');
 assert.ok(HTML_APP.includes('Analisis Upload Fail Jadual'),'panel analisis wujud');
 assert.ok(HTML_APP.includes('senarai penambahbaikan app'),'senarai penambahbaikan wujud');
 console.log('  v67 analisis upload lulus');
+})()`}
+,
+{name:'v68 karakter rehat satu tekan',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Karakter 15 minit + Rehat 30 minit'),'butang karakter rehat wujud');
+console.log('  v68 karakter rehat lulus');
 })()`}
 
 );

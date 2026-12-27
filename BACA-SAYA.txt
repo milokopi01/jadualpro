@@ -1,10 +1,16 @@
-JadualPro v67 — Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v68 — Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v68
+---------------------
+Butang Karakter 15 minit + Rehat 30 minit dalam
+Set Waktu: satu tekan pecah waktu panjang jadi
+karakter dan rehat automatik.
 
 APA BERUBAH DALAM v67
 ---------------------
@@ -225,10 +231,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v67 — jangan deploy semula backend.
-- Cache app: digital-timetable-v67. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v68 — jangan deploy semula backend.
+- Cache app: digital-timetable-v68. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v67 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v68 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------

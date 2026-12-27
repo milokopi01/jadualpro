@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=67"></script>
-<script src="fail-jadual-parser.js?v=67"></script>
+<script src="relief-engine.js?v=68"></script>
+<script src="fail-jadual-parser.js?v=68"></script>
 
 <script>
 'use strict';
@@ -1180,7 +1180,7 @@ const VIEWS = {
       <div class="row" style="align-items:flex-end">
         <div style="flex:1"><label>Nama set ${si + 1}${si === 0 ? ' (Waktu Utama)' : ''}</label><input class="sw_nama" data-set="${si}" value="${esc(st.nama)}"></div>
         <div><button class="btn sm" onclick="rapatkanMasa(${si})" title="Mula setiap waktu ikut Tamat waktu sebelumnya — tutup semua jurang">🔗 Rapatkan masa</button></div>
-        <div><button class="btn sm" onclick="tambahWaktuSet(${si})">+ Tambah waktu</button></div>
+        <div><button class="btn sm" onclick="tambahWaktuSet(${si})">+ Tambah waktu</button></div><div><button class="btn sm pri" onclick="tetapKarakterRehat(${si})">Karakter 15 minit + Rehat 30 minit</button></div>
         ${si > 0 ? `<div><button class="btn sm danger" onclick="padamSetWaktu(${si})">Padam set</button></div>` : ''}
       </div>
       <table class="list" style="margin-top:10px"><tr><th>Waktu</th><th>Mula</th><th>Tamat</th><th>Tempoh</th><th>Waktu rehat</th><th></th></tr>
@@ -1607,6 +1607,22 @@ async function padamSetWaktu(si) {
   DB.classes.forEach(c => { if (c.setWaktu === nama) c.setWaktu = ''; });
   semua.splice(si, 1);
   save(); render(); toast('Set "' + nama + '" dipadam.');
+}
+
+function tetapKarakterRehat(si){
+  bacaSetWaktu();
+  const st=DB.settings.setWaktu[si]; if(!st)return;
+  let i=st.times.findIndex(t=>jurangMinit(t.s,t.e)>30);
+  if(i<0)i=Math.min(4,st.times.length-1);
+  const t=st.times[i];
+  const mula=minitDariMasa(t.s);
+  // Karakter 15 minit sebagai jurang, rehat 30 minit selepasnya.
+  st.times[i]={s:fmtMinit(mula+15),e:fmtMinit(mula+45)};
+  st.rehatSlots=[i];
+  st.breaks=(st.breaks||[]).filter(b=>b!==i-1&&b!==i);
+  if(si===0){DB.settings.times=st.times;DB.settings.rehatSlots=st.rehatSlots;DB.settings.breaks=st.breaks;}
+  save(); render();
+  toast('KARAKTER '+fmtMinit(mula)+'–'+fmtMinit(mula+15)+' (15 minit) dan REHAT '+fmtMinit(mula+15)+'–'+fmtMinit(mula+45)+' ditetapkan.');
 }
 function tambahWaktuSet(si) {
   bacaSetWaktu();
