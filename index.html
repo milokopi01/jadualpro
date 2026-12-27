@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=122"></script>
+<script src="relief-engine.js?v=123"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7769,6 +7769,14 @@ function reliefDrafHTML(ctx) {
 }
 
 /* ---------- Grid interaktif (klon app asal) ---------- */
+function reliefDetailKad(guru,w){
+  const dateStr=reliefDateSel||tarikhTempatan();const ctx=reliefCtx(dateStr);const data=ctx.data;
+  const kad=data.kelas.filter(k=>k.hari===ctx.day&&k.waktu===w&&k.guru===guru);
+  const rel=(reliefState().draft&&reliefState().draft.tarikh===dateStr?reliefState().draft.rows:[]).filter(b=>b.waktu===w&&(b.pengganti===guru||b.guruAsal===guru));
+  const baris=kad.map(k=>`<tr><td><b>${esc(k.kelas)}</b></td><td>${esc(k.subjek)}</td><td>${esc(reliefMasaWaktu(w,k.kelas)||'Masa belum disahkan dalam set loceng')}</td><td>${esc(k.bilik||'—')}</td></tr>`).join('');
+  const barisRel=rel.map(b=>`<p><b>RELIEF</b> · ${esc(b.kelas)} · ${esc(b.subjek)} · ${esc(reliefMasaWaktu(b.waktu,b.kelas))}<br>Guru asal: ${esc(namaGuru(b.guruAsal))}<br>Pengganti: ${esc(namaGuru(b.pengganti)||'Belum ada')}</p>`).join('');
+  openModal(`<h3>Detail Kad</h3><p><b>${esc(namaGuru(guru))}</b> (${esc(guru)})<br>${esc(reliefLabelTarikh(dateStr).penuh)} · Waktu ${w}</p>${baris?`<table style="width:100%"><tr><th>Kelas</th><th>Subjek</th><th>Masa mula – tamat</th><th>Bilik</th></tr>${baris}</table>`:''}${barisRel}<p class="muted">Masa diambil dari set loceng kelas dalam data jadual semasa/fail jadual, bukan anggaran.</p><div class="actions"><button class="btn pri" onclick="closeModal()">Tutup</button></div>`);
+}
 function reliefGridHTML(ctx) {
   const data = ctx.data, day = ctx.day, status = ctx.status, absent = ctx.absent;
   const draft = reliefState().draft && reliefState().draft.tarikh === ctx.date ? reliefState().draft : null;
@@ -7803,8 +7811,8 @@ function reliefGridHTML(ctx) {
       const a = ajar(g.singkat, w);
       if (a.length) {
         const pulang = rows.some(b => b.waktu === w && a.some(x => x.kelas === b.kelas) && ReliefEngine.coTeachers(ctx, b).includes(g.singkat));
-        if (pulang) return `<td class="c-ajar c-pulang" data-guru="${g.singkat}" data-w="${w}" title="Rakan sekelas · boleh terima semula kad relief kelas ini">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>').join('')}</td>`;
-        return `<td class="c-ajar">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>').join('')}</td>`;
+        if (pulang) return `<td class="c-ajar c-pulang" data-guru="${g.singkat}" data-w="${w}" onclick="reliefDetailKad('${esc(g.singkat)}',${w})" title="Tekan untuk detail kad">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>' + (reliefMasaWaktu(w,x.kelas)?'<small class="masa-kad">'+esc(reliefMasaWaktu(w,x.kelas))+'</small>':'')).join('')}</td>`;
+        return `<td class="c-ajar" role="button" tabindex="0" onclick="reliefDetailKad('${esc(g.singkat)}',${w})" title="Tekan untuk detail kad">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>' + (reliefMasaWaktu(w,x.kelas)?'<small class="masa-kad">'+esc(reliefMasaWaktu(w,x.kelas))+'</small>':'')).join('')}</td>`;
       }
       if (((status[g.singkat] && status[g.singkat].blocked) || []).includes(w)) return '<td class="c-tiada" title="Sekatan waktu">SEKAT</td>';
       if ((data.free[day + '|' + w] || []).includes(g.singkat)) return `<td class="c-free" data-guru="${g.singkat}" data-w="${w}" title="${ctx.dibekukan.includes(g.singkat) ? 'Guru freeze · pilih secara manual' : 'Free'}">${ctx.dibekukan.includes(g.singkat) ? '❄️' : ''}</td>`;
