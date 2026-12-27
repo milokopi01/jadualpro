@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=59"></script>
-<script src="fail-jadual-parser.js?v=59"></script>
+<script src="relief-engine.js?v=61"></script>
+<script src="fail-jadual-parser.js?v=61"></script>
 
 <script>
 'use strict';
@@ -1258,7 +1258,7 @@ const VIEWS = {
       <button class="btn big" onclick="copyLessons()">Salin ke kelas lain</button></div>
       <h4 style="margin-top:18px">Subjek Bergabung Serentak — ${esc(kelas.name)}</h4>
       <p class="muted">${kelas.groupSets?esc(kelas.groupSets):'Tiada gabungan diset. Subjek tidak akan bergabung sendiri.'}</p>
-      <button class="btn big" onclick="editClass('${kelas.id}')">Tetap Gabungan Subjek</button></div>` : '<div class="card"><div class="empty">Belum ada kelas.</div></div>';
+      <button class="btn big" onclick="tetapGabunganKelas('${kelas.id}')">＋ Tick Subjek Bergabung</button></div>` : '<div class="card"><div class="empty">Belum ada kelas.</div></div>';
     const subjekMatrik = DB.subjects.filter(s=>DB.lessons.some(l=>l.subjectId===s.id));
     const guruKelasBagi = t => DB.classes.filter(c=>(c.guruKelas||'').toUpperCase()===t.name.toUpperCase()).map(c=>c.name).join(', ');
     const barisMatrik = DB.teachers.map(t=>{
@@ -1792,11 +1792,29 @@ function editOff(kind, id) {
   $('#offClr').onclick = () => { for (const k in off) delete off[k]; redraw(); };
   $('#offSave').onclick = () => { o.off = off; save(); closeModal(); render(); toast('Disimpan.'); };
 }
+
+function tetapGabunganKelas(kelasId){
+  const kelas=DB.classes.find(c=>c.id===kelasId); if(!kelas)return;
+  const senarai=DB.lessons.filter(l=>l.classIds.includes(kelasId));
+  openModal(`<h3>Subjek Bergabung Serentak — ${esc(kelas.name)}</h3>
+  <p class="muted">Tick subjek yang muridnya berpecah dan belajar serentak, contoh Pendidikan Islam + Pendidikan Moral. Tekan Sahkan Gabungan.</p>
+  <div style="max-height:300px;overflow:auto">${senarai.map(l=>{const s=subj(l.subjectId);return `<label style="display:block;padding:12px;font-size:17px;cursor:pointer"><input type="checkbox" class="tick-gabungan" value="${l.id}" style="width:24px;height:24px;vertical-align:middle"> <b>${esc(s.name)}</b> — ${esc(lTeachers(l)||'Tanpa guru')} (${l.perWeek} kali)</label>`;}).join('')}</div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Batal</button><button class="btn danger" id="gabBuang">Buang Semua Gabungan</button><button class="btn pri" id="gabSahkan">✔ Sahkan Gabungan</button></div>`);
+  $('#gabBuang').onclick=()=>{kelas.groupSets='';senarai.forEach(l=>{if(l.group)l.group='';});save();closeModal();render();toast('Gabungan '+kelas.name+' dibuang.');};
+  $('#gabSahkan').onclick=()=>{
+    const dipilih=[...document.querySelectorAll('.tick-gabungan:checked')].map(x=>x.value);
+    if(dipilih.length<2)return toast('Tick sekurang-kurangnya dua subjek untuk bergabung.');
+    const shorts=[];
+    dipilih.forEach(id=>{const l=DB.lessons.find(x=>x.id===id);const sh=subj(l.subjectId).short;l.group=sh;if(!shorts.includes(sh))shorts.push(sh);});
+    kelas.groupSets=shorts.join(', ');
+    save();closeModal();render();toast('Gabungan '+kelas.name+' disahkan: '+shorts.join(' + '));
+  };
+}
 function editLesson(id, preset) {
   if (!DB.classes.length || !DB.subjects.length) return toast('Tambah kelas dan subjek dahulu.');
   const l = byId(DB.lessons, id) || { classIds: [viewState.lf && byId(DB.classes, viewState.lf) ? viewState.lf : DB.classes[0].id], subjectId: DB.subjects[0].id, teacherIds: viewState.lf && byId(DB.teachers, viewState.lf) ? [viewState.lf] : (DB.teachers[0] ? [DB.teachers[0].id] : []), roomId: '', perWeek: 2, len: 1, minBlok: 1, maxBlok: 1, single: false, ...(preset || {}) };
   modalForm(id ? 'Ubah pelajaran' : 'Pelajaran baharu', `<div class="grid2">
-    <div><label>Kelas</label><select id="f_class" multiple size="5">${opts(DB.classes, l.classIds)}</select><small class="muted">Ctrl/⌘ untuk pilih lebih dari satu (kelas bergabung)</small> <button type="button" class="btn sm" onclick="[...document.querySelectorAll('#f_class option')].forEach(o=>o.selected=true)">Pilih semua kelas</button></div>
+    <div><label>Kelas — tick satu atau beberapa kelas bergabung</label><div style="max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px">${DB.classes.map(c=>`<label style="display:block;padding:10px;font-size:16px;cursor:pointer"><input type="checkbox" class="f_class_tick" value="${c.id}" ${l.classIds.includes(c.id)?'checked':''} style="width:22px;height:22px;vertical-align:middle"> ${esc(c.name)}</label>`).join('')}</div><small class="muted">Tick beberapa kelas jika subjek diajar serentak kepada kelas bergabung.</small></div>
     <div><label>Guru — tick seorang atau beberapa orang</label><input id="f_teach_cari" placeholder="Cari nama guru…" oninput="document.querySelectorAll('.tick-guru').forEach(x=>x.style.display=x.textContent.toUpperCase().includes(this.value.toUpperCase())?'block':'none')">
     <div style="max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px">${DB.teachers.map(t=>`<label class="tick-guru" style="display:block;padding:10px;font-size:16px;cursor:pointer"><input type="checkbox" class="f_teach_tick" value="${t.id}" ${l.teacherIds.includes(t.id)?'checked':''} style="width:22px;height:22px;vertical-align:middle"> ${esc(t.name)}</label>`).join('')}</div>
     <small class="muted">Tick beberapa nama jika subjek diajar bersama. Tiada tick = tanpa guru.</small></div>
@@ -1808,7 +1826,7 @@ function editLesson(id, preset) {
     <div><label>Max blok (waktu serentak)</label><select id="f_maxBlok">${[1, 2, 3, 4].map(n => `<option value="${n}" ${(l.maxBlok || l.len || 1) === n ? 'selected' : ''}>${n} waktu</option>`).join('')}</select><small class="muted">Blok terbesar bila subjek ini disusun</small></div>
     <div><label>Single berturutan</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="f_single" ${l.single ? 'checked' : ''} style="width:20px;height:20px">Susun sebagai kad single berturutan</label><small class="muted">Kad 1 waktu disusun berturutan (2, 3 dan seterusnya, had = Max blok) — mudah dialih satu demi satu</small></div>
   </div><p class="muted" style="font-size:12px">Kad aktiviti semua kelas (perhimpunan, Yasiin, koko, 1M1S): pilih subjek aktiviti → Tanpa guru → Pilih semua kelas → jumlah waktu → OK.<br>Contoh: BM 12 waktu seminggu, Min 2 Max 3 = 4 blok triple (3+3+3+3); kalau 11 waktu = 3 triple + 1 double (3+3+3+2).</p>`, () => {
-    const classIds = [...$('#f_class').selectedOptions].map(x => x.value);
+    const classIds = [...document.querySelectorAll('.f_class_tick:checked')].map(x => x.value);
     if (!classIds.length) { toast('Pilih kelas.'); return false; }
     const mn = Math.min(4, Math.max(1, parseInt($('#f_minBlok').value) || 1));
     const mx = Math.min(4, Math.max(mn, parseInt($('#f_maxBlok').value) || mn));

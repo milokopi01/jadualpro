@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v59"),'cache v59');
+assert.ok(SW_JS.includes("digital-timetable-v61"),'cache v61');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1149,6 +1149,17 @@ console.log('  v58 draf kelas + matrik lulus');
 assert.ok(HTML_APP.includes('tick seorang atau beberapa orang'),'tick guru wujud');
 assert.ok(HTML_APP.includes('f_teach_tick'),'checkbox guru wujud');
 console.log('  v59 tick guru lulus');
+})()`}
+,
+{name:'v60 tick subjek bergabung',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Tick Subjek Bergabung'),'butang tick gabungan wujud');
+assert.ok(HTML_APP.includes('Sahkan Gabungan'),'sahkan gabungan wujud');
+console.log('  v60 tick gabungan lulus');
+})()`}
+,
+{name:'v61 tick kelas bergabung',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('tick satu atau beberapa kelas bergabung'),'tick kelas wujud');
+console.log('  v61 tick kelas lulus');
 })()`}
 
 );
