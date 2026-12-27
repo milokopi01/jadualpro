@@ -29,7 +29,7 @@ aside{background:linear-gradient(180deg,#0e1730,#0b1220);border-right:1px solid 
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px}
 .logo i{border-radius:4px}.logo i:nth-child(1){background:var(--amber)}.logo i:nth-child(2){background:var(--cyan)}.logo i:nth-child(3){background:var(--green)}.logo i:nth-child(4){background:var(--pink)}
 .brand b{font-family:Sora;font-size:17px;line-height:1.1}.brand small{color:var(--muted);font-size:11px;display:block}
-body.mod-login #side{display:none!important} body.mod-login main{margin-left:0!important;width:100%!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
+body.mod-login .app{display:block!important} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
 .nav:hover{background:var(--panel2);color:var(--text)}
 .nav.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--amber)}
 .nav .n{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:var(--line)}
@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=84"></script>
-<script src="fail-jadual-parser.js?v=84"></script>
+<script src="relief-engine.js?v=85"></script>
+<script src="fail-jadual-parser.js?v=85"></script>
 
 <script>
 'use strict';
@@ -6925,7 +6925,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v84',
+    'Versi cache: digital-timetable-v85',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
