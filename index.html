@@ -29,7 +29,7 @@ aside{background:linear-gradient(180deg,#0e1730,#0b1220);border-right:1px solid 
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px}
 .logo i{border-radius:4px}.logo i:nth-child(1){background:var(--amber)}.logo i:nth-child(2){background:var(--cyan)}.logo i:nth-child(3){background:var(--green)}.logo i:nth-child(4){background:var(--pink)}
 .brand b{font-family:Sora;font-size:17px;line-height:1.1}.brand small{color:var(--muted);font-size:11px;display:block}
-body.mod-login .app{display:block!important} .btn,button{white-space:normal;max-width:100%} @media(max-width:700px){.btn,button{min-width:0;flex-shrink:1}.row{flex-wrap:wrap}} body.mod-login #menuBtn,body.mod-login .menu-btn{display:none!important} .kad-login{width:min(1040px,100%);box-sizing:border-box} @media(max-width:760px){.kad-login{grid-template-columns:1fr!important;gap:28px!important;padding:32px 24px!important;border-radius:24px!important}.kad-login h1{font-size:36px!important;margin:24px 0 12px!important}.kad-login section{min-width:0}.kad-login input,.kad-login button{max-width:100%} body{overflow-x:hidden} main{max-width:100vw;overflow-x:hidden} .card{max-width:100%;box-sizing:border-box} table{display:block;max-width:100%;overflow-x:auto} .row{flex-wrap:wrap} button,input,select,textarea{max-width:100%}} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
+body.mod-login .app{display:block!important} body:not(.mod-admin) .admin-sahaja{display:none!important} .btn,button{white-space:normal;max-width:100%} @media(max-width:700px){.btn,button{min-width:0;flex-shrink:1}.row{flex-wrap:wrap}} body.mod-login #menuBtn,body.mod-login .menu-btn{display:none!important} .kad-login{width:min(1040px,100%);box-sizing:border-box} @media(max-width:760px){.kad-login{grid-template-columns:1fr!important;gap:28px!important;padding:32px 24px!important;border-radius:24px!important}.kad-login h1{font-size:36px!important;margin:24px 0 12px!important}.kad-login section{min-width:0}.kad-login input,.kad-login button{max-width:100%} body{overflow-x:hidden} main{max-width:100vw;overflow-x:hidden} .card{max-width:100%;box-sizing:border-box} table{display:block;max-width:100%;overflow-x:auto} .row{flex-wrap:wrap} button,input,select,textarea{max-width:100%}} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
 .nav:hover{background:var(--panel2);color:var(--text)}
 .nav.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--amber)}
 .nav .n{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:var(--line)}
@@ -538,8 +538,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=92"></script>
-<script src="fail-jadual-parser.js?v=92"></script>
+<script src="relief-engine.js?v=93"></script>
+<script src="fail-jadual-parser.js?v=93"></script>
 
 <script>
 'use strict';
@@ -1018,7 +1018,7 @@ function go(v) {
   if (v !== 'gate' && v !== 'auth' && !DB.settings.kodSekolah) v = 'gate';
   if (v === 'subjects') v = 'lessons'; // v31 — Subjek digabung ke dalam Pelajaran.
   current = v;
-  document.body.classList.toggle('mod-login', v==='auth'); const adminSekolah=(typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master'); document.querySelectorAll('.nav').forEach(b=>{const biasa=['view','relief','auth'].includes(b.dataset.v); b.style.display=adminSekolah?(b.dataset.v==='auth'?'none':''):(biasa?'':'none');}); if(!adminSekolah&&!['view','relief','auth','gate'].includes(v)) v='view'; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.body.classList.toggle('mod-login', v==='auth'); document.body.classList.toggle('mod-admin', (typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master')); const adminSekolah=(typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master'); document.querySelectorAll('.nav').forEach(b=>{const biasa=['view','relief','auth'].includes(b.dataset.v); b.style.display=adminSekolah?(b.dataset.v==='auth'?'none':''):(biasa?'':'none');}); if(!adminSekolah&&!['view','relief','auth','gate'].includes(v)) v='view'; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#side').classList.remove('open');
   render(); window.scrollTo(0, 0);
 }
@@ -1101,7 +1101,7 @@ const VIEWS = {
     `<div class="card hero"><h3 style="font-size:22px">Jadual waktu guru — siap dari simpanan awan atau dijana automatik.</h3>
       ${DB.settings.kodSekolah ? `<p class="muted">Sekolah: <b>${esc(DB.settings.namaSekolah || '')}</b> · Kod: <b>${esc(DB.settings.kodSekolah)}</b> · <button class="btn sm" onclick="go('relief')">🔄 Relief guru</button> <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>` : ''}
       <p class="muted">Sambung simpanan awan hasil eksport jadual dan jadual lengkap sekolah terus terpapar. Atau bina sendiri langkah demi langkah dan tekan <b>Jana</b>.</p>
-      <div class="row" style="margin-top:10px"><button class="btn pri big" onclick="go('sheet')">🔗 Sambung Simpanan Awan</button>${placed ? `<button class="btn big" onclick="go('view')">▦ Lihat jadual</button>` : ''}</div>
+      <div class="row" style="margin-top:10px">${placed ? `<button class="btn big" onclick="go('view')">▦ Lihat jadual</button>` : ''}</div>
       <div class="steps">
         ${[['settings','1. Maklumat Asas','Nama sekolah, hari, waktu'],['classes','2. Kelas','Senarai kelas'],['rooms','3. Bilik','Makmal, gelanggang (pilihan)'],['teachers','4. Guru','Warna, masa tidak hadir'],['lessons','5. Pelajaran','Subjek, siapa ajar apa, berapa waktu'],['generate','6. Semak & Jana','Jana jadual automatik'],['view','Jadual Waktu','Lihat, ubah & cetak']].map(s => `<div class="step" onclick="go('${s[0]}')"><b>${s[1]}</b><p>${s[2]}</p></div>`).join('')}
       </div></div>
@@ -1315,13 +1315,13 @@ const VIEWS = {
     const unplaced = viewState.overview ? DB.lessons.flatMap(l => remainingParts(l, DB.cards).map(len => ({l, len}))) : viewState.type !== 'room' && viewState.id ? unplacedFor(viewState.type, viewState.id) : [];
     const load = viewState.type === 'teacher' ? cardsFor('teacher', viewState.id).reduce((a, c) => a + c.len, 0) : null;
     return head('Jadual Waktu', `${esc(S.school)} · ${esc(S.year)} · ${placed}/${totalUnits} waktu disusun`,
-      `<button class="btn pri" onclick="cetakPaparan()">🖨️ Cetak</button><button class="btn" onclick="printAll()">🖨 Cetak semua ${viewState.type === 'class' ? 'kelas' : viewState.type === 'teacher' ? 'guru' : 'bilik'}</button><button class="btn" onclick="saveImage()">🖼 Simpan JPEG</button><button class="btn" onclick="exportCSV()">CSV</button><button class="btn" onclick="tunjukClash()">⚠ Semak Clash</button><button class="btn" onclick="unlockAll()">🔓 Buka kunci semua</button><div id="clashMsg" class="muted" style="margin-top:8px;font-size:13px"></div>`) +
+      `<button class="btn pri" onclick="cetakPaparan()">🖨️ Cetak</button><button class="btn" onclick="printAll()">🖨 Cetak semua ${viewState.type === 'class' ? 'kelas' : viewState.type === 'teacher' ? 'guru' : 'bilik'}</button><button class="btn" onclick="saveImage()">🖼 Simpan JPEG</button><button class="btn" onclick="exportCSV()">CSV</button><button class="btn admin-sahaja" onclick="tunjukClash()">⚠ Semak Clash</button><div id="clashMsg" class="muted" style="margin-top:8px;font-size:13px"></div>`) +
     demoHtml + `<div class="card no-print"><div class="row">
       <div style="display:flex;gap:6px">${[['class','Kelas'],['teacher','Guru'],['room','Bilik']].map(t => `<button class="btn ${viewState.type === t[0] ? 'pri' : ''}" onclick="viewState.type='${t[0]}';viewState.id='';selectedUnplaced=null;render()">${t[1]}</button>`).join('')}</div>
       <button class="btn ${viewState.overview ? 'pri' : ''}" onclick="viewState.overview=!viewState.overview;selectedUnplaced=null;render()">▦ Keseluruhan</button>
       ${!viewState.overview ? `<div style="min-width:240px;flex:1;max-width:380px"><select onchange="viewState.id=this.value;selectedUnplaced=null;render()">${opts(list, viewState.id)}</select></div>` : ''}
       ${load !== null ? `<span class="pill">${load} waktu seminggu</span>` : ''}
-      <span class="muted" style="font-size:12px">Seret kad untuk alih · klik kad untuk kunci/buka/buang</span></div></div>
+      <span class="muted admin-sahaja" style="font-size:12px">Seret kad untuk alih · klik kad untuk kunci/buka/buang</span></div></div>
     <div class="card" id="printArea">
       <div class="print-only"><h2>${esc(viewState.overview ? 'Keseluruhan Jadual' : nameOf(viewState.type, viewState.id))}</h2><div class="muted">${esc(S.school)} · ${esc(S.year)}</div></div>
       <div class="tt-wrap">${body}</div><div id="suggestionStatus" class="muted no-print" role="status" aria-live="polite"></div>
@@ -6927,7 +6927,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v92',
+    'Versi cache: digital-timetable-v93',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
