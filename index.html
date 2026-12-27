@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=61"></script>
-<script src="fail-jadual-parser.js?v=61"></script>
+<script src="relief-engine.js?v=62"></script>
+<script src="fail-jadual-parser.js?v=62"></script>
 
 <script>
 'use strict';
@@ -2098,13 +2098,13 @@ function teacherFilterHTML() {
   const toggle = (key, text) => `<label class="filter-toggle"><input type="checkbox" id="tf_${key}" ${f[key] ? 'checked' : ''} onchange="saveTeacherFilters()">${text}</label>`;
   const num = (key, text, enabled, min = 1) => `<div><label for="tf_${key}">${text}</label><input id="tf_${key}" type="number" min="${min}" max="20" value="${f[key]}" ${f[enabled] ? '' : 'disabled'} onchange="saveTeacherFilters()"></div>`;
   return `<section class="teacher-filters no-print" aria-labelledby="filter-title"><h3 id="filter-title">Penapis khas guru</h3>
-    <div class="filter-rule">${toggle('minEnabled', 'Waktu minimum mengajar setiap hari')}<div class="grid2">${num('minDay', 'Minimum (waktu sehari)', 'minEnabled', 0)}</div>
+    <div class="filter-rule">${toggle('minEnabled', 'Waktu minimum mengajar setiap hari')}<label class="filter-toggle" style="float:right"><input type="checkbox" id="ae_minDay" ${(DB.settings.autoEjas||{}).minDay?'checked':''} onchange="saveTeacherFilters()"> <b>Auto</b></label><div class="grid2">${num('minDay', 'Minimum (waktu sehari)', 'minEnabled', 0)}</div>
       <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> elak guru ada hari terlalu kosong. <b>Contoh:</b> minimum 3 — setiap hari guru itu mengajar sekurang-kurangnya 3 waktu.</p></div>
-    <div class="filter-rule">${toggle('maxEnabled', 'Waktu maksimum mengajar setiap hari')}<div class="grid2">${num('maxDay', 'Maksimum (waktu sehari)', 'maxEnabled')}</div>
+    <div class="filter-rule">${toggle('maxEnabled', 'Waktu maksimum mengajar setiap hari')}<label class="filter-toggle" style="float:right"><input type="checkbox" id="ae_maxDay" ${(DB.settings.autoEjas||{}).maxDay?'checked':''} onchange="saveTeacherFilters()"> <b>Auto (langkah terakhir)</b></label><div class="grid2">${num('maxDay', 'Maksimum (waktu sehari)', 'maxEnabled')}</div>
       <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> elak guru terbeban pada satu hari. <b>Contoh:</b> maksimum 6 — guru tidak mengajar lebih 6 waktu sehari; beban 34 waktu seminggu perlukan maksimum sekurang-kurangnya 7 (6 × 5 hari = 30 sahaja).</p></div>
-    <div class="filter-rule">${toggle('consecutiveEnabled', 'Had mengajar berturut-turut & rehat selepasnya')}<div class="grid2">${num('consecutiveMax', 'Maksimum berturut-turut (waktu)', 'consecutiveEnabled')}${num('consecutiveRest', 'Rehat sebelum mengajar semula (waktu)', 'consecutiveEnabled')}</div>
+    <div class="filter-rule">${toggle('consecutiveEnabled', 'Had mengajar berturut-turut & rehat selepasnya')}<label class="filter-toggle" style="float:right"><input type="checkbox" id="ae_consecutive" ${(DB.settings.autoEjas||{}).consecutive?'checked':''} onchange="saveTeacherFilters()"> <b>Auto</b></label><div class="grid2">${num('consecutiveMax', 'Maksimum berturut-turut (waktu)', 'consecutiveEnabled')}${num('consecutiveRest', 'Rehat sebelum mengajar semula (waktu)', 'consecutiveEnabled')}</div>
       <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> guru tidak mengajar tanpa henti terlalu lama. <b>Contoh:</b> berturut-turut 4 + rehat 1 — selepas 4 waktu berturut-turut, guru mesti rehat sekurang-kurangnya 1 waktu sebelum mengajar semula.</p></div>
-    <div class="filter-rule">${toggle('restEnabled', 'Rehat sebelum masuk kelas lain')}<div class="grid2">${num('classRest', 'Rehat antara kelas berlainan (waktu)', 'restEnabled')}</div>
+    <div class="filter-rule">${toggle('restEnabled', 'Rehat sebelum masuk kelas lain')}<label class="filter-toggle" style="float:right"><input type="checkbox" id="ae_classRest" ${(DB.settings.autoEjas||{}).classRest?'checked':''} onchange="saveTeacherFilters()"> <b>Auto</b></label><div class="grid2">${num('classRest', 'Rehat antara kelas berlainan (waktu)', 'restEnabled')}</div>
       <p class="muted" style="margin:4px 0 0"><b>Kegunaan:</b> beri masa guru bergerak antara kelas. <b>Contoh:</b> rehat 1 — selepas mengajar 1 WAJA, guru rehat 1 waktu sebelum masuk 2 WIRA; kelas sama boleh bersambung terus.</p></div>
     <div class="filter-rule"><b>Penapis mesra guru (cikgu tidak stres)</b>
       <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> laraskan semua penapis automatik ke tahap lojik ikut beban sebenar sekolah — maksimum sehari paling rendah yang masih memuatkan semua kad, berturut-turut munasabah dengan rehat, rehat antara kelas lain, beban seimbang antara hari dan minimum supaya guru tidak datang untuk satu waktu sahaja. <b>Contoh:</b> beban guru paling berat 29 waktu seminggu dalam 5 hari — maksimum mesra ialah 6 waktu sehari (5 × 5 = 25 tidak cukup, kad tidak akan masuk).</p>
@@ -2112,7 +2112,8 @@ function teacherFilterHTML() {
     <div class="filter-rule"><b>Auto-ejas penapis</b>
       <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> hanya selepas semua gaya cubaan habis ikhtiar atau pengiraan matematik membuktikan penapis tidak lojik, app longgarkan sedikit demi sedikit penapis yang ditanda Auto sahaja. <b>OFF = penapis fix tepat ikut kehendak pengguna, tiada pelonggaran langsung.</b> Clash, kad khas, ruang kosong terkunci, slot sekat dan peraturan asal sekolah tidak boleh auto-ejas.</p>
       <label class="filter-toggle"><input type="checkbox" id="ae_hidup" ${(DB.settings.autoEjas||{}).hidup?'checked':''} onchange="saveTeacherFilters()"> <b>Auto-ejas ON/OFF</b></label>
-      ${[['minDay','Minimum sehari Auto'],['sesiSubjek','Maksimum sesi subjek sehari Auto'],['classRest','Rehat antara kelas lain Auto'],['consecutive','Berturut-turut Auto'],['maxDay','Maksimum sehari Auto (langkah terakhir)']].map(([k,t])=>`<label class="filter-toggle"><input type="checkbox" id="ae_${k}" ${(DB.settings.autoEjas||{})[k]?'checked':''} onchange="saveTeacherFilters()"> ${t}</label>`).join('')}
+      <label class="filter-toggle"><input type="checkbox" id="ae_sesiSubjek" ${(DB.settings.autoEjas||{}).sesiSubjek?'checked':''} onchange="saveTeacherFilters()"> Maksimum sesi subjek sehari Auto</label>
+      <p class="muted" style="margin:4px 0">Tick <b>Auto</b> di tepi setiap penapis di atas untuk benarkan penapis itu diejas. Tiada tick = Kunci, fix tepat.</p>
       <p class="muted" id="ae_log" style="margin:4px 0">${esc(DB.settings.autoEjasLog||'')}</p></div>
     <p class="muted">Minimum digunakan pada setiap hari persekolahan bagi guru yang mempunyai pelajaran, kecuali hari yang diblok sepenuhnya. Rehat dikira sebagai slot waktu kosong, bukan garis rehat. Had individu guru yang lebih rendah tetap digunakan.</p>
     <p id="tf_error" role="alert"></p></section>`;
