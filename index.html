@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=80"></script>
-<script src="fail-jadual-parser.js?v=80"></script>
+<script src="relief-engine.js?v=81"></script>
+<script src="fail-jadual-parser.js?v=81"></script>
 
 <script>
 'use strict';
@@ -1035,10 +1035,10 @@ const VIEWS = {
   auth() {
     return head('Daftar / Log Masuk', 'Daftar dahulu sebelum menggunakan aplikasi. Akaun anda disimpan dalam simpanan awan.') + bannerLaluanHTML() + `
     <div class="card"><h3>🔐 Log masuk</h3>
-      <p class="muted">Guru: emel + kata laluan + kod sekolah anda.</p>
-      <div class="row"><input id="a_emel" type="email" placeholder="Emel" autocomplete="username"></div>
-      <div class="row" style="margin-top:8px"><input id="a_pass" type="password" placeholder="Kata laluan" autocomplete="current-password">
-      <input id="a_kod" placeholder="Kod sekolah (cth SKM1234)" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
+      <p class="muted">Emel, Password dan Kod Sekolah.</p><label>Emel</label>
+      <div class="row"><input id="a_emel" type="email" placeholder="Emel" autocomplete="off"></div>
+      <div class="row" style="margin-top:8px"><label>Password</label><input id="a_pass" type="password" placeholder="Password" autocomplete="off">
+      <label>Kod Sekolah</label><input id="a_kod" placeholder="Kod Sekolah" autocomplete="off" style="text-transform:uppercase" value="${laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : ''}" oninput="this.value=this.value.toUpperCase()"></div>
       <div class="row" style="margin-top:10px"><button class="btn pri" onclick="logMasuk()">Log masuk</button></div>
       <p class="muted" id="a_log"></p>
     </div>
@@ -6922,7 +6922,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v80',
+    'Versi cache: digital-timetable-v81',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),

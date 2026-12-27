@@ -1,4 +1,4 @@
-JadualPro v80 — Gerbang Master + Kad Khas Dikunci + Penapis Subjek Sehari + Maks 5 Subjek + Tick Kelas Jana + Had Masa Jana + Report Khas Filter + Laporan Diagnostik + Lalai Maksima 6 + Tiada Bertindan + Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v81 — Gerbang Master + Kad Khas Dikunci + Penapis Subjek Sehari + Maks 5 Subjek + Tick Kelas Jana + Had Masa Jana + Report Khas Filter + Laporan Diagnostik + Lalai Maksima 6 + Tiada Bertindan + Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
@@ -6,7 +6,7 @@ Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
 
-APA BERUBAH DALAM v80
+APA BERUBAH DALAM v81
 ---------------------
 Pengguna biasa lihat/print sahaja.
 Ubah/Jana perlukan Master Admin sekolah.
@@ -286,10 +286,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v80 — jangan deploy semula backend.
-- Cache app: digital-timetable-v80. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v81 — jangan deploy semula backend.
+- Cache app: digital-timetable-v81. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v80 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v81 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
