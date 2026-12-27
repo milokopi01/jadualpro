@@ -1017,13 +1017,12 @@ function go(v) {
   // v13 — pintu kod sekolah: tanpa kod, semua paparan lain dikunci ke gate.
   if (v !== 'gate' && v !== 'auth' && !DB.settings.kodSekolah) v = 'gate';
   if (v === 'subjects') v = 'lessons'; // v31 — Subjek digabung ke dalam Pelajaran.
-  current = v;
-  document.body.classList.toggle('mod-login', v==='auth'); document.body.classList.toggle('mod-admin', (typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master')); const adminSekolah=(typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master'); document.querySelectorAll('.nav').forEach(b=>{const biasa=['view','relief','auth'].includes(b.dataset.v); b.style.display=adminSekolah?(b.dataset.v==='auth'?'none':''):(biasa?'':'none');}); if(!adminSekolah&&!['view','relief','auth','gate'].includes(v)) v='view'; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.body.classList.toggle('mod-login', v==='auth'); document.body.classList.toggle('mod-admin', (typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master')); const adminSekolah=(typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master'); document.querySelectorAll('.nav').forEach(b=>{const biasa=['view','relief','auth'].includes(b.dataset.v); b.style.display=adminSekolah?(b.dataset.v==='auth'?'none':''):(biasa?'':'none');}); if(!adminSekolah&&!['view','relief','auth','gate'].includes(v)) v='view'; current=v; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#side').classList.remove('open');
   render(); window.scrollTo(0, 0);
 }
 document.querySelectorAll('.nav').forEach(b => b.onclick = () => go(b.dataset.v));
-function render() { $('#view').innerHTML = (VIEWS[current] || VIEWS.home)(); if (AFTER[current]) AFTER[current](); }
+function render() { try { $('#view').innerHTML = (VIEWS[current] || VIEWS.home)(); if (AFTER[current]) AFTER[current](); } catch(e) { console.error(e); $('#view').innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula untuk sync data awan.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>'; } }
 const head = (t, p, right = '') => { const s = getSession(); const chip = s ? `<span class="muted" style="font-size:13px">👤 ${esc(s.nama || s.emel || '')}${s.peranan === 'master' ? ' · Master Admin' : ''}</span> <button class="btn sm" onclick="logKeluar()">Log keluar</button>` : ''; return `<div class="head"><div><h2>${t}</h2><p>${p}</p></div><div class="row no-print">${chip}${right}</div></div>`; };
 const nextBtn = (v, txt) => `<div class="row no-print" style="justify-content:flex-end"><button class="btn pri" onclick="go('${v}')">${txt} →</button></div>`;
 
