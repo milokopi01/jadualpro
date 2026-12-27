@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=68"></script>
-<script src="fail-jadual-parser.js?v=68"></script>
+<script src="relief-engine.js?v=69"></script>
+<script src="fail-jadual-parser.js?v=69"></script>
 
 <script>
 'use strict';
@@ -3873,7 +3873,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
   }
   function sahPosisi(i, d, p, abaikan) {
     if (terhalang.get(i)[d * ctx.P + p]) return false;
-    if (!adaGroup) return true;
+    // Slot kelas sentiasa keras: satu slot satu kad melainkan gabungan disahkan pengguna.
     const c = cards[i], l = pelajaranKad[i];
     for (const cid of l.classIds) for (let k = 0; k < c.len; k++) {
       const sedia = slotKelas.get(cid + '|' + d + '|' + (p + k)) || [];
@@ -4149,7 +4149,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   let error = null;
   showProgress();
   try {
-    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < 25 && tries < 14)) && !shouldStop()) {
+    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < 60 && tries < 30)) && !shouldStop()) {
       const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
       const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
       const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),

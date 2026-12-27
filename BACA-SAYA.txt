@@ -1,10 +1,16 @@
-JadualPro v68 — Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v69 — Tiada Bertindan + Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v69
+---------------------
+Slot kelas semakan keras sentiasa: satu slot satu
+kad melainkan gabungan disahkan pengguna. App ubah
+susunan sehingga berjaya, bukan gabung sesuka hati.
 
 APA BERUBAH DALAM v68
 ---------------------
@@ -231,10 +237,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v68 — jangan deploy semula backend.
-- Cache app: digital-timetable-v68. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v69 — jangan deploy semula backend.
+- Cache app: digital-timetable-v69. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v68 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v69 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
