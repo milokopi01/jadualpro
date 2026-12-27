@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v56"),'cache v56');
+assert.ok(SW_JS.includes("digital-timetable-v57"),'cache v57');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1119,6 +1119,23 @@ const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL
 DB=binaDBDariFailJadual(data); normalize();
 assert.ok(DB.classes.every(c=>!c.groupSets),'lalai tiada gabungan automatik selepas upload');
 console.log('  v56 gabungan lalai kosong lulus');
+})()`}
+,
+{name:'v57 kad bertindan kos keras',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('kad bertindan kelas sentiasa kos keras'),'kos kelas sentiasa hidup');
+console.log('  v57 kos bertindan lulus');
+})()`}
+,
+{name:'v57 cadangan gabungan untuk pengesahan pengguna',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Cadangan gabungan subjek dari susunan asal'),'UI cadangan gabungan wujud');
+assert.ok(HTML_APP.includes('Sahkan gabungan terpilih'),'butang sahkan wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
+DB=binaDBDariFailJadual(data); normalize();
+const senarai=DB.settings.cadanganGabungan||[];
+assert.ok(senarai.length>0,'cadangan gabungan dikesan: '+senarai.length);
+assert.ok(DB.classes.every(c=>!c.groupSets),'belum disahkan = tiada gabungan aktif');
+console.log('  v57 cadangan gabungan '+senarai.length+' menunggu pengesahan: '+senarai.slice(0,5).map(x=>x.kelas+' '+x.subjek.join('+')).join('; '));
 })()`}
 
 );

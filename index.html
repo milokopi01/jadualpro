@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=56"></script>
-<script src="fail-jadual-parser.js?v=56"></script>
+<script src="relief-engine.js?v=57"></script>
+<script src="fail-jadual-parser.js?v=57"></script>
 
 <script>
 'use strict';
@@ -1288,6 +1288,7 @@ const VIEWS = {
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
       <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></div>
+    ${htmlCadanganGabungan()}
     ${htmlPenapisAsal()}
     ${teacherFilterHTML()}
     ${htmlPeraturanUniversal()}
@@ -4129,7 +4130,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
       r.langgarUniversal = langgarPeraturanUniversal(r.placed, ctx);
       r.missing = missingOf(r.placed);
       r.clash = kiraClashKad(r.placed);
-      if (skorHasil(r) < skorHasil(best)) { best = r; DB.cards = best.placed; save(); }
+      if (skorHasil(r) < skorHasil(best)) { best = { ...r, placed: r.placed.map(c => ({ ...c })) }; DB.cards = best.placed; save(); }
       showProgress();
       await new Promise(resolve => setTimeout(resolve, 0));
     }
@@ -6804,6 +6805,51 @@ async function reliefUploadFail(input) {
 // Tiada solver, tiada kad dialih. Kad tidak dikunci secara lalai supaya
 // pengguna boleh ubah/Jana selepas itu; upload semula fail asal
 // memulihkan susunan asal tepat.
+
+function kesanCadanganGabungan(db) {
+  const pelajaran={}; db.lessons.forEach(l=>pelajaran[l.id]=l);
+  const subjek={}; db.subjects.forEach(x=>subjek[x.id]=x.short);
+  const slot={};
+  db.cards.filter(c=>c.len>0).forEach(c=>{const l=pelajaran[c.lessonId]; if(!l)return;
+    l.classIds.forEach(cid=>{for(let k=0;k<c.len;k++){const key=cid+'|'+c.day+'|'+(c.period+k); (slot[key]=slot[key]||[]).push(c);}});});
+  const peta=new Map();
+  Object.entries(slot).forEach(([key,cards])=>{
+    const unik=[...new Map(cards.map(c=>[c.lessonId,c])).values()];
+    if(unik.length<2)return;
+    const cid=key.split('|')[0];
+    const kumpulan=[...new Set(unik.map(c=>subjek[pelajaran[c.lessonId].subjectId]).filter(Boolean))].sort();
+    const subj=[...new Set(unik.map(c=>subjek[pelajaran[c.lessonId].subjectId]).filter(Boolean))].sort();
+    if(kumpulan.length<2)return;
+    const id=cid+'|'+kumpulan.join(',');
+    const lama=peta.get(id)||{kelasId:cid,kelas:(db.classes.find(c=>c.id===cid)||{}).name||cid,kumpulan,subjek:subj,bilangan:0,disahkan:false};
+    lama.bilangan++; lama.subjek=[...new Set([...lama.subjek,...subj])].sort(); peta.set(id,lama);
+  });
+  db.settings.cadanganGabungan=[...peta.values()].sort((a,b)=>a.kelas.localeCompare(b.kelas)||b.bilangan-a.bilangan);
+  return db.settings.cadanganGabungan.length;
+}
+function htmlCadanganGabungan(){
+  const senarai=DB.settings.cadanganGabungan||[];
+  if(!senarai.length)return '';
+  return `<div class="card"><h3>Cadangan gabungan subjek dari susunan asal</h3>
+  <p class="muted">Kad berikut memang serentak dalam susunan asal. Tick hanya gabungan yang betul dan tekan Sahkan. Yang tidak disahkan kekal dilarang bergabung.</p>
+  ${senarai.map((x,i)=>`<label class="filter-toggle" style="display:block;margin:6px 0"><input type="checkbox" id="cg_${i}" ${x.disahkan?'checked':''}> <b>${esc(x.kelas)}</b>: ${esc(x.subjek.join(' + '))} <span class="muted">(subjek ${esc(x.kumpulan.join(', '))}, ${x.bilangan} slot asal${x.disahkan?', sudah disahkan':''})</span></label>`).join('')}
+  <div class="row"><button class="btn pri" onclick="sahkanCadanganGabungan()">✔ Sahkan gabungan terpilih</button></div></div>`;
+}
+function sahkanCadanganGabungan(){
+  const senarai=DB.settings.cadanganGabungan||[];
+  senarai.forEach((x,i)=>{x.disahkan=!!($('#cg_'+i)&&$('#cg_'+i).checked);});
+  DB.classes.forEach(c=>{
+    const set=senarai.filter(x=>x.kelasId===c.id&&x.disahkan).map(x=>x.kumpulan.join(', '));
+    c.groupSets=set.join('; ');
+  });
+  const subjekShort={}; DB.subjects.forEach(x=>subjekShort[x.id]=x.short);
+  DB.lessons.forEach(l=>{
+    const sah=senarai.some(x=>x.disahkan&&l.classIds.includes(x.kelasId)&&x.kumpulan.includes(subjekShort[l.subjectId]));
+    if(sah) l.group=subjekShort[l.subjectId];
+  });
+  save(); render();
+  toast('Gabungan disahkan: '+senarai.filter(x=>x.disahkan).length+' daripada '+senarai.length+'. Yang tidak disahkan kekal dilarang.');
+}
 function kunciRuangKosongAsal(db) {
   const diduduki = new Set();
   const pelajaran = {}; db.lessons.forEach(l => pelajaran[l.id] = l);
@@ -6972,6 +7018,7 @@ function binaDBDariFailJadual(data) {
   // v53 — ruang kosong asal dikunci terlebih dahulu supaya Jana
   // tidak masukkan kad ke ruang kelas yang memang kosong/tamat awal.
   kunciRuangKosongAsal(db);
+  kesanCadanganGabungan(db);
   return db;
 }
 

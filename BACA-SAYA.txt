@@ -1,10 +1,16 @@
-JadualPro v56 — Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v57 — Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v57
+---------------------
+Cadangan gabungan subjek dikesan dari kad serentak susunan
+asal dan dipaparkan untuk pengesahan pengguna. Yang tidak
+disahkan kekal dilarang bergabung.
 
 APA BERUBAH DALAM v56
 ---------------------
@@ -162,10 +168,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v56 — jangan deploy semula backend.
-- Cache app: digital-timetable-v56. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v57 — jangan deploy semula backend.
+- Cache app: digital-timetable-v57. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v56 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v57 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
