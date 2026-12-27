@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=62"></script>
-<script src="fail-jadual-parser.js?v=62"></script>
+<script src="relief-engine.js?v=63"></script>
+<script src="fail-jadual-parser.js?v=63"></script>
 
 <script>
 'use strict';
@@ -4030,6 +4030,7 @@ function stopGenerate() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Menghentikan...'; }
 }
 async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = []) {
+  DB.classes.forEach(c=>{const sah=(DB.settings.cadanganGabungan||[]).some(x=>x.kelasId===c.id&&x.disahkan); if(!sah && c.groupSets) c.groupSets='';});
   if (generating) return;
   if (!autoLangkah) { saveTeacherFilters(); DB.settings.sesiSubjekTambah = 0; DB.settings.autoEjasLog = ''; }
   const ctx = buildCtx(0);
