@@ -6435,7 +6435,7 @@ async function daftarPengguna() {
     go('gate');
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
-async function logMasukGoogleCredential(resp){ const el=document.querySelector("#a_log"); try{ if(el) el.textContent="⏳ Mengesahkan akaun Google ..."; const kod=laluanLink.jenis==="sekolah"?laluanLink.kod:""; const j=await authPost({action:"logMasukGoogle",credential:resp.credential,kod}); selepasAuth(j); toast("Selamat datang, "+j.nama+"."); if(kod){DB.settings.kodSekolah=kod; save(); await syncSheet(true); go("view");}else go("gate"); }catch(e){ if(el) el.textContent="✖ "+e.message; } }
+async function logMasukGoogleCredential(resp){ const el=document.querySelector("#a_log"); try{ if(el) el.textContent="⏳ Mengesahkan akaun Google ..."; const kod=laluanLink.jenis==="sekolah"?laluanLink.kod:""; const j=await authPost({action:"logMasukGoogle",credential:resp.credential,kod}); selepasAuth(j); try{sessionStorage.removeItem("jadualpro_master_sekolah")}catch(e){} if(DB.settings)DB.settings.modMasterSekolah=false; toast("Selamat datang, "+j.nama+"."); if(kod){DB.settings.kodSekolah=kod; save(); await syncSheet(true); go("view");}else go("gate"); }catch(e){ if(el) el.textContent="✖ "+e.message; } }
 function logMasukGoogle(){ const el=document.querySelector("#a_log"); if(el) el.textContent="Tekan butang Google di atas dan pilih akaun anda."; }
 async function logMasuk() {
   const emel = $('#a_emel').value.trim(), pass = $('#a_pass').value, kod = normKod($('#a_kod').value);
