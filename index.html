@@ -646,7 +646,15 @@ function naikTarafKadKhasMasa(db) {
   // Kad perhimpunan tanpa guru turut terkunci lalai.
   db.cards.forEach(c => {
     const l = db.lessons.find(x => x.id === c.lessonId);
-    if (l && !l.teacherIds.length && /PERHIMPUNAN/i.test(subjekIkutId(l.subjectId).name || '') && !c.locked) { c.locked = true; berubah++; }
+    if (l && !l.teacherIds.length && /PERHIMPUNAN/i.test(subjekIkutId(l.subjectId).name || '') || /^(PH|REHAT)$/i.test(subjekIkutId(l.subjectId).short || '') && !c.locked) { c.locked = true; berubah++; }
+  });
+  (S.labelJadualAsal || []).filter(l=>/REHAT/i.test(String(l.nama||'')+' '+String(l.penuh||''))).forEach(label=>{
+    db.classes.forEach(kelas=>{
+      const m=String(label.penuh||'').match(/TAHUN\s*([0-9,&\s]+)/i); const tahun=(kelas.name.match(/^(\d)/)||[])[1];
+      if(m && (!tahun || !m[1].replace(/[^0-9]/g,'').includes(tahun))) return;
+      const st=(S.setWaktu||[]).find(x=>x.nama===kelas.setWaktu)||(S.setWaktu||[])[0]; if(!st)return;
+      (st.times||[]).forEach((t,i)=>{ if(st.times[i+1] && t.e===label.mula && st.times[i+1].s===label.tamat){ st.breaks=[...new Set([...(st.breaks||[]),i])].sort((a,b)=>a-b); berubah++; } });
+    });
   });
   // 2) KARAKTER/NILAM/KHATAM dari label masa asal fail sahaja.
   const labelKarakter = (S.labelJadualAsal || []).filter(l =>
@@ -4342,7 +4350,7 @@ function gridHTML(type, id, interactive) {
   const times = st ? st.times : S.times, breaks = st ? st.breaks : S.breaks, P = st ? st.periods : S.periods;
   // v26 — Waktu rehat (waktu itu sendiri jadi REHAT, bukan waktu mengajar).
   const rehatSlots = st ? (st.rehatSlots || []) : (S.rehatSlots || []);
-  const at = {}, more = {}; cards.filter(c => !c.khasMasa).forEach(c => { const k = c.day + '-' + c.period; if (!at[k]) at[k] = c; else (more[k] = more[k] || []).push(c); });
+  const at = {}, more = {}; const segmen=[]; cards.filter(c => !c.khasMasa).forEach(c=>{let mula=c.period; for(let q=c.period;q<c.period+c.len;q++){ if(q>c.period&&(breaks.includes(q-1)||rehatSlots.includes(q))){segmen.push({card:c,day:c.day,period:mula,len:q-mula}); mula=q;} } segmen.push({card:c,day:c.day,period:mula,len:c.period+c.len-mula});}); segmen.forEach(c=>{const k=c.day+'-'+c.period; if(!at[k])at[k]=c; else (more[k]=more[k]||[]).push(c);});
   const kadJurang = {}; cards.filter(c => c.khasMasa && c.jurang != null).forEach(c => { kadJurang[c.day + '-' + c.jurang] = c; });
   const namaJurang = p => { const c = Object.values(kadJurang).find(x => x.jurang === p); return c ? subj(lessonOf(c.lessonId).subjectId).short : 'REHAT'; };
   const selJurang = (di, p) => { const c = kadJurang[di + '-' + p];
@@ -4350,7 +4358,7 @@ function gridHTML(type, id, interactive) {
     const l = lessonOf(c.lessonId), s = subj(l.subjectId);
     return `<td class="brk"><div class="kad-khas-masa" data-idx="${DB.cards.indexOf(c)}" style="background:${s.color};color:${contrast(s.color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — Tanpa guru — ${esc(c.mula)}–${esc(c.tamat)}">${esc(s.short)}</div></td>`; };
   Object.keys(more).forEach(k => { const m = more[k].reduce((a, x) => x.len > a.len ? x : a, at[k]); if (m !== at[k]) { more[k] = [at[k], ...more[k].filter(x => x !== m)]; at[k] = m; } });
-  const covered = {}; cards.forEach(c => { if (at[c.day + '-' + c.period] !== c) return; for (let k = 1; k < c.len; k++) covered[c.day + '-' + (c.period + k)] = c; });
+  const covered = {}; segmen.forEach(c => { if (at[c.day + '-' + c.period] !== c) return; for (let k = 1; k < c.len; k++) covered[c.day + '-' + (c.period + k)] = c; });
   const obj = type === 'teacher' ? byId(DB.teachers, id) : type === 'class' ? byId(DB.classes, id) : null;
   let h = `<table class="tt"><tr><th></th>`;
   times.forEach((tm, p) => {
@@ -4369,10 +4377,10 @@ function gridHTML(type, id, interactive) {
       if (rehatSlots.includes(p)) { h += `<td class="brk"><span>REHAT</span></td>`; continue; }
       const c = at[k];
       let span = 1;
-      if (c) { spanEnd = p + c.len - 1; span = c.len; for (let q = p; q < spanEnd; q++) if (breaks.includes(q) || rehatSlots.includes(q)) span++; }
+      if (c) { spanEnd = p + c.len - 1; span = c.len; }
       const off = obj && obj.off && obj.off[k];
       h += `<td ${span > 1 ? `colspan="${span}"` : ''} class="${off && !c ? 'off' : ''}${more[k] ? ' multi' : ''}" data-d="${di}" data-p="${p}">`;
-      if (c) [c, ...(more[k] || [])].forEach(c => {
+      if (c) [c, ...(more[k] || [])].forEach(seg => { const c=seg.card;
         const l = lessonOf(c.lessonId), s = subj(l.subjectId), r = room(l.roomId);
         const tc = l.teacherIds[0] ? teach(l.teacherIds[0]) : null;
         const color = type === 'room' && tc ? tc.color : s.color;
@@ -4382,7 +4390,7 @@ function gridHTML(type, id, interactive) {
       });
       if (!c && obj && interactive) h += `<button class="slot-toggle admin-sahaja" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔒 Kosong' : ''}</button>`;
       h += '</td>';
-      if (breaks.includes(p) && !(c && c.len > 1)) h += selJurang(di, p);
+      if (breaks.includes(p + (c ? c.len - 1 : 0))) h += selJurang(di, p + (c ? c.len - 1 : 0));
     }
     h += '</tr>';
   });
@@ -7180,7 +7188,7 @@ function binaDBDariFailJadual(data) {
   // v77 — Perhimpunan, pembentukan karakter dan REHAT dikunci automatik;
   // slot REHAT ditanda rehatSlots supaya kad subjek tidak melanggarnya.
   db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; const kod=(sub&&sub.short||'').toUpperCase(); if(/^(PH|REHAT|KARAKTER|NILAM|KHATAM)$/.test(kod))card.locked=true;});
-  db.settings.setWaktu.forEach(st=>{const rs=new Set(st.rehatSlots||[]); db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; if(sub&&(sub.short||'').toUpperCase()==='REHAT'){const kelas=db.classes.find(c=>l.classIds.includes(c.id)); if(kelas&&kelas.setWaktu===(db.settings.setWaktu.indexOf(st)))for(let k=0;k<card.len;k++)rs.add(card.period+k);}}); st.rehatSlots=[...rs].sort((a,b)=>a-b);});
+  db.settings.setWaktu.forEach(st=>{const rs=new Set(st.rehatSlots||[]); db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; if(sub&&(sub.short||'').toUpperCase()==='REHAT'){const kelas=db.classes.find(c=>l.classIds.includes(c.id)); if(kelas&&(kelas.setWaktu===st.nama || (!kelas.setWaktu && db.settings.setWaktu.indexOf(st)===0)))for(let k=0;k<card.len;k++)rs.add(card.period+k);}}); st.rehatSlots=[...rs].sort((a,b)=>a-b);});
   kesanCadanganGabungan(db);
   analisisUploadFail(data, db);
   return db;
