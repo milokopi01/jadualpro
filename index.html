@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=74"></script>
-<script src="fail-jadual-parser.js?v=74"></script>
+<script src="relief-engine.js?v=76"></script>
+<script src="fail-jadual-parser.js?v=76"></script>
 
 <script>
 'use strict';
@@ -1275,6 +1275,7 @@ const VIEWS = {
         <div><label>Had masa Jana (minit, maks 120 = 2 jam)</label><input id="g_time" type="number" min="1" max="120" value="${DB.settings.hadMasaJanaMinit||10}" onchange="DB.settings.hadMasaJanaMinit=Math.min(120,Math.max(1,parseInt(this.value)||10));save()"><p class="muted">Lalai 10 minit. Lepas had masa, Jana berhenti dan report khas dikeluarkan. Ejas ikut suka, contoh 120 untuk 2 jam.</p></div>
 
       </div>
+      <div style="margin-top:12px"><label style="font-size:17px;cursor:pointer"><input type="checkbox" ${DB.settings.maksSubjekSehariHidup?'checked':''} onchange="DB.settings.maksSubjekSehariHidup=this.checked;save()" style="width:24px;height:24px;vertical-align:middle"> <b>Maksimum subjek sehari setiap kelas</b></label> <input type="number" min="1" max="10" value="${DB.settings.maksSubjekSehari||5}" onchange="DB.settings.maksSubjekSehari=Math.min(10,Math.max(1,parseInt(this.value)||5));save()" style="width:80px"> <span class="muted">Muzik+Seni satu, PJ+Pendidikan Kesihatan satu, Agama+Tasmik satu.</span></div>
       <div style="margin-top:12px"><b>Kelas Jana dahulu (tick beberapa kelas)</b><p class="muted">Tick kelas yang mahu disusun dahulu. Tiada tick = semua kelas sama rata.</p><div class="row">${DB.classes.map(c=>`<label style="padding:10px;font-size:16px;cursor:pointer"><input type="checkbox" class="kelas-jana-dahulu" value="${c.id}" ${(DB.settings.kelasJanaDahulu||[]).includes(c.id)?'checked':''} onchange="DB.settings.kelasJanaDahulu=[...document.querySelectorAll('.kelas-jana-dahulu:checked')].map(x=>x.value);save()" style="width:22px;height:22px;vertical-align:middle"> ${esc(c.name)}</label>`).join('')}</div></div>
       <div class="row" style="margin-top:14px">
         <button class="btn pri big" id="genBtn" onclick="runGenerate()">⚡ Jana Jadual</button>
@@ -3071,6 +3072,16 @@ function skorKualiti(ctx, cards) {
         if (run > 4) q += (run - 4) * 0.8;
       });
       if (busy.size) q += (Math.max(...busy) - Math.min(...busy) + 1 - busy.size) * 1.0;
+    }
+  }
+  if (DB.settings.maksSubjekSehariHidup) {
+    const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];
+    const kunciSubjek=sub=>{const kod=(sub.short||sub.name||'').toUpperCase(); for(const [a,b] of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b; return kod;};
+    for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
+      const set=new Set();
+      cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId]; if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}});
+      const maks=DB.settings.maksSubjekSehari||5;
+      if(set.size>maks)q+=(set.size-maks)*80;
     }
   }
   for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
@@ -6908,7 +6919,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v74',
+    'Versi cache: digital-timetable-v76',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -6919,6 +6930,8 @@ function laporanDiagnostik(){
     ...(DB.settings.analisisUpload||[]).map(x=>' - '+x.nama+': '+x.status+' ('+x.butiran+')'),
     'Gabungan kelas diset:',
     ...DB.classes.filter(c=>c.groupSets).map(c=>' - '+c.name+': '+c.groupSets),
+    'Subjek sehari melebihi 5 (Muzik+Seni satu, PJ+Pendidikan Kesihatan satu, Agama+Tasmik satu):',
+    ...(()=>{const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']]; const kunciSubjek=sub=>{const kod=(sub.short||sub.name||'').toUpperCase(); for(const [a,b] of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b; return kod;}; const out=[]; DB.classes.forEach(c=>{for(let d=0;d<(DB.settings.days.length||5);d++){const set=new Set(); DB.cards.filter(x=>x.day===d).forEach(x=>{const l=lessonOf(x.lessonId); if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}}); if(set.size>5)out.push(' - '+c.name+' hari '+(d+1)+': '+set.size+' subjek ('+[...set].join(', ')+')');}}); return out.length?out:[' - Tiada kelas melebihi 5 subjek sehari.'];})(),
     'Report khas jika Jana tidak lepas:',
     ...(()=>{const hari=DB.settings.days.length||5; const beban=DB.teachers.map(t=>({nama:t.name,beban:sumPeriods(DB.lessons.filter(l=>l.teacherIds.includes(t.id)))})); const tertinggi=beban.sort((a,b)=>b.beban-a.beban).slice(0,10); const maksLojik=Math.max(...beban.map(x=>Math.ceil(x.beban/hari)),0); return [' - Beban guru tertinggi: '+tertinggi.map(x=>x.nama+' '+x.beban+' waktu').join(', '),' - Cadangan filter terbaik sekolah ini: maksimum '+Math.max(6,maksLojik)+' waktu sehari, minimum 1, berturut maksimum 4 rehat 1, rehat 1 sebelum kelas lain. Jika maksimum 6 tidak lepas matematik, naikkan hanya guru terlibat atau agih semula beban dalam draf kelas.'];})(),
     'Set waktu: '+(DB.settings.setWaktu||[]).map(st=>st.nama+' '+st.times.map(t=>t.s+'-'+t.e).join(',')+' rehat '+(st.rehatSlots||[]).map(i=>i+1).join(',')).join(' | ')
