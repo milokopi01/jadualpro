@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=108"></script>
+<script src="relief-engine.js?v=109"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -8716,7 +8716,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-(function start() {
+window.addEventListener('error',()=>{const v=document.querySelector('#view');if(v&&!v.innerHTML.trim())v.innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>';});
+(function start() { try {
   laluanLink = bacaLaluanDari(location.pathname, location.search);
   if (laluanLink.jenis === 'sekolah') {
     const ses = getSession();
@@ -8737,8 +8738,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if (laluanLink.jenis === 'pemilik' || laluanLink.jenis === 'tidak-sah') go(getSession() && laluanLink.jenis !== 'pemilik' ? 'gate' : 'auth');
   else if (laluanLink.jenis === 'sekolah' && getSession()) { DB.settings.kodSekolah=laluanLink.kod; save(); go('view'); syncSheet(true); } else if (laluanLink.jenis === 'sekolah') go('auth');
   else go(DB.cards.length ? 'view' : 'home');
-  if (getSession() && DB.settings.autoSync && navigator.onLine) syncSheet(false);
-})();
+  if (getSession() && DB.settings.autoSync && navigator.onLine) syncSheet(false); } catch(e){console.error(e); const v=document.querySelector('#view'); if(v)v.innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula untuk sync data awan.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>';} })();
 </script>
 
 </body>
