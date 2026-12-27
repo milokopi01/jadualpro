@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v69"),'cache v69');
+assert.ok(SW_JS.includes("digital-timetable-v73"),'cache v73');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1202,6 +1202,27 @@ console.log('  v68 karakter rehat lulus');
 {name:'v69 slot kelas keras tiada bertindan',run:reliefFixture+`(async()=>{
 assert.ok(HTML_APP.includes('Slot kelas sentiasa keras'),'slot kelas keras wujud');
 console.log('  v69 slot kelas lulus');
+})()`}
+,
+{name:'v70 lalai maksima guru 6',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('maxEnabled: true, maxDay: 6'),'lalai maksima 6 wujud');
+console.log('  v70 lalai maksima lulus');
+})()`}
+,
+{name:'v71 laporan diagnostik',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('LAPORAN DIAGNOSTIK JADUALPRO'),'laporan diagnostik wujud');
+assert.ok(HTML_APP.includes('Copy Laporan'),'butang copy laporan wujud');
+console.log('  v71 laporan diagnostik lulus');
+})()`}
+,
+{name:'v72 report khas cadangan filter',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Cadangan filter terbaik sekolah ini'),'cadangan filter wujud');
+console.log('  v72 report khas lulus');
+})()`}
+,
+{name:'v73 had masa jana boleh ejas',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Had masa Jana (minit, maks 120 = 2 jam)'),'had masa jana wujud');
+console.log('  v73 had masa lulus');
 })()`}
 
 );

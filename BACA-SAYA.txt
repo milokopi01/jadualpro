@@ -1,10 +1,33 @@
-JadualPro v69 — Tiada Bertindan + Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v73 — Had Masa Jana + Report Khas Filter + Laporan Diagnostik + Lalai Maksima 6 + Tiada Bertindan + Karakter + Rehat + Analisis Upload + Karakter 15 Minit + Tetapan Cetakan Jadual Waktu + Ubah Guru Kelas + Tiada Gabungan Sesuka Hati + Auto Tepi Penapis + Tick Kelas Bergabung + Tick Subjek Bergabung + Tick Beberapa Guru + Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v73
+---------------------
+Had masa Jana boleh ejas 1-120 minit, lalai
+10 minit. Lepas had masa report khas dikeluarkan.
+
+APA BERUBAH DALAM v72
+---------------------
+Laporan Diagnostik tambah report khas: beban guru
+tertinggi dan cadangan filter terbaik untuk
+sekolah itu jika Jana tidak lepas.
+
+APA BERUBAH DALAM v71
+---------------------
+Laporan Diagnostik dalam Semak & Jana: copy paste
+laporan versi, penapis, kad bertindan, analisis
+upload dan set waktu kepada pembangun.
+
+APA BERUBAH DALAM v70
+---------------------
+Lalai penapis guru: maksimum 6 waktu sehari,
+minimum 1, berturut-turut maks 4 + rehat 1,
+rehat 1 sebelum kelas lain.
 
 APA BERUBAH DALAM v69
 ---------------------
@@ -237,10 +260,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v69 — jangan deploy semula backend.
-- Cache app: digital-timetable-v69. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v73 — jangan deploy semula backend.
+- Cache app: digital-timetable-v73. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v69 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v73 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------

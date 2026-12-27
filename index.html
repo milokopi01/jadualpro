@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=69"></script>
-<script src="fail-jadual-parser.js?v=69"></script>
+<script src="relief-engine.js?v=73"></script>
+<script src="fail-jadual-parser.js?v=73"></script>
 
 <script>
 'use strict';
@@ -571,9 +571,9 @@ function defaultTimes(n, start = '07:30', dur = 30) {
   return out;
 }
 function defaultTeacherFilters() {
-  return { minEnabled: false, minDay: 1, maxEnabled: false, maxDay: 6,
-    consecutiveEnabled: false, consecutiveMax: 4, consecutiveRest: 1,
-    restEnabled: false, classRest: 1 };
+  return { minEnabled: true, minDay: 1, maxEnabled: true, maxDay: 6,
+    consecutiveEnabled: true, consecutiveMax: 4, consecutiveRest: 1,
+    restEnabled: true, classRest: 1 };
 }
 
 // v51 — Kad khas tanpa guru: pembentukan karakter (label masa asal
@@ -1272,7 +1272,7 @@ const VIEWS = {
     return head('Semak data & Jana', 'Otak penjana menyusun semua pelajaran tanpa pertindihan guru, kelas atau bilik, mematuhi semua penapis yang dihidupkan.') +
     `<div class="card hero"><h3>Jana jadual</h3><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari simpanan awan) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik. Tekan <b>Kunci kad khas</b> sebelum Jana supaya perhimpunan, rehat dan pembentukan karakter kekal pada kedudukan asal.</p>
       <div class="grid2" style="max-width:640px">
-        <div><label>Masa cubaan (saat)</label><input id="g_time" type="number" min="2" max="120" value="${DB.cards.length > 1600 ? 60 : DB.cards.length > 800 ? 30 : 10}"></div>
+        <div><label>Had masa Jana (minit, maks 120 = 2 jam)</label><input id="g_time" type="number" min="1" max="120" value="${DB.settings.hadMasaJanaMinit||10}" onchange="DB.settings.hadMasaJanaMinit=Math.min(120,Math.max(1,parseInt(this.value)||10));save()"><p class="muted">Lalai 10 minit. Lepas had masa, Jana berhenti dan report khas dikeluarkan. Ejas ikut suka, contoh 120 untuk 2 jam.</p></div>
 
       </div>
       <div class="row" style="margin-top:14px">
@@ -1288,6 +1288,7 @@ const VIEWS = {
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
       <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></div>
+    ${htmlLaporanDiagnostik()}
     ${htmlAnalisisUpload()}
     ${htmlCadanganGabungan()}
     ${htmlPenapisAsal()}
@@ -4074,7 +4075,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   if (lockedIssues.length) { $('#gmsg').textContent = '✖ Slot dikunci melanggar penapis. Buka kunci atau ubah penapis: ' + lockedIssues.join('; '); return; }
   const _errs = checkData().filter(i => i.lvl === 'err');
   if (_errs.length && !analisis.mustahil.length && !await sahDalamApp('Teruskan jana?', teksSah('Terdapat ' + _errs.length + ' ralat data (lihat senarai merah di atas). Sebahagian waktu mungkin tidak dapat disusun.'), 'Teruskan jana')) return;
-  const secs = Math.max(2, parseInt($('#g_time').value) || 10);
+  const secs = Math.min(120, Math.max(1, parseInt($('#g_time').value) || 10)) * 60; DB.settings.hadMasaJanaMinit = secs / 60;
   const locked = DB.cards.filter(c => c.locked || c.khasMasa || kadKhas(c)); // v51 kad khas Jana tidak alih
   const bebanKelas = {}; DB.classes.forEach(c => bebanKelas[c.id] = classUnits(c));
   const bebanBilik = {}; DB.rooms.forEach(r => bebanBilik[r.id] = sumPeriods(DB.lessons.filter(l => l.roomId === r.id)));
@@ -4149,7 +4150,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
   let error = null;
   showProgress();
   try {
-    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < 60 && tries < 30)) && !shouldStop()) {
+    while (((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) || (untilComplete && elapsed() < secs && tries < 1000)) && !shouldStop()) {
       const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
       const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
       const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),
@@ -6897,6 +6898,42 @@ function analisisUploadFail(data, db){
   tambah('Medan numerik guru / matriks masa',false,'Belum disahkan semantiknya — perlu fail sebelum/selepas satu tetapan diubah untuk sahkan. App tidak meneka medan ini.');
   db.settings.analisisUpload=item;
   return item;
+}
+
+function laporanDiagnostik(){
+  const f=DB.settings.teacherFilters||{};
+  const slot={}; let bertindan=[];
+  DB.cards.forEach(c=>{const l=lessonOf(c.lessonId); if(!l)return; l.classIds.forEach(cid=>{for(let k=0;k<c.len;k++){const key=cid+'|'+c.day+'|'+(c.period+k); (slot[key]=slot[key]||[]).push(c);}});});
+  Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
+  const baris=[
+    'LAPORAN DIAGNOSTIK JADUALPRO',
+    'Versi cache: digital-timetable-v73',
+    'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
+    'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
+    'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
+    'Auto-ejas: '+((DB.settings.autoEjas||{}).hidup?'ON':'OFF'),
+    'Kad bertindan: '+bertindan.length,
+    ...bertindan.slice(0,50).map(x=>' - '+x),
+    'Analisis upload:',
+    ...(DB.settings.analisisUpload||[]).map(x=>' - '+x.nama+': '+x.status+' ('+x.butiran+')'),
+    'Gabungan kelas diset:',
+    ...DB.classes.filter(c=>c.groupSets).map(c=>' - '+c.name+': '+c.groupSets),
+    'Report khas jika Jana tidak lepas:',
+    ...(()=>{const hari=DB.settings.days.length||5; const beban=DB.teachers.map(t=>({nama:t.name,beban:sumPeriods(DB.lessons.filter(l=>l.teacherIds.includes(t.id)))})); const tertinggi=beban.sort((a,b)=>b.beban-a.beban).slice(0,10); const maksLojik=Math.max(...beban.map(x=>Math.ceil(x.beban/hari)),0); return [' - Beban guru tertinggi: '+tertinggi.map(x=>x.nama+' '+x.beban+' waktu').join(', '),' - Cadangan filter terbaik sekolah ini: maksimum '+Math.max(6,maksLojik)+' waktu sehari, minimum 1, berturut maksimum 4 rehat 1, rehat 1 sebelum kelas lain. Jika maksimum 6 tidak lepas matematik, naikkan hanya guru terlibat atau agih semula beban dalam draf kelas.'];})(),
+    'Set waktu: '+(DB.settings.setWaktu||[]).map(st=>st.nama+' '+st.times.map(t=>t.s+'-'+t.e).join(',')+' rehat '+(st.rehatSlots||[]).map(i=>i+1).join(',')).join(' | ')
+  ];
+  return baris.join('\n');
+}
+function tunjukLaporanDiagnostik(){
+  const teks=laporanDiagnostik();
+  openModal('<h3>Laporan Diagnostik</h3><p class="muted">Copy laporan ini dan paste kepada pembangun untuk baiki masalah. Tiada kata laluan dalam laporan.</p><textarea id="lapDiag" rows="18" style="width:100%">'+esc(teks)+'</textarea><div class="actions"><button class="btn" onclick="closeModal()">Tutup</button><button class="btn pri" onclick="salinLaporanDiagnostik()">Copy Laporan</button></div>');
+}
+function salinLaporanDiagnostik(){
+  const el=document.getElementById('lapDiag'); if(!el)return;
+  el.select(); document.execCommand('copy'); toast('Laporan diagnostik disalin. Paste kepada pembangun.');
+}
+function htmlLaporanDiagnostik(){
+  return '<div class="card"><h3>Laporan Diagnostik</h3><p class="muted">Jika jadual bermasalah, tekan butang ini, copy laporan dan paste kepada pembangun. Laporan tunjuk versi, penapis, kad bertindan, analisis upload dan set waktu.</p><button class="btn pri" style="min-height:52px;font-size:17px" onclick="tunjukLaporanDiagnostik()">Hasilkan Laporan Diagnostik</button></div>';
 }
 function htmlAnalisisUpload(){
   const senarai=DB.settings.analisisUpload||[];
