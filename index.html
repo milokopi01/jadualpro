@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=119"></script>
+<script src="relief-engine.js?v=120"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1372,7 +1372,7 @@ const VIEWS = {
     const k = reliefKepala();
     return head('Relief Guru', `${esc(data.sekolah || S.namaSekolah || S.school || '')} (${esc(S.kodSekolah)}) · ${esc(dayLabel)} · Sumber: ${reliefSumber() === 'failjadual' ? 'Fail jadual' : 'Jadual semasa app ini'}`, '') + demoBanner() + reliefSumberHTML(data) + `
     <div class="card"><h3>1 · Pilih tarikh</h3>
-      <div class="row"><input type="date" id="relDate" value="${dateStr}" onchange="reliefTukarTarikh(this.value)">
+      <div class="row"><input type="date" id="relDate" value="${dateStr}" style="cursor:pointer;min-height:48px;width:100%" onclick="try{this.showPicker()}catch(e){}" onchange="reliefTukarTarikh(this.value)">
       <span class="pill">${esc(dayLabel)}</span>
       <label class="muted" style="display:flex;gap:6px;align-items:center">Minggu sekolah <select id="relMinggu" onchange="reliefMingguUbah(this.value)">${[['auto', 'Automatik ikut jadual'], ['sunday', 'Ahad–Khamis'], ['monday', 'Isnin–Jumaat']].map(([v, l]) => `<option value="${v}" ${(S.mingguSekolah || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="admin-sahaja" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="relEmergency" onchange="render()"> Benarkan guru freeze sebagai sandaran kecemasan</label></div>
