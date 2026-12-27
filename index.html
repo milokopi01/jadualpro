@@ -7325,7 +7325,7 @@ function reliefSumberHTML(data) {
     : 'Belum ada fail jadual dalam peranti ini. Upload fail jadual sekolah anda — guru, kelas, bilik khas, hari, waktu dan masa loceng dibaca terus dari fail, dan susunan jadual utama app dipulihkan tepat seperti asal fail itu. Jika susunan sudah berterabur selepas Jana, upload semula fail asal untuk pulihkan.';
   const amaran = failJ && failJ.amaran && failJ.amaran.length
     ? `<div class="rel-status amaran">⚠️ ${failJ.amaran.map(a => esc(a)).join('<br>⚠️ ')}</div>` : '';
-  return htmlPenapisAsal() + `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
+  return `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
     <p class="muted">Pilih sumber yang hendak digunakan. Data dua sumber <b>tidak dicampur</b> — status tidak hadir, draf, freeze dan rekod setiap sumber disimpan berasingan.</p>
     <div class="rel-sumber">
       <button class="btn ${sumber === 'semasa' ? 'aktif' : ''}" onclick="reliefTukarSumber('semasa')">▦ Jadual semasa app ini<br><small>${esc(DB.settings.namaSekolah || DB.settings.school || 'Sekolah semasa')} · ${DB.teachers.length} guru · ${DB.classes.length} kelas · ${DB.rooms.length} bilik</small></button>
