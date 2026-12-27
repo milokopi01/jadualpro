@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=105"></script>
+<script src="relief-engine.js?v=106"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1243,7 +1243,8 @@ const VIEWS = {
     const senarai = kelas ? DB.lessons.filter(l=>l.classIds.includes(kelas.id)) : [];
     const jumlahKali = senarai.reduce((a,l)=>a+(+l.perWeek||0),0);
     const minitSeWaktu = 30;
-    const butangKelas = DB.classes.map(c=>`<button class="btn ${c.id===kelasId?'pri':''}" style="min-height:48px;font-size:16px" onclick="viewState.kelasDraf='${c.id}';render()">${esc(c.name)}</button>`).join('');
+    const warnaTahun=n=>{const t=String(n||'').toUpperCase();if(t.startsWith('PRA'))return '#7c3aed';const m=t.match(/^[1-6]/);return m?['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#db2777'][+m[0]-1]:'#475569';};
+    const butangKelas = DB.classes.map(c=>`<button class="btn" style="min-height:48px;font-size:16px;background:${warnaTahun(c.name)};color:#fff;border:3px solid ${c.id===kelasId?'#fff':'transparent'};font-weight:${c.id===kelasId?'900':'700'}" onclick="viewState.kelasDraf='${c.id}';render()">${esc(c.name)}</button>`).join('');
     const baris = senarai.map((l,i)=>{const s=subj(l.subjectId);
       return `<tr><td>${i+1}</td><td><b>${esc(kelas.name)}</b></td><td>${esc(lTeachers(l)||'Tanpa guru')}</td><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td style="text-align:center"><b>${l.perWeek}</b></td><td style="text-align:center">${l.perWeek*minitSeWaktu}</td><td style="white-space:nowrap"><button class="btn" style="min-height:44px" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn danger" style="min-height:44px" onclick="removeItem('lessons','${l.id}')">Buang</button></td></tr>`;}).join('');
     const draf = kelas ? `<div class="card"><h3>Draf Jadual Kelas ${esc(kelas.name)}</h3>
