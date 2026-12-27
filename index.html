@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=116"></script>
+<script src="relief-engine.js?v=117"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -3830,7 +3830,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
     }
     return keras;
   }
-  function kosSubjekHypo(cid,d,gerak){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};const set=new Set();(kadKelasSemua[cid]||[]).forEach(i=>{const c=cards[i],g=gerak&&gerak.get(i),hari=g?g.d:c.day;if(hari!==d)return;const sub=ctx.sMap[pelajaranKad[i].subjectId];if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));});return Math.max(0,set.size-(DB.settings.maksSubjekSehari||5))*60;}
+  function kosSubjekHypo(cid,d,gerak){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};const set=new Set();(kadKelasSemua[cid]||[]).forEach(i=>{const c=cards[i],g=gerak&&gerak.get(i),hari=g?g.d:c.day;if(hari!==d)return;const sub=ctx.sMap[pelajaranKad[i].subjectId];if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));});return Math.max(0,set.size-(DB.settings.maksSubjekSehari||5))*90;}
   function kosPenuh() {
     let keras = 0, kualiti = 0;
     Object.keys(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++) {
@@ -4207,7 +4207,7 @@ async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = [])
         // guna laluan sisip/LNS untuk kepelbagaian.
         r = await baikiSetempat(ctx, best.placed, {
           benih: 555001 + tries * 104729 + (Date.now() % 100000),
-          hadMs: untilComplete ? Math.max(20000, Math.min(90000, DB.cards.length * 36)) : Math.max(2000, bakiMs * 0.95),
+          hadMs: Math.min(60000, Math.max(2000, bakiMs * 0.95)),
           shouldStop,
           onProgress: () => showProgress(),
         });
