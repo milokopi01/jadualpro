@@ -238,13 +238,13 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .ringkas div{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;text-align:center}
 .ringkas b{display:block;font-size:30px;color:#1e6fd9}
 .stat-bar{display:inline-block;height:12px;background:#38bdf8;border-radius:6px;vertical-align:middle;margin-right:8px}
-.rgrid{border-collapse:separate;border-spacing:4px;font-size:16px;min-width:100%}
+.rgrid{border-collapse:separate;border-spacing:4px;font-size:16px;min-width:100%;table-layout:fixed}
 .rgrid th{background:linear-gradient(180deg,#4aa3ff,#1e6fd9);color:#fff;padding:12px 6px;font-size:18px;text-align:center;border-radius:6px}
 .rgrid th.perlu{background:#7a1f17}
 .rgrid th[data-thw]{cursor:pointer}
 .rgrid th .masa{display:block;font-size:12px;font-weight:500;color:#fff;opacity:.9}
-.rgrid td{padding:2px;border:0;text-align:center;height:64px;min-width:88px;border-radius:8px;font-size:15px;line-height:1.25;font-weight:600}
-.rgrid td.nama{position:sticky;left:0;z-index:1;text-align:left;padding:4px 10px;font-weight:600;background:#f1efe6;min-width:170px;white-space:nowrap;font-size:17px;color:#0f2747}
+.rgrid td{padding:2px;border:0;text-align:center;height:72px;width:112px;min-width:112px;max-width:112px;overflow:hidden;border-radius:8px;font-size:15px;line-height:1.25;font-weight:600;vertical-align:middle}
+.rgrid td.nama{position:sticky;left:0;z-index:1;text-align:left;padding:4px 10px;font-weight:600;background:#f1efe6;width:170px;min-width:170px;max-width:170px;white-space:nowrap;font-size:17px;color:#0f2747}
 .rgrid tr.absen td.nama{background:#b3392f;color:#fff}
 .c-ajar{background:linear-gradient(160deg,#fff7d6,#ffd98a);color:#5a3a00}
 .c-free{background:#ffe46b;cursor:pointer;color:#5a3a00}
@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=124"></script>
+<script src="relief-engine.js?v=125"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
