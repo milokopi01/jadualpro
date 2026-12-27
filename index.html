@@ -251,6 +251,8 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .c-free:hover{outline:3px solid #1e6fd9}
 .c-relief{background:linear-gradient(160deg,#c9ecff,#5fb7f5);color:#05345e;font-weight:700;cursor:grab;touch-action:none;user-select:none}
 .c-relief.aktif{outline:4px solid #f5b942}
+.c-relief{position:relative}
+.c-relief:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:60;width:260px;white-space:pre-line;text-align:left;background:#0b1626;color:#fff;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:none}
 .c-relief.c-rakan{background:linear-gradient(160deg,#e3fbe9,#9be3b6);color:#0e4a2a}
 .c-drop{outline:3px solid #1e6fd9}
 .c-pulang{outline:2px dashed #4ea87a;outline-offset:-3px;cursor:pointer}
@@ -538,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=126"></script>
+<script src="relief-engine.js?v=127"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7806,7 +7808,7 @@ function reliefGridHTML(ctx) {
       const rel = rows.map((b, i) => i).find(i => rows[i].waktu === w && rows[i].pengganti === g.singkat);
       if (rel !== undefined) {
         const rk = ReliefEngine.coTeachers(ctx, rows[rel]).includes(g.singkat);
-        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" title="RELIEF ${esc(rows[rel].kelas)} · ${esc(rows[rel].subjek)} · ${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}&#10;Guru tidak hadir: ${esc(namaGuru(rows[rel].guruAsal))} (${esc(rows[rel].guruAsal)})&#10;Pengganti: ${esc(namaGuru(rows[rel].pengganti))} (${esc(rows[rel].pengganti)})${rows[rel].bilik ? '&#10;Bilik: ' + esc(rows[rel].bilik) : ''}"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}${reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}</small>` : ''}${rows[rel].bilik ? `<small class="masa-kad">${esc(rows[rel].bilik)}</small>` : ''}</td>`;
+        return `<td class="c-relief ${rk ? 'c-rakan' : ''} ${reliefSlotAktif === rel ? 'aktif' : ''}" data-batal="${rel}" data-tip="RELIEF ${esc(rows[rel].kelas)} · ${esc(rows[rel].subjek)} · ${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}&#10;Guru tidak hadir: ${esc(namaGuru(rows[rel].guruAsal))} (${esc(rows[rel].guruAsal)})&#10;Pengganti: ${esc(namaGuru(rows[rel].pengganti))} (${esc(rows[rel].pengganti)})${rows[rel].bilik ? '&#10;Bilik: ' + esc(rows[rel].bilik) : ''}"><span class="lbl">RELIEF${rk ? ' 🤝' : ''}</span>${kls(rows[rel].kelas)}${reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas) ? `<small class="masa-kad">${esc(reliefMasaWaktu(rows[rel].waktu, rows[rel].kelas))}</small>` : ''}${rows[rel].bilik ? `<small class="masa-kad">${esc(rows[rel].bilik)}</small>` : ''}</td>`;
       }
       const a = ajar(g.singkat, w);
       if (a.length) {
