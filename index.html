@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=78"></script>
-<script src="fail-jadual-parser.js?v=78"></script>
+<script src="relief-engine.js?v=80"></script>
+<script src="fail-jadual-parser.js?v=80"></script>
 
 <script>
 'use strict';
@@ -6451,7 +6451,7 @@ async function logMasukMaster() {
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
 async function logKeluar() {
-  if (!await sahDalamApp('Log keluar?', teksSah('Data jadual dalam peranti ini akan dipadam.'), 'Log keluar', true)) return;
+  if (!await sahDalamApp('Log keluar?', teksSah('Salinan dalam peranti ini dibuang. Data dalam simpanan awan kekal dan akan dimuat semula bila log masuk semula.'), 'Log keluar', true)) return;
   setSession(null);
   try { localStorage.removeItem(KEY); localStorage.removeItem('dt-school-pin'); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(EMEL_AKHIR_KEY); } catch (e) {}
   DB = blank(); demoMode = false; demoBackup = null;
@@ -6817,7 +6817,7 @@ function reliefState() {
 function reliefTukarSumber(s) {
   if (demoMode) return toast('Mod contoh guna jadual semasa sahaja — keluar dari contoh untuk guna fail jadual.');
   reliefMuatFail();
-  if (s === 'failjadual' && !_reliefFailData) return toast('Upload fail jadual dahulu.');
+  if (s === 'failjadual' && !_reliefFailData) return toast('Upload fail jadual — Membogelkan semua maklumat fail di latar belakang, membentuk jadual satu persatu… dahulu.');
   try { localStorage.setItem(reliefSumberKey(), s); } catch (e) {}
   DB.relief.sumber = s; reliefSlotAktif = null; _jadualPratonton = [];
   save(); render();
@@ -6922,7 +6922,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v78',
+    'Versi cache: digital-timetable-v80',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
