@@ -508,7 +508,7 @@ html,body{overflow-x:hidden}
 .grid-wrap{max-width:100%}
 
 </style>
-</head>
+<script src="https://accounts.google.com/gsi/client" async defer></script></head>
 <body>
 <div class="app">
   <aside id="side">
@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=86"></script>
-<script src="fail-jadual-parser.js?v=86"></script>
+<script src="relief-engine.js?v=87"></script>
+<script src="fail-jadual-parser.js?v=87"></script>
 
 <script>
 'use strict';
@@ -1044,7 +1044,7 @@ const VIEWS = {
           ${kod?`<div style="display:inline-block;margin-top:28px;padding:10px 16px;border:1px solid #dadce0;border-radius:999px;font-size:15px">Sekolah&nbsp; <b>${kod}</b></div>`:''}
         </section>
         <section style="align-self:center">
-          <button onclick="logMasukGoogle()" style="width:100%;min-height:56px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font-size:16px;font-weight:600;cursor:pointer">Log masuk dengan Google</button>
+          <div id="g_id_onload" data-client_id="977378378749-3os0qorsenbk17j242vikfem0gkkpto7.apps.googleusercontent.com" data-callback="logMasukGoogleCredential" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signin_with" data-shape="pill" data-logo_alignment="left"></div><button onclick="logMasukGoogle()" style="display:none" style="width:100%;min-height:56px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font-size:16px;font-weight:600;cursor:pointer">Log masuk dengan Google</button>
           <p style="color:#444746;line-height:1.6;margin:22px 0 0">Pengguna biasa hanya login akaun Google. Tiada password app dan tiada daftar akaun baharu pada link sekolah.</p>
           <p style="color:#444746;line-height:1.6">10 pengguna pertama aktif. Pengguna ke-11 menunggu pengesahan Master Admin sekolah.</p>
           <p id="a_log" style="color:#b3261e"></p>
@@ -5718,7 +5718,7 @@ function cetakHTML(jenis, id, reka) {
     : `KELAS : ${esc(nama.toUpperCase())} &nbsp;&nbsp; GURU KELAS : ${esc((guruKelas || '—').toUpperCase())}`;
   const tajuk = jenis === 'teacher' ? 'Jadual Guru — ' + nama : 'Jadual Kelas — ' + nama;
   const tarikh = new Date().toLocaleDateString('ms-MY');
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(tajuk)}</title><style>${cetakCSS(reka)}</style></head><body><div class="ct-wrap reka-${reka}">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(tajuk)}</title><style>${cetakCSS(reka)}</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body><div class="ct-wrap reka-${reka}">
     <div class="ct-head">
       <div class="ct-logo">${logoKiri}</div>
       <div class="ct-tengah"><div class="ct-sekolah">${esc(ct.namaSekolah.toUpperCase())}</div>
@@ -6434,7 +6434,8 @@ async function daftarPengguna() {
     go('gate');
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
-function logMasukGoogle(){ window.open("https://accounts.google.com/signin/v2/identifier?service=mail&flowName=GlifWebSignIn&flowEntry=ServiceLogin","_blank"); const el=document.querySelector("#a_log"); if(el) el.textContent="Pilih akaun Google dalam tab baharu, kemudian kembali ke halaman ini."; }
+async function logMasukGoogleCredential(resp){ const el=document.querySelector("#a_log"); try{ if(el) el.textContent="⏳ Mengesahkan akaun Google ..."; const kod=laluanLink.jenis==="sekolah"?laluanLink.kod:""; const j=await authPost({action:"logMasukGoogle",credential:resp.credential,kod}); selepasAuth(j); toast("Selamat datang, "+j.nama+"."); go("gate"); }catch(e){ if(el) el.textContent="✖ "+e.message; } }
+function logMasukGoogle(){ const el=document.querySelector("#a_log"); if(el) el.textContent="Tekan butang Google di atas dan pilih akaun anda."; }
 async function logMasuk() {
   const emel = $('#a_emel').value.trim(), pass = $('#a_pass').value, kod = normKod($('#a_kod').value);
   const logEl = $('#a_log');
@@ -6925,7 +6926,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v86',
+    'Versi cache: digital-timetable-v87',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -7949,7 +7950,7 @@ const RELIEF_CETAK_CSS = 'body{font-family:sans-serif;color:#000;margin:16px}'
 function reliefBukaCetak(judul, isiHtml) {
   const w = window.open('', '_blank');
   if (!w) { toast('Benarkan tetingkap timbul untuk mencetak.'); return false; }
-  w.document.write(`<html><head><title>${esc(judul)}</title><style>${RELIEF_CETAK_CSS}</style></head><body>${isiHtml}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.write(`<html><head><title>${esc(judul)}</title><style>${RELIEF_CETAK_CSS}</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>${isiHtml}<script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close(); return true;
 }
 function reliefCetakLaporan() { const d = reliefState().draft; if (!d || !d.rows.length) return toast('Tiada draf relief untuk dicetak.'); reliefSahkanBelum(() => reliefBukaCetak('Jadual Relief ' + d.tarikh, reliefLaporanHTML())); }
