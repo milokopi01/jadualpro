@@ -538,8 +538,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=93"></script>
-<script src="fail-jadual-parser.js?v=93"></script>
+<script src="relief-engine.js?v=94"></script>
+<script src="fail-jadual-parser.js?v=94"></script>
 
 <script>
 'use strict';
@@ -1410,7 +1410,7 @@ const VIEWS = {
       <ul>${freezeList || '<li class="muted">Tiada guru difreeze.</li>'}</ul>
     </div>
     <div class="card"><h3>📊 Statistik jumlah relief setiap guru</h3>
-      <div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="reliefResetStat()">🗑️ Reset Statistik</button></div>
+      <div class="row" style="margin-bottom:10px"><button class="btn sm admin-sahaja" onclick="reliefResetStat()">🗑️ Reset Statistik</button></div>
       <div id="relStat">${reliefStatHTML()}</div>
       <p class="muted">Sejarah ini kekal walaupun Excel baharu dimuat naik — Susun Automatik beri relief kepada guru paling kurang dahulu. Ia hanya dipadam jika anda tekan Reset Statistik.</p>
     </div>
@@ -1434,9 +1434,9 @@ const VIEWS = {
       <div class="row" style="margin-top:10px"><button class="btn pri" onclick="reliefSimpanKepala()">💾 Simpan kepala surat</button><button class="btn" onclick="reliefBuangLogo()">🗑️ Buang logo</button></div>
       <p class="muted">Pratonton:</p><div id="relKepalaPratonton">${reliefKepalaHTML()}</div>
     </details>
-    <div class="card"><h3>💾 Backup / Pulih Relief</h3>
+    <div class="card admin-sahaja"><h3>💾 Backup / Pulih Relief</h3>
       <p class="muted">Backup merangkumi rekod relief kedua-dua sumber, fail jadual yang disimpan dalam peranti, freeze, status harian, kepala surat, nombor telefon, design jadual dan masa setiap waktu. Pulihkan backup untuk kembali ke data itu.</p>
-      <div class="row"><button class="btn" onclick="reliefBackup()">⬇ Simpan Salinan (Backup)</button><button class="btn" onclick="document.getElementById('relPulihIn').click()">⬆ Pulihkan Backup</button><input type="file" id="relPulihIn" accept=".json" style="display:none" onchange="reliefPulihFail(this)"></div>
+      <div class="row"><button class="btn admin-sahaja" onclick="reliefBackup()">⬇ Simpan Salinan (Backup)</button><button class="btn" onclick="document.getElementById('relPulihIn').click()">⬆ Pulihkan Backup</button><input type="file" id="relPulihIn" accept=".json" style="display:none" onchange="reliefPulihFail(this)"></div>
     </div>`;
   }
 };
@@ -2113,7 +2113,7 @@ function skorPeraturanCalon(occ, ctx, lessonId, len, d, p) {
 
 function htmlTetapanCetakan(){
   const s=DB.settings, c=s.cetakan||{};
-  return `<div class="card" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
+  return `<div class="card admin-sahaja" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
     <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke simpanan awan bersama jadual.</p>
     <div class="grid2">
       <div><label>Nama sekolah (header)</label><input id="c_nama" value="${esc(c.namaSekolah || '')}" placeholder="${esc(s.namaSekolah || s.school || 'SK SELAMA (K)')}"></div>
@@ -4381,7 +4381,7 @@ function gridHTML(type, id, interactive) {
         const idx = DB.cards.indexOf(c);
         h += `<div class="cc${c.paksa ? ' paksa' : ''}" ${interactive && !c.khasMasa && c.khas !== 'rehat' ? `draggable="true"` : ''} data-idx="${idx}" style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${esc(line2)}${r && type !== 'room' ? '<br>' + esc(r.short) : ''}${c.locked && interactive ? '<span class="lk">🔒</span>' : ''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
       });
-      if (!c && obj && interactive) h += `<button class="slot-toggle" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔒 Kosong' : ''}</button>`;
+      if (!c && obj && interactive) h += `<button class="slot-toggle admin-sahaja" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔒 Kosong' : ''}</button>`;
       h += '</td>';
       if (breaks.includes(p) && !(c && c.len > 1)) h += selJurang(di, p);
     }
@@ -4481,7 +4481,7 @@ function overviewHTML(type, list) {
           const l=lessonOf(c.lessonId),s=subj(l.subjectId),color=type==='room'&&l.teacherIds[0]?teach(l.teacherIds[0]).color:s.color;
           h += `<div class="cc${c.paksa ? ' paksa' : ''}" draggable="true" data-idx="${DB.cards.indexOf(c)}" style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${c.locked?'<span class="lk">🔒</span>':''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
         });
-        if(!cs.length) h += `<button type="button" class="slot-toggle" data-slot-toggle aria-label="${esc(obj.name)}, ${esc(day)}, waktu ${p+1}">${off?'×':''}</button>`;
+        if(!cs.length) h += `<button type="button" class="slot-toggle admin-sahaja" data-slot-toggle aria-label="${esc(obj.name)}, ${esc(day)}, waktu ${p+1}">${off?'×':''}</button>`;
         h += '</td>'; if (S.breaks.includes(p+span-1)) h += selJurangOv(p+span-1); p+=span;
       }
     });
@@ -6927,7 +6927,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v93',
+    'Versi cache: digital-timetable-v94',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -7287,7 +7287,7 @@ function htmlPenapisAsal() {
       <li>Rehat sebelum masuk kelas lain: <b>${a.rehatKelasLain} waktu</b></li>
       <li>Beban guru seminggu: maks <b>${a.bebanMaks}</b> · min <b>${a.bebanMin}</b> · purata <b>${a.bebanPurata}</b> waktu</li>
     </ul>
-    <div class="row"><button class="btn pri" onclick="gunaPenapisAsal()">✔ Guna penapis cadangan ini untuk Jana</button></div>
+    <div class="row"><button class="btn pri admin-sahaja" onclick="gunaPenapisAsal()">✔ Guna penapis cadangan ini untuk Jana</button></div>
   </div>`;
 }
 function gunaPenapisAsal() {
@@ -7329,7 +7329,7 @@ function reliefSumberHTML(data) {
     </label>
     <div class="rel-status" id="relFailStatus">${statusFail}</div>${amaran}
     ${failJ && !DB.teachers.length && !DB.classes.length ? '<div class="row" style="margin-top:10px"><button class="btn pri big" style="min-height:52px" onclick="reliefImportFailSediaAda()">📥 Import fail ini ke jadual utama (pulih susunan asal)</button></div><p class="muted">Fail jadual sudah ada dalam peranti ini tetapi jadual utama app masih kosong. Tekan butang di atas untuk bina jadual utama tepat seperti susunan asal fail — tidak perlu upload semula.</p>' : ''}
-    ${failJ ? '<div class="row" style="margin-top:10px"><button class="btn danger" onclick="reliefBuangFail()">🗑️ Buang fail jadual dari peranti</button></div>' : ''}
+    ${failJ ? '<div class="row" style="margin-top:10px"><button class="btn danger admin-sahaja" onclick="reliefBuangFail()">🗑️ Buang fail jadual dari peranti</button></div>' : ''}
   </div>`;
 }
 function namaGuru(short) {
