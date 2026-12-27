@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=76"></script>
-<script src="fail-jadual-parser.js?v=76"></script>
+<script src="relief-engine.js?v=77"></script>
+<script src="fail-jadual-parser.js?v=77"></script>
 
 <script>
 'use strict';
@@ -6919,7 +6919,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v76',
+    'Versi cache: digital-timetable-v77',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -7170,6 +7170,10 @@ function binaDBDariFailJadual(data) {
   // v53 — ruang kosong asal dikunci terlebih dahulu supaya Jana
   // tidak masukkan kad ke ruang kelas yang memang kosong/tamat awal.
   kunciRuangKosongAsal(db);
+  // v77 — Perhimpunan, pembentukan karakter dan REHAT dikunci automatik;
+  // slot REHAT ditanda rehatSlots supaya kad subjek tidak melanggarnya.
+  db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; const kod=(sub&&sub.short||'').toUpperCase(); if(/^(PH|REHAT|KARAKTER|NILAM|KHATAM)$/.test(kod))card.locked=true;});
+  db.settings.setWaktu.forEach(st=>{const rs=new Set(st.rehatSlots||[]); db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; if(sub&&(sub.short||'').toUpperCase()==='REHAT'){const kelas=db.classes.find(c=>l.classIds.includes(c.id)); if(kelas&&kelas.setWaktu===(db.settings.setWaktu.indexOf(st)))for(let k=0;k<card.len;k++)rs.add(card.period+k);}}); st.rehatSlots=[...rs].sort((a,b)=>a-b);});
   kesanCadanganGabungan(db);
   analisisUploadFail(data, db);
   return db;
