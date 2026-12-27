@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v77"),'cache v77');
+assert.ok(SW_JS.includes("digital-timetable-v78"),'cache v78');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1243,6 +1243,11 @@ console.log('  v76 penapis subjek lulus');
 {name:'v77 kad khas dikunci rehat',run:reliefFixture+`(async()=>{
 assert.ok(HTML_APP.includes('Perhimpunan, pembentukan karakter dan REHAT dikunci automatik'),'kad khas kunci wujud');
 console.log('  v77 kad khas lulus');
+})()`}
+,
+{name:'v78 gerbang master jana',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Pengguna biasa lihat/print sahaja'),'gerbang master wujud');
+console.log('  v78 gerbang lulus');
 })()`}
 
 );

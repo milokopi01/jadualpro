@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=77"></script>
-<script src="fail-jadual-parser.js?v=77"></script>
+<script src="relief-engine.js?v=78"></script>
+<script src="fail-jadual-parser.js?v=78"></script>
 
 <script>
 'use strict';
@@ -4074,7 +4074,10 @@ function stopGenerate() {
   const btn = $('#genStopBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Menghentikan...'; }
 }
+function modMasterSekolah(){return sessionStorage.getItem('jadualpro_master_sekolah')==='1'||DB.settings.modMasterSekolah;}
 async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = []) {
+  // v78 — Pengguna biasa lihat/print sahaja; Jana perlukan Master Admin sekolah.
+  if(!modMasterSekolah() && !await sahDalamApp('Master Admin Sekolah','Ubah dan Jana jadual perlukan kata laluan Master Admin sekolah. Pengguna biasa hanya boleh lihat dan print jadual ikut design pilihan.','Saya Master Admin'))return;
   DB.classes.forEach(c=>{const sah=(DB.settings.cadanganGabungan||[]).some(x=>x.kelasId===c.id&&x.disahkan); if(!sah && c.groupSets) c.groupSets='';});
   if (generating) return;
   if (!autoLangkah) { saveTeacherFilters(); DB.settings.sesiSubjekTambah = 0; DB.settings.autoEjasLog = ''; }
@@ -6919,7 +6922,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v77',
+    'Versi cache: digital-timetable-v78',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
