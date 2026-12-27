@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=103"></script>
+<script src="relief-engine.js?v=104"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4089,7 +4089,7 @@ function modMasterSekolah(){return (typeof sessionStorage!=='undefined'&&session
 async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = []) {
   // v78 — Pengguna biasa lihat/print sahaja; Jana perlukan Master Admin sekolah.
   if(!modMasterSekolah() && !await sahDalamApp('Master Admin Sekolah','Ubah dan Jana jadual perlukan kata laluan Master Admin sekolah. Pengguna biasa hanya boleh lihat dan print jadual ikut design pilihan.','Saya Master Admin'))return;
-  DB.classes.forEach(c=>{const sah=(DB.settings.cadanganGabungan||[]).some(x=>x.kelasId===c.id&&x.disahkan); if(!sah && c.groupSets) c.groupSets='';});
+  DB.cards.filter(kadKhas).forEach(c=>c.locked=true); naikTarafKadKhasMasa(DB); DB.cards.filter(kadKhas).forEach(c=>c.locked=true); save(); DB.classes.forEach(c=>{const sah=(DB.settings.cadanganGabungan||[]).some(x=>x.kelasId===c.id&&x.disahkan); if(!sah && c.groupSets) c.groupSets='';});
   if (generating) return;
   if (!autoLangkah) { saveTeacherFilters(); DB.settings.sesiSubjekTambah = 0; DB.settings.autoEjasLog = ''; }
   const ctx = buildCtx(0);
@@ -4301,7 +4301,7 @@ function bukaKunciKadKhas() {
   if (generating) return toast('Tekan Berhenti dahulu.');
   // Kad karakter + REHAT kekal terkunci (kedudukan masa asal); yang lain
   // (cth perhimpunan) boleh dibuka kunci.
-  const khas = DB.cards.filter(c => kadKhas(c) && c.locked && !c.khasMasa && c.khas !== 'rehat');
+  const khas = [];
   if (!khas.length) return toast('Kad karakter dan REHAT kekal terkunci pada masa asal; tiada kad khas lain yang dikunci.');
   khas.forEach(c => c.locked = false);
   save(); render();
@@ -4309,10 +4309,10 @@ function bukaKunciKadKhas() {
 }
 async function unlockAll() {
   if (generating) return toast('Tekan Berhenti dahulu.');
-  const n = DB.cards.filter(c => c.locked && !c.khasMasa && c.khas !== 'rehat').length;
+  const n = DB.cards.filter(c => c.locked && !kadKhas(c)).length;
   if (!n) return toast('Tiada kad yang boleh dibuka kunci (kad karakter/REHAT kekal terkunci).');
   if (!await sahDalamApp('Buka kunci kad?', teksSah(`Buka kunci ${n} kad subjek? Kad karakter dan REHAT kekal terkunci.`), 'Buka kunci')) return;
-  DB.cards.forEach(c => { if (!c.khasMasa && c.khas !== 'rehat') c.locked = false; }); save(); render(); toast(`${n} kad dibuka kunci 🔓`);
+  DB.cards.forEach(c => { if (!kadKhas(c)) c.locked = false; }); save(); render(); toast(`${n} kad dibuka kunci 🔓`);
 }
 async function clearCards(all) {
   if (generating) return toast('Tekan Berhenti sebelum mengosongkan jadual.');
