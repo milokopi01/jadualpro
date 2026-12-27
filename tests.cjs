@@ -715,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v57"),'cache v57');
+assert.ok(SW_JS.includes("digital-timetable-v58"),'cache v58');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -1136,6 +1136,13 @@ const senarai=DB.settings.cadanganGabungan||[];
 assert.ok(senarai.length>0,'cadangan gabungan dikesan: '+senarai.length);
 assert.ok(DB.classes.every(c=>!c.groupSets),'belum disahkan = tiada gabungan aktif');
 console.log('  v57 cadangan gabungan '+senarai.length+' menunggu pengesahan: '+senarai.slice(0,5).map(x=>x.kelas+' '+x.subjek.join('+')).join('; '));
+})()`}
+,
+{name:'v58 draf kelas dan matrik pemberatan guru',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Draf Jadual Kelas'),'draf ikut kelas wujud');
+assert.ok(HTML_APP.includes('Matrik Pemberatan Guru'),'matrik pemberatan wujud');
+assert.ok(HTML_APP.includes('JUMLAH (minit)'),'lajur jumlah minit wujud');
+console.log('  v58 draf kelas + matrik lulus');
 })()`}
 
 );

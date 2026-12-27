@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=57"></script>
-<script src="fail-jadual-parser.js?v=57"></script>
+<script src="relief-engine.js?v=58"></script>
+<script src="fail-jadual-parser.js?v=58"></script>
 
 <script>
 'use strict';
@@ -1242,25 +1242,40 @@ const VIEWS = {
   },
 
   lessons() {
-    const fc = viewState.lf || '';
-    const list = DB.lessons.filter(l => !fc || l.classIds.includes(fc) || l.teacherIds.includes(fc));
-    // v31 — Subjek digabung ke dalam Pelajaran (langkah Subjek ditutup): senarai
-    // subjek diurus di sini, di atas jadual pelajaran.
-    const kadSubjek = `<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Subjek</h3><button class="btn pri" onclick="editSubject()">+ Subjek baharu</button></div>
-    ${DB.subjects.length ? `<table class="list" style="margin-top:10px"><tr><th>Nama</th><th>Singkatan</th><th>Waktu/minggu</th><th>Tidak boleh</th><th></th></tr>
-      ${DB.subjects.map(s => `<tr ondblclick="editLesson(null,{subjectId:'${s.id}'})" title="Dwiklik untuk tambah pelajaran subjek ini" style="cursor:pointer"><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td>${esc(s.short)}</td><td>${sumPeriods(DB.lessons.filter(l => l.subjectId === s.id))}</td><td>${Object.keys(s.off).length} slot</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="editLesson(null,{subjectId:'${s.id}'})">+ Pelajaran</button> <button class="btn sm" onclick="editOff('subjects','${s.id}')">Masa</button> <button class="btn sm" onclick="editSubject('${s.id}')">Ubah</button> <button class="btn sm danger" onclick="removeItem('subjects','${s.id}')">Padam</button></td></tr>`).join('')}</table>` : '<div class="empty">Belum ada subjek.</div>'}</div>`;
-    return head('Pelajaran', 'Tetapkan kelas, subjek, guru, bilangan waktu seminggu dan blok minima/maksima serentak sehari (1–4 waktu). Contoh: BM Min 2, Max 3 — BM hanya disusun dalam blok 2 atau 3 waktu berturut-turut.', `<button class="btn" onclick="copyLessons()">Salin ke kelas lain</button><button class="btn pri" onclick="editLesson()">+ Pelajaran baharu</button>`) +
-    kadSubjek +
-    `<div class="card"><div class="row" style="margin-bottom:10px"><div style="min-width:260px"><label>Tapis</label><select onchange="viewState.lf=this.value;render()">
-      <option value="">Semua pelajaran</option><optgroup label="Kelas">${opts(DB.classes, fc)}</optgroup><optgroup label="Guru">${opts(DB.teachers, fc)}</optgroup></select></div></div>
-    ${list.length ? `<div class="tt-wrap"><table class="list"><tr><th>Kelas</th><th>Subjek</th><th>Guru</th><th>Bilik</th><th>Waktu/minggu</th><th>Blok (Min–Max)</th><th>Single</th><th>Disusun</th><th></th></tr>
-      ${list.map(l => { const s = subj(l.subjectId), p = DB.cards.filter(c => c.lessonId === l.id).reduce((a, c) => a + c.len, 0);
-        const mn = Math.min(4, Math.max(1, +l.minBlok || +l.len || 1)), mx = Math.min(4, Math.max(mn, +l.maxBlok || +l.len || 1));
-        const selBlok = (mana, v) => [1, 2, 3, 4].map(n => `<option value="${n}" ${v === n ? 'selected' : ''}>${n}</option>`).join('');
-        return `<tr><td><b>${esc(lClasses(l))}</b></td><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td>${esc(lTeachers(l))}</td><td>${esc(room(l.roomId)?.name || '—')}</td>
-        <td>${l.perWeek}</td><td style="white-space:nowrap"><label class="muted" style="font-size:11px">Min</label> <select class="sm" style="width:52px" onchange="tetapBlok('${l.id}','min',this.value)" title="Blok minima serentak sehari">${selBlok('min', mn)}</select> <label class="muted" style="font-size:11px">Max</label> <select class="sm" style="width:52px" onchange="tetapBlok('${l.id}','max',this.value)" title="Blok maksima serentak sehari">${selBlok('max', mx)}</select></td><td style="text-align:center"><input type="checkbox" ${l.single ? 'checked' : ''} onchange="tetapSingle('${l.id}',this.checked)" title="Susun sebagai kad single berturutan"></td><td><span class="pill ${p >= l.perWeek ? 'ok' : 'bad'}">${p}/${l.perWeek}</span></td>
-        <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn sm danger" onclick="removeItem('lessons','${l.id}')">Padam</button></td></tr>`; }).join('')}</table></div>` : '<div class="empty">Belum ada pelajaran.</div>'}</div>` + nextBtn('generate', 'Seterusnya: Semak & Jana');
+    const kelasId = viewState.kelasDraf && DB.classes.some(c=>c.id===viewState.kelasDraf) ? viewState.kelasDraf : (DB.classes[0]||{}).id;
+    const kelas = DB.classes.find(c=>c.id===kelasId);
+    const senarai = kelas ? DB.lessons.filter(l=>l.classIds.includes(kelas.id)) : [];
+    const jumlahKali = senarai.reduce((a,l)=>a+(+l.perWeek||0),0);
+    const minitSeWaktu = 30;
+    const butangKelas = DB.classes.map(c=>`<button class="btn ${c.id===kelasId?'pri':''}" style="min-height:48px;font-size:16px" onclick="viewState.kelasDraf='${c.id}';render()">${esc(c.name)}</button>`).join('');
+    const baris = senarai.map((l,i)=>{const s=subj(l.subjectId);
+      return `<tr><td>${i+1}</td><td><b>${esc(kelas.name)}</b></td><td>${esc(lTeachers(l)||'Tanpa guru')}</td><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td style="text-align:center"><b>${l.perWeek}</b></td><td style="text-align:center">${l.perWeek*minitSeWaktu}</td><td style="white-space:nowrap"><button class="btn" style="min-height:44px" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn danger" style="min-height:44px" onclick="removeItem('lessons','${l.id}')">Buang</button></td></tr>`;}).join('');
+    const draf = kelas ? `<div class="card"><h3>Draf Jadual Kelas ${esc(kelas.name)}</h3>
+      <p style="font-size:17px"><b>GURU KELAS :</b> ${esc(kelas.guruKelas||'—')}</p>
+      <p class="muted">Jumlah draf kelas ini: <b>${jumlahKali} kali</b> (${jumlahKali*minitSeWaktu} minit). Tambah atau buang subjek di sini sebelum Jana.</p>
+      <div class="tt-wrap"><table class="list"><tr><th>BIL</th><th>KELAS</th><th>NAMA GURU</th><th>MATA PELAJARAN</th><th>KALI</th><th>JUMLAH (minit)</th><th></th></tr>${baris||'<tr><td colspan="7">Belum ada subjek untuk kelas ini.</td></tr>'}</table></div>
+      <div class="row" style="margin-top:12px"><button class="btn pri big" onclick="editLesson(null,{classIds:['${kelas.id}']})">＋ Tambah Subjek ${esc(kelas.name)}</button>
+      <button class="btn big" onclick="copyLessons()">Salin ke kelas lain</button></div>
+      <h4 style="margin-top:18px">Subjek Bergabung Serentak — ${esc(kelas.name)}</h4>
+      <p class="muted">${kelas.groupSets?esc(kelas.groupSets):'Tiada gabungan diset. Subjek tidak akan bergabung sendiri.'}</p>
+      <button class="btn big" onclick="editClass('${kelas.id}')">Tetap Gabungan Subjek</button></div>` : '<div class="card"><div class="empty">Belum ada kelas.</div></div>';
+    const subjekMatrik = DB.subjects.filter(s=>DB.lessons.some(l=>l.subjectId===s.id));
+    const guruKelasBagi = t => DB.classes.filter(c=>(c.guruKelas||'').toUpperCase()===t.name.toUpperCase()).map(c=>c.name).join(', ');
+    const barisMatrik = DB.teachers.map(t=>{
+      const sel = subjekMatrik.map(s=>{const n=DB.lessons.filter(l=>l.subjectId===s.id&&l.teacherIds.includes(t.id)).reduce((a,l)=>a+(+l.perWeek||0),0);
+        return `<td style="text-align:center;${n?'background:rgba(244,114,182,.25);font-weight:700':''}">${n||''}</td>`;}).join('');
+      const jumlah = DB.lessons.filter(l=>l.teacherIds.includes(t.id)).reduce((a,l)=>a+(+l.perWeek||0),0);
+      return `<tr><td><b>${esc(t.name)}</b></td><td style="text-align:center">${esc(guruKelasBagi(t)||'—')}</td>${sel}<td style="text-align:center"><b>${jumlah}</b></td></tr>`;
+    }).join('');
+    const jumlahSubjek = subjekMatrik.map(s=>`<td style="text-align:center"><b>${DB.lessons.filter(l=>l.subjectId===s.id).reduce((a,l)=>a+(+l.perWeek||0),0)}</b></td>`).join('');
+    const matrik = `<div class="card"><h3>Matrik Pemberatan Guru</h3>
+      <p class="muted">Setiap guru, subjek yang diajar dan jumlah waktu seminggu. Semak pemberatan sebelum Jana.</p>
+      <div class="tt-wrap"><table class="list"><tr><th>GURU</th><th>GURU KELAS</th>${subjekMatrik.map(s=>`<th style="text-align:center">${esc(s.short)}</th>`).join('')}<th style="text-align:center">JUMLAH</th></tr>
+      <tr><td colspan="2" class="muted">Jumlah setiap subjek</td>${jumlahSubjek}<td></td></tr>${barisMatrik}</table></div></div>`;
+    return head('Pelajaran — Draf Ikut Kelas','Pilih kelas, semak draf subjek dan guru kelas itu, tambah atau buang subjek, tetap gabungan jika perlu, kemudian semak matrik pemberatan guru sebelum Jana.',
+      `<button class="btn pri big" onclick="editSubject()">＋ Subjek baharu</button>`) +
+      `<div class="card"><h3>Pilih Kelas</h3><div class="row">${butangKelas||'Belum ada kelas.'}</div></div>` +
+      draf + matrik + nextBtn('generate','Seterusnya: Semak & Jana');
   },
 
   generate() {

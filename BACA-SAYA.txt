@@ -1,10 +1,18 @@
-JadualPro v57 — Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v58 — Draf Kelas + Matrik Guru + Tiada Kad Bertindan + Gabungan Subjek Set Pengguna + Kualiti Susunan Padat + Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v58
+---------------------
+Pelajaran jadi draf ikut kelas seperti Excel: guru kelas,
+Bil/Kelas/Nama Guru/Mata Pelajaran/Kali/Jumlah minit,
+tambah dan buang subjek, gabungan subjek ikut kelas.
+Di bawahnya matrik pemberatan guru x subjek dengan
+jumlah setiap guru dan setiap subjek.
 
 APA BERUBAH DALAM v57
 ---------------------
@@ -168,10 +176,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v57 — jangan deploy semula backend.
-- Cache app: digital-timetable-v57. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v58 — jangan deploy semula backend.
+- Cache app: digital-timetable-v58. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v57 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v58 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
