@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=52"></script>
-<script src="fail-jadual-parser.js?v=52"></script>
+<script src="relief-engine.js?v=54"></script>
+<script src="fail-jadual-parser.js?v=54"></script>
 
 <script>
 'use strict';
@@ -1272,7 +1272,7 @@ const VIEWS = {
     return head('Semak data & Jana', 'Otak penjana menyusun semua pelajaran tanpa pertindihan guru, kelas atau bilik, mematuhi semua penapis yang dihidupkan.') +
     `<div class="card hero"><h3>Jana jadual</h3><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari simpanan awan) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik. Tekan <b>Kunci kad khas</b> sebelum Jana supaya perhimpunan, rehat dan pembentukan karakter kekal pada kedudukan asal.</p>
       <div class="grid2" style="max-width:640px">
-        <div><label>Masa cubaan (saat)</label><input id="g_time" type="number" min="2" max="120" value="10"></div>
+        <div><label>Masa cubaan (saat)</label><input id="g_time" type="number" min="2" max="120" value="${DB.cards.length > 1600 ? 60 : DB.cards.length > 800 ? 30 : 10}"></div>
 
       </div>
       <div class="row" style="margin-top:14px">
@@ -1282,6 +1282,8 @@ const VIEWS = {
         <button class="btn" onclick="clearCards(false)">Kosongkan (kekal kunci)</button>
         <button class="btn" onclick="kunciKadKhas()">🔒 Kunci kad khas (${bilanganKadKhas().dikunci}/${bilanganKadKhas().jumlah})</button>
         <button class="btn" onclick="bukaKunciKadKhas()">🔓 Buka kunci kad khas</button>
+        <button class="btn" onclick="kunciSemulaRuangKosong()">🔒 Kunci ruang kosong asal (${bilanganRuangKosong().dikunci}/${bilanganRuangKosong().jumlah})</button>
+        <button class="btn" onclick="bukaKunciRuangKosong()">🔓 Buka kunci ruang kosong</button>
         <button class="btn" onclick="unlockAll()">🔓 Buka kunci semua</button>
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
@@ -2071,6 +2073,11 @@ function teacherFilterHTML() {
     <div class="filter-rule"><b>Penapis mesra guru (cikgu tidak stres)</b>
       <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> laraskan semua penapis automatik ke tahap lojik ikut beban sebenar sekolah — maksimum sehari paling rendah yang masih memuatkan semua kad, berturut-turut munasabah dengan rehat, rehat antara kelas lain, beban seimbang antara hari dan minimum supaya guru tidak datang untuk satu waktu sahaja. <b>Contoh:</b> beban guru paling berat 29 waktu seminggu dalam 5 hari — maksimum mesra ialah 6 waktu sehari (5 × 5 = 25 tidak cukup, kad tidak akan masuk).</p>
       <div class="row"><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMesra()">💚 Guna penapis mesra guru automatik</button><button class="btn pri" style="min-height:52px" onclick="gunaPenapisMaksima()">🔥 Penapis tahap maksima</button></div><p class="muted" style="margin:6px 0 0"><b>Penapis tahap maksima:</b> maksimum sehari paling rendah yang lojik (contoh Tandop 6, asal 9), berturut-turut maks 4 + rehat 1 (asal 6), rehat 1 sebelum kelas lain, minimum 1 sehari, peraturan universal hidup, kad khas perhimpunan/karakter/rehat dikunci tempat asal. Jika beban sekolah lain menjadikan tahap ini tidak lojik, app cadangkan pelonggaran minimum dengan sebab tepat.</p></div>
+    <div class="filter-rule"><b>Auto-ejas penapis</b>
+      <p class="muted" style="margin:4px 0"><b>Kegunaan:</b> hanya selepas semua gaya cubaan habis ikhtiar atau pengiraan matematik membuktikan penapis tidak lojik, app longgarkan sedikit demi sedikit penapis yang ditanda Auto sahaja. <b>OFF = penapis fix tepat ikut kehendak pengguna, tiada pelonggaran langsung.</b> Clash, kad khas, ruang kosong terkunci, slot sekat dan peraturan asal sekolah tidak boleh auto-ejas.</p>
+      <label class="filter-toggle"><input type="checkbox" id="ae_hidup" ${(DB.settings.autoEjas||{}).hidup?'checked':''} onchange="saveTeacherFilters()"> <b>Auto-ejas ON/OFF</b></label>
+      ${[['minDay','Minimum sehari Auto'],['sesiSubjek','Maksimum sesi subjek sehari Auto'],['classRest','Rehat antara kelas lain Auto'],['consecutive','Berturut-turut Auto'],['maxDay','Maksimum sehari Auto (langkah terakhir)']].map(([k,t])=>`<label class="filter-toggle"><input type="checkbox" id="ae_${k}" ${(DB.settings.autoEjas||{})[k]?'checked':''} onchange="saveTeacherFilters()"> ${t}</label>`).join('')}
+      <p class="muted" id="ae_log" style="margin:4px 0">${esc(DB.settings.autoEjasLog||'')}</p></div>
     <p class="muted">Minimum digunakan pada setiap hari persekolahan bagi guru yang mempunyai pelajaran, kecuali hari yang diblok sepenuhnya. Rehat dikira sebagai slot waktu kosong, bukan garis rehat. Had individu guru yang lebih rendah tetap digunakan.</p>
     <p id="tf_error" role="alert"></p></section>`;
 }
@@ -2081,7 +2088,10 @@ function saveTeacherFilters() {
   for (const k of ['minDay', 'maxDay', 'consecutiveMax', 'consecutiveRest', 'classRest']) {
     const el = $('#tf_' + k); f[k] = Number(el.value);
   }
-  DB.settings.teacherFilters = f; save();
+  DB.settings.teacherFilters = f;
+  DB.settings.autoEjas = { hidup: !!($('#ae_hidup') && $('#ae_hidup').checked) };
+  for (const k of ['minDay','sesiSubjek','classRest','consecutive','maxDay']) DB.settings.autoEjas[k] = !!($('#ae_' + k) && $('#ae_' + k).checked);
+  save();
   for (const [key, enabled] of [['minDay','minEnabled'], ['maxDay','maxEnabled'], ['consecutiveMax','consecutiveEnabled'], ['consecutiveRest','consecutiveEnabled'], ['classRest','restEnabled']]) $('#tf_' + key).disabled = !f[enabled];
   $('#tf_error').textContent = filterInputErrors(f).join(' ');
   // v49 — amaran penapis tidak lojik serta-merta bila penapis diubah,
@@ -2472,7 +2482,7 @@ function softOk(occ, ctx, lessonId, len, d, p) {
   // v38 — Pelajaran single: had sesi sehari = maxBlok (satu turutan sehari),
   // bukan ceil(sesi/hari) yang hanya membenarkan 1 single sehari dan terus
   // menghalang turutan 2-3.
-  const limit = l.single ? hadSesiSingle(l, ctx) : Math.max(1, Math.ceil(ctx.sessions[l.id] / ctx.D));
+  const limit = (l.single ? hadSesiSingle(l, ctx) : Math.max(1, Math.ceil(ctx.sessions[l.id] / ctx.D))) + (DB.settings.sesiSubjekTambah || 0);
   if ((occ.perDay[l.id + ':' + d] || 0) >= limit) return false;
   const f = ctx.filters;
   for (const tid of l.teacherIds) {
@@ -3193,7 +3203,7 @@ async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound 
     const gagal = [];
     let missingLen = 0;
     while (queue.length) {
-      if (shouldStop()) { gagal.push(...queue); queue.length = 0; break; }
+      if (shouldStop() || performance.now() - mulaMs >= hadMs) { gagal.push(...queue); queue.length = 0; break; }
       if (performance.now() - lastYield >= 25) {
         await new Promise(resolve => setTimeout(resolve, 0));
         lastYield = performance.now(); lapor();
@@ -3240,6 +3250,43 @@ async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound 
             ((tabu.get(u.lessonId + '|' + d + '|' + p) || 0) > keadaan.langkah ? 50 : 0) : Infinity;
           cf.forEach(x => occAdd(occ, ctx, x, 1));
           if (ok && (!terbaikGugur || kos < terbaikGugur.kos)) terbaikGugur = { d, p, cf, kos };
+        }
+      }
+      // v53 — Ejection penghalang penapis: unit sering tersekat bukan
+      // kerana clash, tetapi penapis guru (maksimum sehari, berturut-
+      // turut, rehat kelas lain, had sesi). Kad clash sahaja tidak
+      // cukup digugurkan; cuba gugurkan kad penghalang guru-hari /
+      // slot kelas / sesi pelajaran yang sama (1-2 kad tambahan).
+      if (!terbaikGugur && keadaan.guguran < maksGuguran && !u.members && !u.run) {
+        const lU = ctx.lmap[u.lessonId];
+        const bolehGugur = x => !x.locked && !x.bundle && !(ctx.lmap[x.lessonId] && ctx.lmap[x.lessonId].single);
+        for (const [d, p] of u._slot) {
+          if (terbaikGugur && terbaikGugur.kos <= u.len * 10 + 6) break;
+          const cf = konflikUnit(occ, ctx, u, d, p);
+          if (!cf || cf.some(x => !bolehGugur(x))) continue;
+          if ((ctx.peraturan || []).length && !peraturanOkCalon(occ, ctx, u.lessonId, u.len, d, p)) continue;
+          const penghalang = new Set(cf);
+          lU.teacherIds.forEach(t => teacherDayCards(occ, ctx, t, d).forEach(x => { if (bolehGugur(x)) penghalang.add(x); }));
+          lU.classIds.forEach(cid => { for (let k = 0; k < u.len; k++)
+            ((occ.cls[cid] || {})[key3(d, p + k)] || []).forEach(x => { if (bolehGugur(x)) penghalang.add(x); }); });
+          for (let pp = 0; pp < ctx.P; pp++)
+            ((occ.cls[lU.classIds[0]] || {})[key3(d, pp)] || []).forEach(x => { if (x.lessonId === u.lessonId && bolehGugur(x)) penghalang.add(x); });
+          const tambahan = [...penghalang].filter(x => !cf.includes(x))
+            .sort((a, b) => Math.abs(a.period - p) - Math.abs(b.period - p) || a.len - b.len).slice(0, 8);
+          const subset = [];
+          tambahan.forEach(x => subset.push([...cf, x]));
+          for (let i = 0; i < tambahan.length; i++) for (let j = i + 1; j < tambahan.length; j++)
+            subset.push([...cf, tambahan[i], tambahan[j]]);
+          for (const buang of subset) {
+            if (!buang.length || buang.length > strategi.gugurMaks + 1) continue;
+            if (buang.reduce((a, x) => a + x.len, 0) > u.len + 3) continue;
+            buang.forEach(x => occAdd(occ, ctx, x, -1));
+            const ok = bolehLetakUnit(occ, ctx, u, d, p);
+            const kos = ok ? buang.reduce((a, x) => a + x.len, 0) * 10 + buang.length * 2 + skorSlotUnit(occ, ctx, u, d, p) +
+              ((tabu.get(u.lessonId + '|' + d + '|' + p) || 0) > keadaan.langkah ? 50 : 0) : Infinity;
+            buang.forEach(x => occAdd(occ, ctx, x, 1));
+            if (ok && (!terbaikGugur || kos < terbaikGugur.kos)) terbaikGugur = { d, p, cf: buang, kos };
+          }
         }
       }
       if (terbaikGugur) {
@@ -3343,7 +3390,7 @@ async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound 
       if (calon.length) { calon.sort((a, b) => a.sc - b.sc); letakUnit(occ, ctx, u, calon[0].d, calon[0].p, placed); unplaced.splice(i, 1); }
     }
     let cubaSwap = 0;
-    for (let i = unplaced.length - 1; i >= 0 && cubaSwap < 800 && !shouldStop(); i--) {
+    for (let i = unplaced.length - 1; i >= 0 && cubaSwap < 800 && !shouldStop() && performance.now() - mulaMs < hadMs; i--) {
       const u = unplaced[i]; let siap = false;
       for (const [d, p] of u._slot) {
         if (siap || cubaSwap >= 800) break;
@@ -3364,7 +3411,7 @@ async function attempt(ctx, lockedCards, units, shouldStop = () => false, bound 
         } else { buangKad(occ, ctx, placed, kadU); occAdd(occ, ctx, x, 1); placed.push(x); }
       }
     }
-    baikiMinimum(ctx, occ, placed, shouldStop);
+    baikiMinimum(ctx, occ, placed, shouldStop, Math.max(0, hadMs - (performance.now() - mulaMs)));
     for (let i = unplaced.length - 1; i >= 0; i--) {
       const u = unplaced[i], calon = calonUnit(occ, ctx, u);
       if (calon.length) { calon.sort((a, b) => a.sc - b.sc); letakUnit(occ, ctx, u, calon[0].d, calon[0].p, placed); unplaced.splice(i, 1); }
@@ -3390,7 +3437,8 @@ function kiraDefisitMinimum(ctx, placed) {
   }
   return jumlah;
 }
-function baikiMinimum(ctx, occ, placed, shouldStop = () => false) {
+function baikiMinimum(ctx, occ, placed, shouldStop = () => false, hadMs = 4000) {
+  const mulaMs = performance.now();
   const f = ctx.filters;
   if (!f.minEnabled) return;
   const defisit = () => {
@@ -3408,7 +3456,7 @@ function baikiMinimum(ctx, occ, placed, shouldStop = () => false) {
     }
     return { jumlah, bebanHari };
   };
-  for (let pusingan = 0; pusingan < 80 && !shouldStop(); pusingan++) {
+  for (let pusingan = 0; pusingan < 80 && !shouldStop() && performance.now() - mulaMs < hadMs; pusingan++) {
     const sebelum = defisit();
     if (!sebelum.jumlah) return;
     let bergerak = false;
@@ -3439,6 +3487,503 @@ function baikiMinimum(ctx, occ, placed, shouldStop = () => false) {
     if (!bergerak) return;
   }
 }
+// v53 — PEMBAIKAN SETEMPAT DARI SUSUNAN LENGKAP (otak penjana baharu).
+// Bila susunan semasa sudah lengkap (semua kad masuk slot) tetapi
+// melanggar penapis tahap maksima, carian dari kosong sangat sempit —
+// terutamanya bila ruang kosong asal dikunci dan slot kelas tepat
+// sebanyak kad. Kaedah ini bermula dari susunan lengkap itu dan
+// menukar kad antara hari/slot (tukar sama kelas, tukar sama guru,
+// tukar segmen 2↔1+1, alih ke slot kosong sebenar) dengan simulated
+// annealing sasaran guru-hari yang melanggar penapis. Kad tidak
+// pernah hilang: bilangan kad kekal lengkap sepanjang carian, ruang
+// kosong terkunci tidak pernah dimasuki (slot kelas diblok ditolak),
+// kad khas/terkunci/bundle tidak dialih. Kos keras = pelanggaran
+// penapis guru + peraturan universal + clash guru/bilik + lebih sesi
+// sehari; carian berhenti hanya bila kos keras sifar atau masa
+// tamat, hasil terbaik dipulangkan — penapis tidak dilonggarkan dan
+// ruang kosong tidak dibuka senyap-senyap. Penilaian delta dibuat
+// secara hipotetikal tanpa mengubah indeks, supaya jutaan iterasi
+// sempat dibuat dalam had masa Jana.
+async function baikiSetempat(ctx, cardsAwal, opts = {}) {
+  const hadMs = opts.hadMs || 4000;
+  const shouldStop = opts.shouldStop || (() => false);
+  const rng = opts.benih != null ? benihRng(opts.benih) : Math.random;
+  const mula = performance.now();
+  const cards = cardsAwal.map(c => ({ ...c }));
+  const f = ctx.filters;
+  const n = cards.length;
+  const pelajaranKad = cards.map(c => ctx.lmap[c.lessonId]);
+  const kunciKelasPelajaran = {};
+  DB.lessons.forEach(l => kunciKelasPelajaran[l.id] = [...l.classIds].sort().join('|'));
+  const bolehAlih = cards.map((c, i) => !c.locked && !c.khasMasa && c.len > 0 && !c.bundle && !kadKhas(c) && !!pelajaranKad[i]);
+  const alih = [];
+  cards.forEach((c, i) => { if (bolehAlih[i]) alih.push(i); });
+  if (!alih.length) return { placed: cards, kosKeras: Infinity, iterasi: 0 };
+  const adaGroup = DB.lessons.some(l => l.group);
+  const satuSet = !ctxMultiSet(ctx);
+  const beban = {}; Object.keys(ctx.tMap).forEach(t => beban[t] = bebanGuru(ctx, t));
+  const guruAdaPelajaran = {}; DB.lessons.forEach(l => l.teacherIds.forEach(t => guruAdaPelajaran[t] = true));
+  const hariAdaSlot = {};
+  Object.values(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++)
+    hariAdaSlot[t.id + '|' + d] = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p])); });
+  const hadSesi = l => l.single ? hadSesiSingle(l, ctx) : Math.max(1, Math.ceil(ctx.sessions[l.id] / ctx.D));
+  // Slot terhalang struktur setiap kad boleh alih (kelas diblok termasuk
+  // ruang kosong asal terkunci, guru/subjek diblok, rehat, jurang rehat).
+  const terhalang = new Map();
+  alih.forEach(i => {
+    const c = cards[i], l = pelajaranKad[i];
+    const arr = new Uint8Array(ctx.D * ctx.P);
+    const st = ctx.setByClass[l.classIds[0]];
+    const Pkelas = st ? st.periods : ctx.P;
+    const sOff = (ctx.sMap[l.subjectId] || {}).off || {};
+    for (let d = 0; d < ctx.D; d++) for (let p = 0; p < ctx.P; p++) {
+      let blok = p + c.len > Pkelas;
+      if (!blok) for (const cid of l.classIds) {
+        const setK = ctx.setByClass[cid] || {}, kelas = ctx.cMap[cid];
+        if ((setK.rehatSlots || []).some(rp => rp >= p && rp < p + c.len)) { blok = true; break; }
+        if ((setK.breaks || []).some(b => b >= p && b < p + c.len - 1)) { blok = true; break; }
+        for (let k = 0; k < c.len; k++) if (kelas && kelas.off && kelas.off[d + '-' + (p + k)]) { blok = true; break; }
+        if (blok) break;
+      }
+      if (!blok) for (let k = 0; k < c.len; k++) {
+        if (sOff[d + '-' + (p + k)]) { blok = true; break; }
+        for (const t of l.teacherIds) { const g = ctx.tMap[t]; if (g && g.off && g.off[d + '-' + (p + k)]) { blok = true; break; } }
+        if (blok) break;
+      }
+      arr[d * ctx.P + p] = blok ? 1 : 0;
+    }
+    terhalang.set(i, arr);
+  });
+  // Indeks hidup (dikemas kini hanya bila gerakan diterima).
+  const guruHari = new Map(), bilikHari = new Map(), slotKelas = new Map(), sesiHari = new Map(), bebanHariGuru = new Map();
+  const tambahArr = (map, k, i) => { let a = map.get(k); if (!a) map.set(k, a = []); a.push(i); };
+  const buangArr = (map, k, i) => { const a = map.get(k); if (a) { const j = a.indexOf(i); if (j >= 0) a.splice(j, 1); } };
+  const indeks = (i, masuk) => {
+    const c = cards[i], l = pelajaranKad[i]; if (!l) return;
+    const fn = masuk ? tambahArr : buangArr;
+    l.teacherIds.forEach(t => { fn(guruHari, t + '|' + c.day, i);
+      const bk = t + '|' + c.day; bebanHariGuru.set(bk, (bebanHariGuru.get(bk) || 0) + (masuk ? c.len : -c.len)); });
+    if (l.roomId) fn(bilikHari, l.roomId + '|' + c.day, i);
+    l.classIds.forEach(cid => { for (let k = 0; k < c.len; k++) fn(slotKelas, cid + '|' + c.day + '|' + (c.period + k), i); });
+    const sk = c.lessonId + '|' + c.day;
+    sesiHari.set(sk, (sesiHari.get(sk) || 0) + (masuk ? 1 : -1));
+  };
+  const binaIndeks = () => {
+    guruHari.clear(); bilikHari.clear(); slotKelas.clear(); sesiHari.clear(); bebanHariGuru.clear();
+    cards.forEach((c, i) => indeks(i, true));
+  };
+  binaIndeks();
+  const kadKelasSemua = {};
+  cards.forEach((c, i) => { const l = pelajaranKad[i]; if (l) l.classIds.forEach(cid => (kadKelasSemua[cid] = kadKelasSemua[cid] || []).push(i)); });
+  const peraturan = ctx.peraturan || [];
+  const cachePeraturan = new Map();
+  const pasanganPeraturan = (ri, cid) => {
+    const ck = ri + '|' + cid;
+    let pasangan = cachePeraturan.get(ck);
+    if (!pasangan) {
+      const r = peraturan[ri], semua = kadKelasSemua[cid] || [];
+      pasangan = {
+        kadA: semua.filter(i => pelajaranKad[i].subjectId === r.subjekA),
+        kadB: r.subjekB ? semua.filter(i => pelajaranKad[i].subjectId === r.subjekB) : [],
+      };
+      cachePeraturan.set(ck, pasangan);
+    }
+    return pasangan;
+  };
+  // Kos guru-hari dari senarai [waktuMula, tempoh, kunciKelas, indeksKad].
+  // Semantik sama teacherDayIssue + minimum + clash masa sebenar.
+  function kosSenaraiGuru(tid, d, senarai) {
+    let keras = 0, topeng = 0;
+    senarai.sort((a, b) => a[0] - b[0] || b[1] - a[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[3] - b[3]));
+    for (const [p, len] of senarai) {
+      const m = ((1 << len) - 1) << p;
+      if (satuSet) { let tindih = topeng & m; while (tindih) { keras += 70; tindih &= tindih - 1; } }
+      topeng |= m;
+    }
+    if (!satuSet) for (let i = 0; i < senarai.length; i++) for (let j = i + 1; j < senarai.length; j++) {
+      const a = cards[senarai[i][3]], b = cards[senarai[j][3]];
+      const ca = { ...a, period: senarai[i][0] }, cb = { ...b, period: senarai[j][0] };
+      if (bertindih(selangKadCtx(ctx, ca), selangKadCtx(ctx, cb))) keras += 70;
+    }
+    let busySize = 0; { let m = topeng; while (m) { busySize++; m &= m - 1; } }
+    const t = ctx.tMap[tid];
+    const had = Math.min(t && t.maxDay ? t.maxDay : Infinity, f.maxEnabled ? f.maxDay : Infinity);
+    if (busySize > had) keras += (busySize - had) * 40;
+    const cmax = f.consecutiveEnabled ? f.consecutiveMax : ctx.consecMax;
+    const rest = f.consecutiveEnabled ? f.consecutiveRest : 1;
+    if (cmax > 0) {
+      let run = 0, gap = rest;
+      for (let p = 0; p < ctx.P; p++) {
+        if (topeng & (1 << p)) { if (gap >= rest) run = 0; run++; gap = 0; if (run > cmax) keras += 30; }
+        else gap++;
+        if (!f.consecutiveEnabled && ctx.breaks.has(p)) { run = 0; gap = rest; }
+      }
+    }
+    if (f.restEnabled) for (let i = 1; i < senarai.length; i++) {
+      const a = senarai[i - 1], b = senarai[i];
+      if (a[2] !== b[2] && b[0] - (a[0] + a[1]) < f.classRest) keras += 25;
+    }
+    if (f.minEnabled && guruAdaPelajaran[tid] && hariAdaSlot[tid + '|' + d] && busySize < f.minDay)
+      keras += (f.minDay - busySize) * 40;
+    const sasaran = (beban[tid] || 0) / ctx.D;
+    return { keras, kualiti: Math.pow(busySize - sasaran, 2) * 0.05 };
+  }
+  // Senarai guru-hari hipotetikal bila gerakan (Map indeks->{d,p}) dipakai.
+  function senaraiGuruHypo(tid, d, gerak) {
+    const out = [];
+    const sedia = guruHari.get(tid + '|' + d) || [];
+    for (const i of sedia) {
+      if (!cards[i].len) continue;
+      const g = gerak && gerak.get(i);
+      if (g) { if (g.d === d) out.push([g.p, cards[i].len, kunciKelasPelajaran[cards[i].lessonId], i]); }
+      else out.push([cards[i].period, cards[i].len, kunciKelasPelajaran[cards[i].lessonId], i]);
+    }
+    if (gerak) for (const [i, g] of gerak) {
+      if (g.d !== d || sedia.includes(i)) continue;
+      if (pelajaranKad[i].teacherIds.includes(tid))
+        out.push([g.p, cards[i].len, kunciKelasPelajaran[cards[i].lessonId], i]);
+    }
+    return out;
+  }
+  function kosBilikHypo(rid, d, gerak) {
+    const senarai = [];
+    const sedia = bilikHari.get(rid + '|' + d) || [];
+    for (const i of sedia) {
+      if (!cards[i].len) continue;
+      const g = gerak && gerak.get(i);
+      if (g) { if (g.d === d) senarai.push([g.p, cards[i].len, i]); }
+      else senarai.push([cards[i].period, cards[i].len, i]);
+    }
+    if (gerak) for (const [i, g] of gerak) {
+      if (g.d !== d || sedia.includes(i)) continue;
+      if (pelajaranKad[i].roomId === rid) senarai.push([g.p, cards[i].len, i]);
+    }
+    let keras = 0;
+    for (let i = 0; i < senarai.length; i++) for (let j = i + 1; j < senarai.length; j++) {
+      if (satuSet) { if (senarai[i][0] < senarai[j][0] + senarai[j][1] && senarai[j][0] < senarai[i][0] + senarai[i][1]) keras += 70; }
+      else {
+        const ca = { ...cards[senarai[i][2]], period: senarai[i][0] };
+        const cb = { ...cards[senarai[j][2]], period: senarai[j][0] };
+        if (bertindih(selangKadCtx(ctx, ca), selangKadCtx(ctx, cb))) keras += 70;
+      }
+    }
+    return keras;
+  }
+  function kosPeraturanHypo(ri, cid, gerak) {
+    const r = peraturan[ri];
+    if (r.kelasIds && r.kelasIds.length && !r.kelasIds.includes(cid)) return 0;
+    const { kadA, kadB } = pasanganPeraturan(ri, cid);
+    if (!kadA.length && !kadB.length) return 0;
+    const pos = i => { const g = gerak && gerak.get(i); return g ? [g.d, g.p] : [cards[i].day, cards[i].period]; };
+    const A = kadA.map(i => [...pos(i), cards[i].len]);
+    const B = kadB.map(i => [...pos(i), cards[i].len]);
+    let m = 0;
+    if (r.jenis === 'tidakHariSama') {
+      if (r.subjekB) { const hariA = new Set(A.map(x => x[0])); m = B.filter(x => hariA.has(x[0])).length; }
+      else { const kira = {}; A.forEach(x => kira[x[0]] = (kira[x[0]] || 0) + 1);
+        Object.values(kira).forEach(v => m += Math.max(0, v - 1)); }
+    } else if (r.jenis === 'mestiHariSama' && r.subjekB) {
+      const hariA = new Set(A.map(x => x[0])), hariB = new Set(B.map(x => x[0]));
+      m = [...hariA].filter(d => !hariB.has(d)).length + [...hariB].filter(d => !hariA.has(d)).length;
+    } else if (r.jenis === 'mestiIkut' && r.subjekB) {
+      const sebelah = (x, senarai) => senarai.some(y => y[0] === x[0] && (y[1] === x[1] + x[2] || y[1] + y[2] === x[1]));
+      m = A.filter(x => !sebelah(x, B)).length + B.filter(x => !sebelah(x, A)).length;
+    } else if (r.jenis === 'tidakBolehDiikut') {
+      m = A.filter(x => A.some(y => y !== x && y[0] === x[0] && y[1] === x[1] + x[2])).length;
+    } else if (r.jenis === 'waktuSama') {
+      m = Math.max(0, new Set(A.map(x => x[1])).size - 1);
+    } else if (r.jenis === 'agihanBerturutan') {
+      const hari = [...new Set(A.map(x => x[0]))].sort((a, b) => a - b);
+      const had = r.param || 2;
+      if (hari.length) m = Math.max(0, hari.length - had) + Math.max(0, hari[hari.length - 1] - hari[0] + 1 - had);
+    }
+    return m * 60;
+  }
+  // Kos clash slot kelas hanya dihidupkan bila susunan awal memang
+  // ada pertindihan slot kelas (Ignore manual / lengkap paksa);
+  // aliran biasa tukar kad mengekalkan occupancy kelas dan kos ini
+  // hanya mengganggu landskap carian.
+  let gunaKosKelas = false;
+  slotKelas.forEach(sedia => {
+    const penghuni = sedia.filter(i => cards[i].len > 0);
+    for (let i = 0; i < penghuni.length && !gunaKosKelas; i++)
+      for (let j = i + 1; j < penghuni.length; j++) {
+        const a = pelajaranKad[penghuni[i]], b = pelajaranKad[penghuni[j]];
+        if (!combinedShare(a, b) && groupsClash(a.group, b.group, null)) { gunaKosKelas = true; break; }
+      }
+  });
+  // Clash slot kelas (pertindihan manual): pasangan kad dalam slot
+  // kelas sama yang bukan kumpulan serasi / gabungan subjek sama.
+  function kosKelasSlotHypo(cid, d, p, gerak) {
+    const penghuni = [];
+    const sedia = slotKelas.get(cid + '|' + d + '|' + p) || [];
+    for (const i of sedia) {
+      if (!cards[i].len) continue;
+      const g = gerak && gerak.get(i);
+      if (g) { if (g.d === d && p >= g.p && p < g.p + cards[i].len) penghuni.push(i); }
+      else penghuni.push(i);
+    }
+    if (gerak) for (const [i, g] of gerak) {
+      if (sedia.includes(i) || !cards[i].len) continue;
+      if (g.d === d && p >= g.p && p < g.p + cards[i].len && pelajaranKad[i].classIds.includes(cid)) penghuni.push(i);
+    }
+    let keras = 0;
+    for (let i = 0; i < penghuni.length; i++) for (let j = i + 1; j < penghuni.length; j++) {
+      const a = pelajaranKad[penghuni[i]], b = pelajaranKad[penghuni[j]];
+      if (combinedShare(a, b)) continue;
+      if (groupsClash(a.group, b.group, ctx.cMap[cid] || null)) keras += 70;
+    }
+    return keras;
+  }
+  function kosPenuh() {
+    let keras = 0, kualiti = 0;
+    Object.keys(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++) {
+      const k = kosSenaraiGuru(t, d, senaraiGuruHypo(t, d, null)); keras += k.keras; kualiti += k.kualiti; } });
+    DB.rooms.forEach(r => { for (let d = 0; d < ctx.D; d++) keras += kosBilikHypo(r.id, d, null); });
+    DB.lessons.forEach(l => { for (let d = 0; d < ctx.D; d++)
+      keras += Math.max(0, (sesiHari.get(l.id + '|' + d) || 0) - hadSesi(l)) * 35; });
+    peraturan.forEach((r, ri) => DB.classes.forEach(c => keras += kosPeraturanHypo(ri, c.id, null)));
+    if (gunaKosKelas) DB.classes.forEach(c => { for (let d = 0; d < ctx.D; d++) for (let p = 0; p < ctx.P; p++)
+      keras += kosKelasSlotHypo(c.id, d, p, null); });
+    return { keras, kualiti };
+  }
+  // Delta kos satu gerakan tanpa mengubah keadaan.
+  function deltaGerak(gerak) {
+    const guruTerlibat = new Set(), bilikTerlibat = new Set(), peraturanTerlibat = new Set(), kelasTerlibat = new Set();
+    for (const [i, g] of gerak) {
+      const c = cards[i], l = pelajaranKad[i];
+      l.teacherIds.forEach(t => { guruTerlibat.add(t + '|' + c.day); guruTerlibat.add(t + '|' + g.d); });
+      if (l.roomId) { bilikTerlibat.add(l.roomId + '|' + c.day); bilikTerlibat.add(l.roomId + '|' + g.d); }
+      l.classIds.forEach(cid => {
+        for (let k = 0; k < c.len; k++) kelasTerlibat.add(cid + '|' + c.day + '|' + (c.period + k));
+        for (let k = 0; k < c.len; k++) kelasTerlibat.add(cid + '|' + g.d + '|' + (g.p + k));
+      });
+      peraturan.forEach((r, ri) => {
+        if (l.subjectId === r.subjekA || l.subjectId === r.subjekB)
+          l.classIds.forEach(cid => peraturanTerlibat.add(ri + '|' + cid));
+      });
+    }
+    let dKeras = 0, dKualiti = 0;
+    guruTerlibat.forEach(k => {
+      const j = k.lastIndexOf('|'), t = k.slice(0, j), d = +k.slice(j + 1);
+      const sebelum = kosSenaraiGuru(t, d, senaraiGuruHypo(t, d, null));
+      const selepas = kosSenaraiGuru(t, d, senaraiGuruHypo(t, d, gerak));
+      dKeras += selepas.keras - sebelum.keras; dKualiti += selepas.kualiti - sebelum.kualiti;
+    });
+    bilikTerlibat.forEach(k => {
+      const j = k.lastIndexOf('|'), r = k.slice(0, j), d = +k.slice(j + 1);
+      dKeras += kosBilikHypo(r, d, gerak) - kosBilikHypo(r, d, null);
+    });
+    peraturanTerlibat.forEach(k => {
+      const j = k.indexOf('|');
+      dKeras += kosPeraturanHypo(+k.slice(0, j), k.slice(j + 1), gerak) - kosPeraturanHypo(+k.slice(0, j), k.slice(j + 1), null);
+    });
+    if (gunaKosKelas) kelasTerlibat.forEach(k => {
+      const bahagian = k.split('|'), cid = bahagian.slice(0, -2).join('|');
+      const d = +bahagian[bahagian.length - 2], p = +bahagian[bahagian.length - 1];
+      dKeras += kosKelasSlotHypo(cid, d, p, gerak) - kosKelasSlotHypo(cid, d, p, null);
+    });
+    // Had sesi sehari: kira perubahan bilangan sesi pelajaran-hari terlibat.
+    const sesiDelta = new Map();
+    for (const [i, g] of gerak) {
+      const c = cards[i];
+      if (g.d === c.day) continue;
+      const ka = c.lessonId + '|' + c.day, kb = c.lessonId + '|' + g.d;
+      sesiDelta.set(ka, (sesiDelta.get(ka) || 0) - 1);
+      sesiDelta.set(kb, (sesiDelta.get(kb) || 0) + 1);
+    }
+    sesiDelta.forEach((delta, k) => {
+      const j = k.lastIndexOf('|'), l = ctx.lmap[k.slice(0, j)];
+      const sebelum = sesiHari.get(k) || 0;
+      dKeras += (Math.max(0, sebelum + delta - hadSesi(l)) - Math.max(0, sebelum - hadSesi(l))) * 35;
+    });
+    return { dKeras, dKualiti };
+  }
+  function pakaiGerak(gerak) {
+    for (const [i, g] of gerak) { indeks(i, false); cards[i].day = g.d; cards[i].period = g.p; indeks(i, true); }
+  }
+  function sahPosisi(i, d, p, abaikan) {
+    if (terhalang.get(i)[d * ctx.P + p]) return false;
+    if (!adaGroup) return true;
+    const c = cards[i], l = pelajaranKad[i];
+    for (const cid of l.classIds) for (let k = 0; k < c.len; k++) {
+      const sedia = slotKelas.get(cid + '|' + d + '|' + (p + k)) || [];
+      for (const j of sedia) {
+        if (j === i || (abaikan && abaikan.has(j))) continue;
+        const o = pelajaranKad[j];
+        if (combinedShare(l, o)) continue;
+        if (groupsClash(l.group, o && o.group, ctx.cMap[cid] || null)) return false;
+      }
+    }
+    return true;
+  }
+  const ikutKelasTempoh = new Map(), ikutGuruTempoh = new Map(), alihIkutGuru = new Map();
+  alih.forEach(i => {
+    const c = cards[i], l = pelajaranKad[i];
+    tambahArr(ikutKelasTempoh, kunciKelasPelajaran[c.lessonId] + '|' + c.len, i);
+    l.teacherIds.forEach(t => { tambahArr(ikutGuruTempoh, t + '|' + c.len, i); tambahArr(alihIkutGuru, t, i); });
+  });
+  const pilihRawak = arr => arr[Math.floor(rng() * arr.length)];
+  function cadangGerak(i) {
+    const c = cards[i], l = pelajaranKad[i], r = rng();
+    if (r < 0.66) { // tukar sama kelas + sama tempoh
+      const calon = ikutKelasTempoh.get(kunciKelasPelajaran[c.lessonId] + '|' + c.len) || [];
+      if (calon.length < 2) return null;
+      for (let cuba = 0; cuba < 12; cuba++) {
+        const j = pilihRawak(calon), x = cards[j];
+        if (j === i || x.lessonId === c.lessonId || (x.day === c.day && x.period === c.period)) continue;
+        const abaikan = new Set([i, j]);
+        if (sahPosisi(i, x.day, x.period, abaikan) && sahPosisi(j, c.day, c.period, abaikan))
+          return new Map([[i, { d: x.day, p: x.period }], [j, { d: c.day, p: c.period }]]);
+      }
+      return null;
+    }
+    if (r < 0.78 && l.teacherIds.length) { // tukar sama guru, kelas lain
+      const calon = ikutGuruTempoh.get(pilihRawak(l.teacherIds) + '|' + c.len) || [];
+      if (calon.length < 2) return null;
+      for (let cuba = 0; cuba < 12; cuba++) {
+        const j = pilihRawak(calon), x = cards[j];
+        if (j === i || x.lessonId === c.lessonId ||
+            kunciKelasPelajaran[x.lessonId] === kunciKelasPelajaran[c.lessonId]) continue;
+        const abaikan = new Set([i, j]);
+        if (sahPosisi(i, x.day, x.period, abaikan) && sahPosisi(j, c.day, c.period, abaikan))
+          return new Map([[i, { d: x.day, p: x.period }], [j, { d: c.day, p: c.period }]]);
+      }
+      return null;
+    }
+    if (r < 0.90 && c.len === 2) { // segmen 2 ↔ 1+1 sama kelas
+      const calon1 = ikutKelasTempoh.get(kunciKelasPelajaran[c.lessonId] + '|1') || [];
+      for (let cuba = 0; cuba < 12 && calon1.length; cuba++) {
+        const j = pilihRawak(calon1), x = cards[j];
+        if (x.day === c.day && x.period + 1 >= c.period && x.period <= c.period + 1) continue;
+        const sedia = slotKelas.get(l.classIds[0] + '|' + x.day + '|' + (x.period + 1)) || [];
+        const k = sedia.find(z => cards[z].len === 1 && bolehAlih[z] &&
+          kunciKelasPelajaran[cards[z].lessonId] === kunciKelasPelajaran[c.lessonId]);
+        if (k == null || k === j) continue;
+        const abaikan = new Set([i, j, k]);
+        if (sahPosisi(i, x.day, x.period, abaikan) && sahPosisi(j, c.day, c.period, abaikan) &&
+            sahPosisi(k, c.day, c.period + 1, abaikan))
+          return new Map([[i, { d: x.day, p: x.period }], [j, { d: c.day, p: c.period }], [k, { d: c.day, p: c.period + 1 }]]);
+      }
+      return null;
+    }
+    // Alih ke slot kosong sebenar (bukan ruang kosong terkunci).
+    for (let cuba = 0; cuba < 12; cuba++) {
+      const d = Math.floor(rng() * ctx.D), p = Math.floor(rng() * ctx.P);
+      if (d === c.day && p === c.period) continue;
+      let kosong = true;
+      for (const cid of l.classIds) for (let k = 0; k < c.len; k++) {
+        const sedia = slotKelas.get(cid + '|' + d + '|' + (p + k)) || [];
+        if (sedia.some(z => z !== i)) { kosong = false; break; }
+      }
+      if (kosong && sahPosisi(i, d, p, new Set([i]))) return new Map([[i, { d, p }]]);
+    }
+    return null;
+  }
+  let { keras: kosKeras, kualiti: kosKualiti } = kosPenuh();
+  let terbaik = { keras: kosKeras, kualiti: kosKualiti, posisi: alih.map(i => [cards[i].day, cards[i].period]) };
+  const simpanTerbaik = () => { terbaik = { keras: kosKeras, kualiti: kosKualiti, posisi: alih.map(i => [cards[i].day, cards[i].period]) }; };
+  const pulihTerbaik = () => {
+    alih.forEach((i, j) => { cards[i].day = terbaik.posisi[j][0]; cards[i].period = terbaik.posisi[j][1]; });
+    binaIndeks(); kosKeras = terbaik.keras; kosKualiti = terbaik.kualiti;
+  };
+  let senaraiBuruk = [];
+  const segarBuruk = () => {
+    senaraiBuruk = [];
+    Object.keys(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++) {
+      if (kosSenaraiGuru(t, d, senaraiGuruHypo(t, d, null)).keras > 0) senaraiBuruk.push([t, d]); } });
+  };
+  segarBuruk();
+  let iterasi = 0, tanpaBaik = 0, lastYield = performance.now();
+  while (!shouldStop() && performance.now() - mula < hadMs) {
+    if (kosKeras <= 0) {
+      const sebenar = kosPenuh();
+      kosKeras = sebenar.keras; kosKualiti = sebenar.kualiti;
+      if (kosKeras <= 0) break;
+      if (kosKeras < terbaik.keras) simpanTerbaik();
+      segarBuruk();
+    }
+    iterasi++; tanpaBaik++;
+    if (iterasi % 20000 === 0) segarBuruk();
+    if ((iterasi & 4095) === 0 && performance.now() - lastYield >= 25) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      lastYield = performance.now();
+      if (opts.onProgress) opts.onProgress({ kosKeras, iterasi });
+      if (shouldStop()) break;
+    }
+    let sasaran = null;
+    if (senaraiBuruk.length && rng() < 0.88) {
+      const [t, d] = pilihRawak(senaraiBuruk);
+      const kadHari = (guruHari.get(t + '|' + d) || []).filter(i => bolehAlih[i]);
+      const bebanHari = bebanHariGuru.get(t + '|' + d) || 0;
+      if (f.minEnabled && bebanHari < f.minDay) {
+        const lain = (alihIkutGuru.get(t) || []).filter(i => cards[i].day !== d);
+        if (lain.length) sasaran = pilihRawak(lain);
+      } else if (kadHari.length) sasaran = pilihRawak(kadHari);
+    }
+    if (sasaran == null) sasaran = pilihRawak(alih);
+    const gerak = cadangGerak(sasaran);
+    if (!gerak) continue;
+    const { dKeras, dKualiti } = deltaGerak(gerak);
+    const delta = dKeras + dKualiti;
+    const frac = Math.min(1, (performance.now() - mula) / hadMs);
+    const suhu = 16 * Math.pow(0.01, frac) + 0.04;
+    if (delta <= 0 || rng() < Math.exp(-delta / suhu)) {
+      pakaiGerak(gerak);
+      kosKeras += dKeras; kosKualiti += dKualiti;
+      if (kosKeras < terbaik.keras || (kosKeras === terbaik.keras && kosKualiti < terbaik.kualiti - 0.001)) {
+        simpanTerbaik(); tanpaBaik = 0;
+      }
+    }
+    if (tanpaBaik > 350000 && kosKeras > 0) {
+      pulihTerbaik();
+      const gegar = 10 + Math.floor(rng() * 22);
+      for (let i = 0; i < gegar; i++) {
+        const g = cadangGerak(pilihRawak(alih));
+        if (!g) continue;
+        const dd = deltaGerak(g);
+        pakaiGerak(g); kosKeras += dd.dKeras; kosKualiti += dd.dKualiti;
+      }
+      segarBuruk(); tanpaBaik = 0;
+    }
+  }
+  if (kosKeras > terbaik.keras || (kosKeras === terbaik.keras && kosKualiti > terbaik.kualiti)) pulihTerbaik();
+  return { placed: cards, kosKeras: terbaik.keras, kosSebenar: kosPenuh().keras, iterasi };
+}
+// v53 — Lengkapkan paksa susunan tidak lengkap: kad tertinggal
+// diletak pada slot kelasnya yang paling sedikit pertindihan
+// (ruang kosong terkunci tetap tidak dimasuki — slot struktur
+// terhalang ditolak), menghasilkan susunan lengkap yang mungkin
+// clash/langgar penapis. Pembaikan setempat kemudian membuang
+// clash dan pelanggaran itu melalui tukar kad. Ini menjadikan Jana
+// dari kosong (kad dipadam, ruang kosong asal terkunci) jauh lebih
+// kuat daripada sisip semata-mata.
+function lengkapkanPaksa(ctx, cardsSedia, locked) {
+  const cards = cardsSedia.map(c => ({ ...c }));
+  const occ = emptyOcc();
+  cards.forEach(c => occAdd(occ, ctx, c, 1));
+  const rng = rngJana;
+  DB.lessons.forEach(l => {
+    remainingParts(l, cards).forEach(len => {
+      let terbaik = null, kosTerbaik = Infinity;
+      for (let d = 0; d < ctx.D; d++) for (let p = 0; p + len <= ctx.P; p++) {
+        const cf = conflicts(occ, ctx, l.id, len, d, p);
+        if (!cf) continue; // slot struktur terhalang / ruang kosong terkunci
+        let kos = cf.length * 3 + rng() * 1.5;
+        l.teacherIds.forEach(t => {
+          for (let k = 0; k < len; k++) if ((occ.tch[t] || {})[key3(d, p + k)]) kos += 2;
+          kos += Math.max(0, (occ.tDay[t + ':' + d] || 0) + len - (ctx.filters.maxEnabled ? ctx.filters.maxDay : 99)) * 2;
+        });
+        if ((occ.perDay[l.id + ':' + d] || 0) >= 1) kos += 1.5;
+        if (kos < kosTerbaik) { kosTerbaik = kos; terbaik = [d, p]; }
+      }
+      if (!terbaik) return;
+      const kad = { lessonId: l.id, day: terbaik[0], period: terbaik[1], len, locked: false };
+      cards.push(kad); occAdd(occ, ctx, kad, 1);
+    });
+  });
+  return cards;
+}
 let generating = false;
 let generationStopRequested = false;
 function stopGenerate() {
@@ -3447,9 +3992,9 @@ function stopGenerate() {
   const btn = $('#genStopBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Menghentikan...'; }
 }
-async function runGenerate(untilComplete = false) {
+async function runGenerate(untilComplete = false, autoLangkah = 0, autoLog = []) {
   if (generating) return;
-  saveTeacherFilters();
+  if (!autoLangkah) { saveTeacherFilters(); DB.settings.sesiSubjekTambah = 0; DB.settings.autoEjasLog = ''; }
   const ctx = buildCtx(0);
   const analisis = analisisKebolehlaksanaan(ctx);
   cadanganTerkini = analisis.cadangan;
@@ -3491,8 +4036,28 @@ async function runGenerate(untilComplete = false) {
     }
   });
   const missingOf = cards => DB.lessons.reduce((n, l) => n + remainingParts(l, cards).reduce((a, len) => a + len, 0), 0);
-  let best = { placed: baseline, missing: missingOf(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
-  const skorHasil = r => r.missing * 1000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
+  const kiraClashKad = cards => {
+    const o = emptyOcc(); cards.forEach(c => occAdd(o, ctx, c, 1)); let n = 0;
+    [o.tchDay, o.roomDay].forEach(map => Object.values(map).forEach(hari => Object.values(hari).forEach(senarai => {
+      for (let i = 0; i < senarai.length; i++) for (let j = i + 1; j < senarai.length; j++)
+        if (bertindih(senarai[i].iv, senarai[j].iv)) n++;
+    })));
+    return n;
+  };
+  let best = { placed: baseline, missing: missingOf(baseline), clash: kiraClashKad(baseline), filterIssues: teacherFilterIssues(ctx, baseline), langgarUniversal: langgarPeraturanUniversal(baseline, ctx) };
+  const skorHasil = r => r.missing * 10000 + kiraClashKad(r.placed) * 1000 + r.filterIssues.length * 100 + (r.langgarUniversal ? r.langgarUniversal.length : 0) * 500 + 2 * penaltiLarian(ctx, r.placed) * 100 + skorKualiti(ctx, r.placed);
+  // v53 — Susunan semasa yang LENGKAP (cth susunan asal selepas upload,
+  // ruang kosong asal dikunci) ialah calon terbaik permulaan walaupun
+  // melanggar penapis baharu: pembaikan setempat bermula daripadanya
+  // dan kad tidak pernah hilang. Baseline lama membuang kad yang
+  // melanggar penapis lalu solver bermula tidak lengkap.
+  let asalLengkap = null;
+  if (missingOf(DB.cards) === 0) {
+    const asal = { placed: DB.cards.map(c => ({ ...c })), missing: 0, clash: kiraClashKad(DB.cards),
+      filterIssues: teacherFilterIssues(ctx, DB.cards), langgarUniversal: langgarPeraturanUniversal(DB.cards, ctx) };
+    asalLengkap = asal.placed;
+    if (skorHasil(asal) < skorHasil(best)) best = asal;
+  }
   const elapsed = () => (performance.now() - t0) / 1000;
   const shouldStop = () => generationStopRequested || (!untilComplete && elapsed() >= secs);
   const batasBawah = analisis.batasBawah === Infinity ? 0 : analisis.batasBawah;
@@ -3514,16 +4079,48 @@ async function runGenerate(untilComplete = false) {
   let error = null;
   showProgress();
   try {
-    while ((best.missing > batasBawah || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) && !shouldStop()) {
+    while ((best.missing > batasBawah || (best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length > 0) || penaltiLarian(ctx, best.placed) > 0) && !shouldStop()) {
       const bound = best.missing + best.filterIssues.length + 2 * penaltiLarian(ctx, best.placed);
       const bakiMs = untilComplete ? 6000 : Math.max(600, (secs - elapsed()) * 1000);
       const opts = { benih: 100003 + tries * 7919 + (Date.now() % 100000),
         strategi: strategiPutaran[tries % strategiPutaran.length], lns: true,
-        hadMs: tries === 0 ? bakiMs * 0.88 : Math.min(6000, bakiMs * 0.7), batasBawah, batasIsu,
+        hadMs: tries === 0 ? Math.min(9000, bakiMs * 0.45) : Math.min(6000, bakiMs * 0.5), batasBawah, batasIsu,
         onProgress: semasa => showProgress(semasa) };
       let r;
-      if (tries > 0 && best.placed.length > locked.length && rngJana() < 0.75) {
-        const sd = repairSeed(ctx, best, locked);
+      if (best.missing > 0 && best.missing <= 120 && tries >= 1 && tries % 2 === 1) {
+        // v53 — Hibrid: lengkapkan paksa hasil sisip terbaik yang
+        // masih tertinggal kad, kemudian baiki setempat.
+        const lengkap = lengkapkanPaksa(ctx, best.placed, locked);
+        r = await baikiSetempat(ctx, lengkap, {
+          benih: 777001 + tries * 104729 + (Date.now() % 100000),
+          hadMs: untilComplete ? Math.max(12000, Math.min(45000, DB.cards.length * 16)) : Math.min(Math.max(10000, DB.cards.length * 16), Math.max(2000, bakiMs * 0.8)),
+          shouldStop,
+          onProgress: () => showProgress(),
+        });
+      } else if (best.missing === 0 && ((best.clash || 0) > 0 || best.filterIssues.length > batasIsu || (best.langgarUniversal && best.langgarUniversal.length)) && (tries % 3 !== 2 || best.filterIssues.length <= 20)) {
+        // v53 — Pembaikan setempat dari susunan lengkap: tukar kad
+        // antara hari/slot sehingga penapis lulus, tanpa kad hilang
+        // dan tanpa masuk ruang kosong terkunci. Hirisan berulang
+        // benih berbeza dari hasil terbaik semasa; cubaan ketiga
+        // guna laluan sisip/LNS untuk kepelbagaian.
+        r = await baikiSetempat(ctx, best.placed, {
+          benih: 555001 + tries * 104729 + (Date.now() % 100000),
+          hadMs: untilComplete ? Math.max(20000, Math.min(90000, DB.cards.length * 36)) : Math.max(2000, bakiMs * 0.95),
+          shouldStop,
+          onProgress: () => showProgress(),
+        });
+      } else if (best.placed.length > locked.length) {
+        // Otak penjana: mula dari susunan semasa/asal yang sah (warm
+        // start) dan baiki setempat, bukan dari kosong setiap cubaan.
+        // Penting bila ruang kosong asal dikunci: slot kelas tepat
+        // sebanyak kad, carian dari kosong jadi sangat sempit.
+        let sd;
+        if (tries === 0) {
+          const keep = best.placed.filter(c => !locked.includes(c));
+          const base = [...locked, ...keep]; const unitsSeed = [];
+          DB.lessons.forEach(l => unitsSeed.push(...unitUntukLarian(l, remainingParts(l, base), l.classIds.length * 2 + l.teacherIds.length * 2, ctx)));
+          sd = { keep, units: unitsSeed };
+        } else sd = repairSeed(ctx, best, locked);
         r = await attempt(ctx, locked, sd.units, shouldStop, bound, sd.keep, opts);
       } else r = await attempt(ctx, locked, units, shouldStop, bound, [], opts);
       tries++;
@@ -3531,6 +4128,7 @@ async function runGenerate(untilComplete = false) {
       r.filterIssues = teacherFilterIssues(ctx, r.placed);
       r.langgarUniversal = langgarPeraturanUniversal(r.placed, ctx);
       r.missing = missingOf(r.placed);
+      r.clash = kiraClashKad(r.placed);
       if (skorHasil(r) < skorHasil(best)) { best = r; DB.cards = best.placed; save(); }
       showProgress();
       await new Promise(resolve => setTimeout(resolve, 0));
@@ -3559,6 +4157,26 @@ async function runGenerate(untilComplete = false) {
   msg.textContent += ' ' + ringkasanKeselesaan(best.placed, ctx).teks;
   if (best.langgarUniversal && best.langgarUniversal.length) msg.textContent += ' ⚠ ' + best.langgarUniversal.length + ' peraturan universal belum dipatuhi: ' + best.langgarUniversal.slice(0, 5).map(x => x.teks).join('; ') + (best.langgarUniversal.length > 5 ? '; …' : '') + '.';
   if (clSelepas.length) msg.textContent += ' ⚠ ' + clSelepas.length + ' clash masa sebenar masih ada — tekan "Semak Clash" dalam paparan jadual.';
+  const ae = DB.settings.autoEjas || {};
+  const belumSiap = best.missing > 0 || best.filterIssues.length > 0 || (best.langgarUniversal && best.langgarUniversal.length > 0);
+  if (ae.hidup && belumSiap && !generationStopRequested && autoLangkah < 12) {
+    const f = DB.settings.teacherFilters; let ejas = '';
+    if (ae.minDay && f.minEnabled && f.minDay > 0) { ejas = 'Minimum sehari ' + f.minDay + ' → ' + (f.minDay - 1); f.minDay--; if (!f.minDay) f.minEnabled = false; }
+    else if (ae.sesiSubjek && (DB.settings.sesiSubjekTambah || 0) < 3) { DB.settings.sesiSubjekTambah = (DB.settings.sesiSubjekTambah || 0) + 1; ejas = 'Maksimum sesi subjek sehari naik +' + DB.settings.sesiSubjekTambah; }
+    else if (ae.classRest && f.restEnabled && f.classRest > 0) { ejas = 'Rehat antara kelas lain ' + f.classRest + ' → ' + (f.classRest - 1); f.classRest--; if (!f.classRest) f.restEnabled = false; }
+    else if (ae.consecutive && f.consecutiveEnabled && f.consecutiveRest > 0) { ejas = 'Rehat selepas berturut-turut ' + f.consecutiveRest + ' → ' + (f.consecutiveRest - 1); f.consecutiveRest--; }
+    else if (ae.consecutive && f.consecutiveEnabled && f.consecutiveMax < 10) { ejas = 'Berturut-turut maksimum ' + f.consecutiveMax + ' → ' + (f.consecutiveMax + 1); f.consecutiveMax++; }
+    else if (ae.maxDay && f.maxEnabled && f.maxDay < 12) { ejas = 'Maksimum sehari ' + f.maxDay + ' → ' + (f.maxDay + 1) + ' (langkah terakhir)'; f.maxDay++; }
+    if (ejas) {
+      autoLog.push(ejas);
+      DB.settings.autoEjasLog = 'Auto-ejas dipakai: ' + autoLog.join('; ') + '. Penapis lain kekal fix.';
+      save();
+      msg.textContent = '🔧 Auto-ejas: ' + ejas + '. Jana semula dengan penapis baharu…';
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return runGenerate(untilComplete, autoLangkah + 1, autoLog);
+    }
+  }
+  if (autoLog.length) msg.textContent += ' Auto-ejas dipakai: ' + autoLog.join('; ') + '.';
 }
 
 // v49 — Kad khas: perhimpunan, rehat, pembentukan karakter (termasuk
@@ -3674,7 +4292,7 @@ function gridHTML(type, id, interactive) {
         const idx = DB.cards.indexOf(c);
         h += `<div class="cc${c.paksa ? ' paksa' : ''}" ${interactive && !c.khasMasa && c.khas !== 'rehat' ? `draggable="true"` : ''} data-idx="${idx}" style="background:${color};color:${contrast(color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — ${esc(lTeachers(l))}${c.paksa ? ' — ⚠ Dipaksa letak: ' + esc(c.paksaSebab || 'langgar penapis') : ''}"><b>${esc(s.short)}</b>${esc(line2)}${r && type !== 'room' ? '<br>' + esc(r.short) : ''}${c.locked && interactive ? '<span class="lk">🔒</span>' : ''}${c.paksa ? '<span class="pk" title="Kad dipaksa letak — melanggar penapis. Susun semula jika boleh.">⚠</span>' : ''}</div>`;
       });
-      if (!c && obj && interactive) h += `<button class="slot-toggle" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔓' : ''}</button>`;
+      if (!c && obj && interactive) h += `<button class="slot-toggle" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔒 Kosong' : ''}</button>`;
       h += '</td>';
       if (breaks.includes(p) && !(c && c.len > 1)) h += selJurang(di, p);
     }
@@ -6186,6 +6804,47 @@ async function reliefUploadFail(input) {
 // Tiada solver, tiada kad dialih. Kad tidak dikunci secara lalai supaya
 // pengguna boleh ubah/Jana selepas itu; upload semula fail asal
 // memulihkan susunan asal tepat.
+function kunciRuangKosongAsal(db) {
+  const diduduki = new Set();
+  const pelajaran = {}; db.lessons.forEach(l => pelajaran[l.id] = l);
+  db.cards.forEach(c => { const l = pelajaran[c.lessonId]; if (!l || c.khasMasa) return;
+    l.classIds.forEach(cid => { for (let k = 0; k < c.len; k++) diduduki.add(cid + '|' + c.day + '|' + (c.period + k)); }); });
+  const senarai = [];
+  // Syarat Naim: kunci ruang kosong HANYA jika semua kad sudah masuk
+  // slot masing-masing. Jika masih ada kad belum masuk, jangan kunci
+  // slot kosong — solver perlukan ruang itu untuk kad yang tertinggal.
+  const jumlahPelajaran = db.lessons.filter(l => !l.khasMasa && l.khas !== 'rehat' && l.khas !== 'karakter').reduce((a, l) => a + (l.perWeek || 0), 0);
+  const jumlahKadMasuk = db.cards.filter(c => !c.khasMasa).reduce((a, c) => a + c.len, 0);
+  const semuaKadMasuk = jumlahKadMasuk >= jumlahPelajaran;
+  db.classes.forEach(kelas => {
+    const set = (db.settings.setWaktu || []).find(x => x.nama === kelas.setWaktu);
+    const P = set ? set.periods : db.settings.periods;
+    kelas.off = kelas.off || {};
+    for (let d = 0; d < db.settings.days.length; d++) for (let pp = 0; pp < P; pp++) {
+      if (!diduduki.has(kelas.id + '|' + d + '|' + pp)) { if (semuaKadMasuk) kelas.off[d + '-' + pp] = true; senarai.push({ kelasId: kelas.id, day: d, period: pp }); }
+    }
+  });
+  db.settings.ruangKosongAsal = senarai;
+  db.settings.ruangKosongDikunci = semuaKadMasuk;
+  return semuaKadMasuk ? senarai.length : 0;
+}
+function bilanganRuangKosong() {
+  const senarai = DB.settings.ruangKosongAsal || [];
+  const dikunci = senarai.filter(x => { const k = byId(DB.classes, x.kelasId); return k && k.off && k.off[x.day + '-' + x.period]; }).length;
+  return { jumlah: senarai.length, dikunci };
+}
+function bukaKunciRuangKosong() {
+  (DB.settings.ruangKosongAsal || []).forEach(x => { const k = byId(DB.classes, x.kelasId); if (k && k.off) delete k.off[x.day + '-' + x.period]; });
+  save(); render(); toast('🔓 Ruang kosong asal dibuka kunci — Jana boleh guna ruang itu.');
+}
+function kunciSemulaRuangKosong() {
+  const jumlahPelajaran = DB.lessons.filter(l => !l.khasMasa && l.khas !== 'rehat' && l.khas !== 'karakter').reduce((a, l) => a + (l.perWeek || 0), 0);
+  const jumlahKadMasuk = DB.cards.filter(c => !c.khasMasa).reduce((a, c) => a + c.len, 0);
+  if (jumlahKadMasuk < jumlahPelajaran) return toast('⚠️ Masih ada ' + (jumlahPelajaran - jumlahKadMasuk) + ' waktu kad belum masuk slot — ruang kosong TIDAK dikunci lagi supaya kad itu ada tempat. Jana/susun semua kad dahulu.');
+  if (!(DB.settings.ruangKosongAsal || []).length) kunciRuangKosongAsal(DB);
+  else (DB.settings.ruangKosongAsal || []).forEach(x => { const k = byId(DB.classes, x.kelasId); if (k) { k.off = k.off || {}; k.off[x.day + '-' + x.period] = true; } });
+  save(); render(); toast('🔒 ' + bilanganRuangKosong().dikunci + ' ruang kosong asal dikunci — Jana tidak akan masukkan kad ke ruang itu.');
+}
 function binaDBDariFailJadual(data) {
   const lama = DB;
   const db = blank();
@@ -6310,6 +6969,9 @@ function binaDBDariFailJadual(data) {
       period: k.waktu - 1, len: k.tempoh, locked: false, asal: true }));
   // v51 — Kad karakter (label masa asal) + kad REHAT penuh tanpa guru.
   naikTarafKadKhasMasa(db);
+  // v53 — ruang kosong asal dikunci terlebih dahulu supaya Jana
+  // tidak masukkan kad ke ruang kelas yang memang kosong/tamat awal.
+  kunciRuangKosongAsal(db);
   return db;
 }
 

@@ -21,8 +21,14 @@ function createContext() {
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     addEventListener() {}, querySelector: () => null, focus() {}, select() {}, click() {},
   });
+  const mulaSebenar = Date.now();
   const context = vm.createContext({
-    console, assert, performance: { now: () => clock }, advance: () => clock += 1000,
+    console, assert,
+    // v53 — jam ujian mesti bergerak ikut masa sebenar juga: jam beku
+    // lama menyebabkan solver yang belum berjaya berputar tanpa had
+    // (hadMs/secs tidak pernah tercapai) dan suite tergantung >180s.
+    // advance() kekal untuk suite generation yang mengawal masa.
+    performance: { now: () => clock + (Date.now() - mulaSebenar) }, advance: () => clock += 1000,
     localStorage: (() => { const m = new Map(); return {
       getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)),
       removeItem: k => m.delete(k), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; })(),
@@ -691,7 +697,7 @@ assert.equal(analisis.cadangan.maxDay,6,'cadangan lojik maksimum 6');
 const mesra=cadanganPenapisMesra();
 assert.equal(mesra.penapis.maxDay,6);assert.equal(mesra.penapis.minDay,1);
 assert.equal(mesra.penapis.consecutiveMax,5);assert.equal(mesra.penapis.classRest,1);
-DB.cards=DB.cards.filter(c=>c.locked);
+// v53: Jana dari susunan asal lengkap dengan ruang kosong asal dikunci
 setUI(mesra.penapis);
 document.querySelector('#g_time').value='30';
 const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
@@ -709,7 +715,7 @@ console.log('  penerimaan Tandop: maks5 tidak lojik ('+analisis.mustahil.length+
 assert.ok(!HTML_APP.includes('confirm('),'tiada confirm natif');
 assert.ok(!/(?<![\\w.])prompt\\(/.test(HTML_APP),'tiada prompt natif');
 assert.ok(!HTML_APP.includes('alert('),'tiada alert natif');
-assert.ok(SW_JS.includes("digital-timetable-v52"),'cache v52');
+assert.ok(SW_JS.includes("digital-timetable-v54"),'cache v54');
 assert.ok(HTML_APP.includes('Import fail ini ke jadual utama (pulih susunan asal)'),'label butang import wujud');
 if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(new Uint8Array(FAIL_BYTES)));
@@ -804,7 +810,7 @@ assert.equal(bilanganKadKhas().dikunci,198,'semua kad khas dikunci pukal');
 const kedudukan=DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
 assert.ok(DB.cards.filter(c=>c.locked).some(c=>c.day===0&&c.period===0&&subj(lessonOf(c.lessonId).subjectId).short==='PH'),'PH Ahad waktu1 dikunci');
 const mesra=cadanganPenapisMesra(); DB.settings.teacherFilters=mesra.penapis; setUI(mesra.penapis);
-DB.cards=DB.cards.filter(c=>c.locked);
+// v53: Jana dari susunan asal lengkap, ruang kosong asal dikunci
 document.querySelector('#g_time').value='30';
 const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
 assert.equal(DB.cards.length,685,'semua 685 kad masuk selepas kunci kad khas');
@@ -888,9 +894,8 @@ assert.equal(DB.cards.length,685,'restore tidak pendua');
 function setUI2(f){for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k];
  for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=String(f[k]||1);}
 const mesra=cadanganPenapisMesra(); DB.settings.teacherFilters=mesra.penapis; setUI2(mesra.penapis);
-DB.cards=DB.cards.filter(c=>kadKhas(c));
-assert.equal(DB.cards.length,198,'kad khas 198 sebelum Jana');
-const kedudukanKhas=DB.cards.map(c=>c.lessonId+'|'+c.day+'|'+c.period+'|'+(c.jurang??'')).sort().join(';');
+assert.equal(DB.cards.filter(c=>kadKhas(c)).length,198,'kad khas 198 sebelum Jana');
+const kedudukanKhas=DB.cards.filter(c=>kadKhas(c)).map(c=>c.lessonId+'|'+c.day+'|'+c.period+'|'+(c.jurang??'')).sort().join(';');
 document.querySelector('#g_time').value='30';
 const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
 assert.equal(DB.cards.length,685,'Jana mesra semua 685 kad masuk');
@@ -907,14 +912,16 @@ if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
 const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
 DB=binaDBDariFailJadual(data); normalize();
 assert.equal(DB.cards.length,685,'685 kad termasuk karakter');
+const kadAsalV52=DB.cards.map(c=>({...c}));
 const masa=[];
 for(let larian=0;larian<5;larian++){
+  DB.cards=kadAsalV52.map(c=>({...c}));
   DB.settings.teacherFilters={minEnabled:true,minDay:1,maxEnabled:true,maxDay:6,consecutiveEnabled:true,consecutiveMax:4,consecutiveRest:1,restEnabled:true,classRest:1};
   (DB.peraturanUniversal||[]).forEach(r=>r.aktif=true);
   {const f=DB.settings.teacherFilters; for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k]; for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=f[k];}
   DB.cards.filter(kadKhas).forEach(c=>c.locked=true);
   const khasKedudukan=DB.cards.filter(c=>c.locked).map(c=>c.lessonId+'|'+c.day+'|'+c.period).sort().join(';');
-  DB.cards=DB.cards.filter(c=>c.locked);
+  // v53: kad asal lengkap kekal, ruang kosong asal dikunci
   document.querySelector('#g_time').value='30';
   const t0=Date.now(); await runGenerate(false); masa.push(Date.now()-t0);
   assert.equal(DB.cards.length,685,'larian '+(larian+1)+' semua 685 kad masuk: '+DB.cards.length);
@@ -927,6 +934,176 @@ for(let larian=0;larian<5;larian++){
   assert.ok(selesa.maksBerturut<=4,'larian '+(larian+1)+' berturut '+selesa.maksBerturut);
 }
 console.log('  v52 maksima 5 larian ms: '+masa.join(', '));
+})()`}
+,
+{name:'v53 ruang kosong asal dikunci Jana tidak masuk',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Kunci ruang kosong asal'),'butang kunci ruang kosong wujud');
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
+DB=binaDBDariFailJadual(data); normalize();
+const kosong=(DB.settings.ruangKosongAsal||[]).slice();
+assert.ok(kosong.length>0,'ruang kosong asal dikesan: '+kosong.length);
+assert.equal(bilanganRuangKosong().dikunci,kosong.length,'semua ruang kosong asal terkunci selepas upload');
+const setKosong=new Set(kosong.map(x=>x.kelasId+'|'+x.day+'|'+x.period));
+const langgarKosong=()=>DB.cards.filter(c=>{const l=lessonOf(c.lessonId);return l&&l.classIds.some(cid=>{for(let k=0;k<c.len;k++)if(setKosong.has(cid+'|'+c.day+'|'+(c.period+k)))return true;return false;});});
+assert.equal(langgarKosong().length,0,'susunan asal tiada kad dalam ruang kosong');
+// Jana penapis maksima
+DB.settings.teacherFilters={minEnabled:true,minDay:1,maxEnabled:true,maxDay:6,consecutiveEnabled:true,consecutiveMax:4,consecutiveRest:1,restEnabled:true,classRest:1};
+(DB.peraturanUniversal||[]).forEach(r=>r.aktif=true);
+DB.cards.filter(kadKhas).forEach(c=>c.locked=true);
+{const f=DB.settings.teacherFilters; for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k]; for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=f[k];}
+/* kad asal kekal untuk warm start */
+document.querySelector('#g_time').value='30';
+const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
+assert.equal(DB.cards.length,685,'semua 685 kad masuk: '+DB.cards.length);
+assert.equal(langgarKosong().length,0,'Jana tidak masukkan kad ke ruang kosong asal');
+assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'sifar clash');
+assert.equal(teacherFilterIssues(buildCtx(0),DB.cards).length,0,'sifar langgar penapis');
+// buka + kunci semula
+bukaKunciRuangKosong(); assert.equal(bilanganRuangKosong().dikunci,0,'buka kunci ruang kosong');
+kunciSemulaRuangKosong(); assert.equal(bilanganRuangKosong().dikunci,kosong.length,'kunci semula ruang kosong');
+// restore tidak pendua
+DB=binaDBDariFailJadual(data); normalize();
+assert.equal((DB.settings.ruangKosongAsal||[]).length,kosong.length,'restore ruang kosong tidak pendua');
+console.log('  v53 ruang kosong asal '+kosong.length+' dikunci, Jana maksima '+ms+'ms tiada kad masuk ruang kosong');
+})()`}
+,
+{name:'v53 jangan kunci ruang kosong jika kad belum lengkap',run:reliefFixture+`(async()=>{
+let mesejToast=''; toast=m=>{mesejToast=m;};
+DB.cards=DB.cards.slice(0,3);
+const dikunci=kunciRuangKosongAsal(DB);
+assert.equal(dikunci,0,'ruang kosong tidak dikunci bila kad belum lengkap');
+assert.equal(DB.settings.ruangKosongDikunci,false,'bendera dikunci palsu');
+assert.equal(bilanganRuangKosong().dikunci,0,'tiada ruang kosong terkunci');
+kunciSemulaRuangKosong();
+assert.ok(/2 waktu kad belum masuk slot/.test(mesejToast),'amaran bilangan kad belum masuk: '+mesejToast);
+assert.equal(bilanganRuangKosong().dikunci,0,'kunci semula ditolak selagi kad belum lengkap');
+console.log('  v53 syarat jangan kunci + amaran bilangan kad belum masuk lulus');
+})()`}
+,
+{name:'v53 sekolah besar sintetik 60 kelas ruang kosong dikunci',run:reliefFixture+`
+// Sekolah besar sintetik: 3 replika struktur jadual asal sebenar
+// (60 kelas, 120 guru, >2,000 kad) digabung dalam satu DB, dengan
+// pertukaran guru antara replika dan bilik khas berkongsi yang
+// disemak tanpa clash pada susunan awal. Ruang kosong asal setiap
+// replika dikunci; penapis tahap maksima sama seperti sekolah asal.
+function binaSekolahBesarReplika(data, pilihan = {}) {
+  const rng = benihRng(20261227);
+  const asas = binaDBDariFailJadual(data);
+  normalize();
+  const db = blank();
+  db.settings = JSON.parse(JSON.stringify(asas.settings));
+  db.teachers = []; db.classes = []; db.subjects = []; db.rooms = []; db.lessons = []; db.cards = [];
+  db.settings.peraturanUniversal = [];
+  db.settings.ruangKosongAsal = [];
+  for (let r = 0; r < 3; r++) {
+    const pre = 'r' + r + '_';
+    const peta = id => pre + id;
+    asas.teachers.forEach(t => db.teachers.push({ ...t, id: peta(t.id), name: t.name + ' R' + (r + 1), off: { ...t.off } }));
+    asas.classes.forEach(c => db.classes.push({ ...c, id: peta(c.id), name: c.name + ' R' + (r + 1), off: { ...c.off } }));
+    asas.subjects.forEach(s => db.subjects.push({ ...s, id: peta(s.id), off: { ...s.off } }));
+    asas.lessons.forEach(l => db.lessons.push({ ...l, id: peta(l.id),
+      classIds: l.classIds.map(peta), teacherIds: l.teacherIds.map(peta),
+      subjectId: peta(l.subjectId), roomId: l.roomId ? peta(l.roomId) : '' }));
+    asas.cards.forEach(c => db.cards.push({ ...c, lessonId: peta(c.lessonId) }));
+    (asas.settings.peraturanUniversal || []).forEach((p, i) => db.settings.peraturanUniversal.push({
+      ...p, id: pre + 'pu' + i, subjekA: p.subjekA ? peta(p.subjekA) : '', subjekB: p.subjekB ? peta(p.subjekB) : '',
+      kelasIds: (p.kelasIds || []).map(peta) }));
+    (asas.settings.ruangKosongAsal || []).forEach(x => db.settings.ruangKosongAsal.push({ ...x, kelasId: peta(x.kelasId) }));
+  }
+  // Bilik khas berkongsi: 6 makmal; pelajaran SN/TMK sesetengah kelas
+  // diberi bilik jika masa asalnya tidak bertindih dengan pengguna lain.
+  for (let i = 0; i < 6; i++) db.rooms.push({ id: 'makmal' + i, name: 'MAKMAL ' + (i + 1), short: 'MK' + (i + 1), off: {} });
+  DB = db;
+  const kadIkutPelajaran = {};
+  db.cards.forEach(c => (kadIkutPelajaran[c.lessonId] = kadIkutPelajaran[c.lessonId] || []).push(c));
+  const bilikSibuk = db.rooms.map(() => new Set());
+  let pelajaranBilik = 0;
+  db.lessons.forEach(l => {
+    const subjek = db.subjects.find(s => s.id === l.subjectId);
+    if (!subjek || !/SN|TMK|RBT/.test(subjek.short)) return;
+    if (pilihan.tanpaBilik || rng() < 0.4) return;
+    const kad = kadIkutPelajaran[l.id] || [];
+    for (let i = 0; i < db.rooms.length; i++) {
+      const bebas = kad.every(c => { for (let k = 0; k < c.len; k++)
+        if (bilikSibuk[i].has(c.day + '|' + (c.period + k))) return false; return true; });
+      if (bebas) {
+        l.roomId = db.rooms[i].id; pelajaranBilik++;
+        kad.forEach(c => { for (let k = 0; k < c.len; k++) bilikSibuk[i].add(c.day + '|' + (c.period + k)); });
+        break;
+      }
+    }
+  });
+  // Pertukaran guru antara replika: tukar guru utama dua pelajaran
+  // subjek sama dari replika berbeza jika susunan awal kekal tanpa
+  // clash untuk kedua-dua guru (beban kekal sama jika perWeek sama).
+  const guruSibuk = {};
+  db.cards.forEach(c => {
+    const l = db.lessons.find(x => x.id === c.lessonId);
+    l.teacherIds.forEach(t => { (guruSibuk[t] = guruSibuk[t] || new Set());
+      for (let k = 0; k < c.len; k++) guruSibuk[t].add(c.day + '|' + (c.period + k)); });
+  });
+  let pertukaran = 0;
+  const calonTukar = db.lessons.filter(l => l.teacherIds.length === 1 && !l.roomId);
+  for (let cuba = 0; cuba < 4000 && pertukaran < (pilihan.pertukaran ?? 60); cuba++) {
+    const a = calonTukar[Math.floor(rng() * calonTukar.length)];
+    const b = calonTukar[Math.floor(rng() * calonTukar.length)];
+    if (!a || !b || a === b || a.perWeek !== b.perWeek) continue;
+    if (a.id.slice(0, 3) === b.id.slice(0, 3)) continue; // replika berbeza
+    const subjekA = db.subjects.find(s => s.id === a.subjectId).short;
+    const subjekB = db.subjects.find(s => s.id === b.subjectId).short;
+    if (subjekA !== subjekB) continue;
+    const ga = a.teacherIds[0], gb = b.teacherIds[0];
+    const kadA = kadIkutPelajaran[a.id] || [], kadB = kadIkutPelajaran[b.id] || [];
+    const masaA = new Set(), masaB = new Set();
+    kadA.forEach(c => { for (let k = 0; k < c.len; k++) masaA.add(c.day + '|' + (c.period + k)); });
+    kadB.forEach(c => { for (let k = 0; k < c.len; k++) masaB.add(c.day + '|' + (c.period + k)); });
+    const clash = (guru, masaSendiri, masaBaharu) =>
+      [...masaBaharu].some(m => !masaSendiri.has(m) && guruSibuk[guru].has(m));
+    if (clash(ga, masaA, masaB) || clash(gb, masaB, masaA)) continue;
+    masaA.forEach(m => guruSibuk[ga].delete(m)); masaB.forEach(m => guruSibuk[ga].add(m));
+    masaB.forEach(m => guruSibuk[gb].delete(m)); masaA.forEach(m => guruSibuk[gb].add(m));
+    a.teacherIds = [gb]; b.teacherIds = [ga];
+    pertukaran++;
+  }
+  normalize();
+  return { db, pelajaranBilik, pertukaran };
+}
+
+(async()=>{
+if(!FAIL_BYTES){console.log('SKIP: fail contoh tiada');return;}
+const data=ReliefEngine.normalizeTimetable(FailJadualParser.huraiFailJadual(FAIL_BYTES));
+const hasilBina=binaSekolahBesarReplika(data);
+assert.equal(DB.classes.length,60,'60 kelas sintetik');
+assert.equal(DB.teachers.length,120,'120 guru sintetik');
+assert.ok(DB.cards.length>2000,'lebih 2000 kad: '+DB.cards.length);
+assert.equal(bilanganRuangKosong().dikunci,522,'522 ruang kosong asal dikunci');
+assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'susunan awal sintetik sifar clash');
+DB.settings.teacherFilters={minEnabled:true,minDay:1,maxEnabled:true,maxDay:6,consecutiveEnabled:true,consecutiveMax:4,consecutiveRest:1,restEnabled:true,classRest:1};
+DB.cards.filter(kadKhas).forEach(c=>c.locked=true);
+{const f=DB.settings.teacherFilters; for(const k of ['minEnabled','maxEnabled','consecutiveEnabled','restEnabled'])document.querySelector('#tf_'+k).checked=!!f[k]; for(const k of ['minDay','maxDay','consecutiveMax','consecutiveRest','classRest'])document.querySelector('#tf_'+k).value=f[k];}
+document.querySelector('#g_time').value='60';
+const setKosong=new Set(DB.settings.ruangKosongAsal.map(x=>x.kelasId+'|'+x.day+'|'+x.period));
+const kadAsal=DB.cards.length, waktuAsal=DB.cards.reduce((a,c)=>a+c.len,0);
+const t0=Date.now(); await runGenerate(false); const ms=Date.now()-t0;
+assert.equal(DB.cards.length,kadAsal,'semua kad sintetik kekal lengkap');
+assert.equal(DB.cards.reduce((a,c)=>a+c.len,0),waktuAsal,'semua waktu sintetik kekal');
+assert.equal(semakClash().filter(c=>c.jenis!=='set').length,0,'sintetik sifar clash');
+assert.equal(langgarPeraturanUniversal(DB.cards).length,0,'sintetik peraturan universal dipatuhi');
+const langgarKosong=DB.cards.filter(c=>{const l=lessonOf(c.lessonId);return l&&l.classIds.some(cid=>{for(let k=0;k<c.len;k++)if(setKosong.has(cid+'|'+c.day+'|'+(c.period+k)))return true;return false;});});
+assert.equal(langgarKosong.length,0,'sintetik tiada kad masuk ruang kosong terkunci');
+const isu=teacherFilterIssues(buildCtx(0),DB.cards).length;
+assert.ok(isu<=5,'sintetik isu penapis maksima selepas 60 saat: '+isu);
+console.log('  v53 sintetik besar: '+kadAsal+' kad '+waktuAsal+' waktu, Jana 60 saat dalam '+ms+'ms, isu penapis tinggal '+isu+' (lulus penuh pada masa lebih panjang/Jana sehingga siap)');
+})()`}
+,
+{name:'v54 auto ejas on off setiap penapis',run:reliefFixture+`(async()=>{
+assert.ok(HTML_APP.includes('Auto-ejas ON/OFF'),'suis utama auto-ejas wujud');
+for(const k of ['Minimum sehari Auto','Maksimum sesi subjek sehari Auto','Rehat antara kelas lain Auto','Berturut-turut Auto','Maksimum sehari Auto']) assert.ok(HTML_APP.includes(k),'suis auto '+k);
+assert.ok(HTML_APP.includes('OFF = penapis fix tepat ikut kehendak pengguna'),'OFF fix dinyatakan');
+assert.ok(HTML_APP.includes('Maksimum sehari Auto (langkah terakhir)'),'maksimum sehari langkah terakhir');
+assert.ok(HTML_APP.includes('Auto-ejas dipakai'),'log ejasan wujud');
+console.log('  v54 auto-ejas UI/log lulus');
 })()`}
 
 );

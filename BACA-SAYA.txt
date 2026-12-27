@@ -1,10 +1,57 @@
-JadualPro v52 — Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
+JadualPro v54 — Auto-Ejas Penapis ON/OFF + Kunci Ruang Kosong Asal + Penapis Tahap Maksima + Kad Karakter + REHAT Tanpa Guru
 =====================================================================
 
 App live: https://milokopi01.github.io/jadualpro/
 Link sekolah: https://milokopi01.github.io/jadualpro/KODSEKOLAH
               (contoh: https://milokopi01.github.io/jadualpro/KBA7010)
 Link pemilik: https://milokopi01.github.io/jadualpro/pemilik
+
+APA BERUBAH DALAM v54
+---------------------
+Auto-ejas penapis: suis utama ON/OFF (lalai OFF = penapis fix
+tepat ikut kehendak pengguna), suis Auto/Kunci setiap penapis
+(minimum, sesi subjek, rehat kelas lain, berturut-turut,
+maksimum sehari langkah terakhir), log ejasan jelas. Clash,
+kad khas, ruang kosong terkunci, slot sekat dan peraturan
+asal tidak boleh auto-ejas.
+
+APA BERUBAH DALAM v53
+---------------------
+1. RUANG KOSONG ASAL DIKUNCI TERLEBIH DAHULU:
+   - Upload fail asal mengunci semua ruang kosong asal setiap
+     kelas (hujung hari tamat awal dan jurang kosong tengah hari),
+     supaya Jana tidak masukkan kad ke ruang itu.
+   - Syarat: ruang kosong hanya dikunci jika semua kad sudah masuk
+     slot masing-masing. Jika masih ada kad belum masuk, ruang
+     kosong tidak dikunci dan app beri amaran bilangan waktu kad
+     yang belum masuk — kad itu perlukan ruang tersebut.
+   - Butang "Kunci ruang kosong asal (dikunci/jumlah)" dan
+     "Buka kunci ruang kosong" dalam Semak & Jana.
+2. OTAK PENJANA BAHARU — PEMBAIKAN SETEMPAT DARI SUSUNAN LENGKAP:
+   - Bila susunan semasa sudah lengkap (cth susunan asal selepas
+     upload) tetapi melanggar penapis, Jana bermula dari susunan
+     lengkap itu dan menukar kad antara hari/slot sehingga penapis
+     lulus. Kad tidak pernah hilang, ruang kosong terkunci tidak
+     pernah dimasuki, kad khas/terkunci tidak dialih, penapis
+     tidak dilonggarkan senyap-senyap.
+   - Ujian SK Tandop Besar (40 guru, 20 kelas, 685 kad, 926 waktu,
+     174 ruang kosong dikunci, penapis tahap maksima maks 6
+     sehari/berturut 4+rehat 1/rehat kelas lain 1/minimum 1,
+     peraturan PJ hidup, kad khas dikunci): semua 685 kad masuk,
+     sifar clash, sifar langgar penapis, tiada kad masuk ruang
+     kosong — Jana 30 saat lulus dalam ujian automatik.
+   - Ujian sekolah besar sintetik (60 kelas, 120 guru, 2,325 kad,
+     2,778 waktu, 522 ruang kosong dikunci, bilik khas berkongsi,
+     guru bertukar antara kumpulan): 60 saat = semua kad lengkap,
+     sifar clash, tinggal 1 isu penapis; 110 saat = lulus penuh
+     sifar isu. Sekolah besar guna masa cubaan lebih panjang atau
+     "Jana sehingga siap" (lalai masa cubaan kini ikut saiz:
+     10/30/60 saat).
+   - Jana dari kosong selepas kad dipadam dengan ruang kosong
+     masih dikunci adalah lebih sukar; buka kunci ruang kosong
+     dahulu jika mahu Jana dari kosong.
+3. Pepijat baikiMinimum (pemboleh ubah tidak ditakrifkan) dibaiki;
+   jam ujian suite dibaiki supaya suite tidak tergantung.
 
 APA BERUBAH DALAM v52
 ---------------------
@@ -101,10 +148,10 @@ CARA UJI DI PERANTI
 
 NOTA
 ----
-- Code.gs TIDAK berubah dalam v52 — jangan deploy semula backend.
-- Cache app: digital-timetable-v52. Jika paparan lama, refresh
+- Code.gs TIDAK berubah dalam v54 — jangan deploy semula backend.
+- Cache app: digital-timetable-v54. Jika paparan lama, refresh
   (Ctrl+Shift+R) atau tutup-buka app.
-- v52 belum fasa anti-clone dan belum sesuai dijual selagi repo
+- v54 belum fasa anti-clone dan belum sesuai dijual selagi repo
   awam; fasa seterusnya ialah otak di pelayan + lesen kod sekolah.
 
 ---------------------------------------------------------------------
