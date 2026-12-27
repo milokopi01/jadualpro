@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=58"></script>
-<script src="fail-jadual-parser.js?v=58"></script>
+<script src="relief-engine.js?v=59"></script>
+<script src="fail-jadual-parser.js?v=59"></script>
 
 <script>
 'use strict';
@@ -1797,7 +1797,9 @@ function editLesson(id, preset) {
   const l = byId(DB.lessons, id) || { classIds: [viewState.lf && byId(DB.classes, viewState.lf) ? viewState.lf : DB.classes[0].id], subjectId: DB.subjects[0].id, teacherIds: viewState.lf && byId(DB.teachers, viewState.lf) ? [viewState.lf] : (DB.teachers[0] ? [DB.teachers[0].id] : []), roomId: '', perWeek: 2, len: 1, minBlok: 1, maxBlok: 1, single: false, ...(preset || {}) };
   modalForm(id ? 'Ubah pelajaran' : 'Pelajaran baharu', `<div class="grid2">
     <div><label>Kelas</label><select id="f_class" multiple size="5">${opts(DB.classes, l.classIds)}</select><small class="muted">Ctrl/⌘ untuk pilih lebih dari satu (kelas bergabung)</small> <button type="button" class="btn sm" onclick="[...document.querySelectorAll('#f_class option')].forEach(o=>o.selected=true)">Pilih semua kelas</button></div>
-    <div><label>Guru</label><select id="f_teach" multiple size="5">${opts(DB.teachers, l.teacherIds)}</select><small class="muted">Boleh pilih lebih dari satu (guru bersama)</small> <button type="button" class="btn sm" onclick="[...document.querySelectorAll('#f_teach option')].forEach(o=>o.selected=false)">Tanpa guru</button></div>
+    <div><label>Guru — tick seorang atau beberapa orang</label><input id="f_teach_cari" placeholder="Cari nama guru…" oninput="document.querySelectorAll('.tick-guru').forEach(x=>x.style.display=x.textContent.toUpperCase().includes(this.value.toUpperCase())?'block':'none')">
+    <div style="max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px">${DB.teachers.map(t=>`<label class="tick-guru" style="display:block;padding:10px;font-size:16px;cursor:pointer"><input type="checkbox" class="f_teach_tick" value="${t.id}" ${l.teacherIds.includes(t.id)?'checked':''} style="width:22px;height:22px;vertical-align:middle"> ${esc(t.name)}</label>`).join('')}</div>
+    <small class="muted">Tick beberapa nama jika subjek diajar bersama. Tiada tick = tanpa guru.</small></div>
     <div><label>Subjek</label><select id="f_subj">${opts(DB.subjects, l.subjectId)}</select></div>
     <div><label>Kumpulan</label><input id="f_grp" value="${esc(l.group || '')}" placeholder="Kosong = seluruh kelas"><small class="muted">Cth: PAI / PM — kumpulan berbeza boleh belajar serentak</small></div>
     <div><label>Bilik (pilihan)</label><select id="f_room">${opts(DB.rooms, l.roomId, x => x.name, '— Bilik darjah —')}</select></div>
@@ -1810,7 +1812,7 @@ function editLesson(id, preset) {
     if (!classIds.length) { toast('Pilih kelas.'); return false; }
     const mn = Math.min(4, Math.max(1, parseInt($('#f_minBlok').value) || 1));
     const mx = Math.min(4, Math.max(mn, parseInt($('#f_maxBlok').value) || mn));
-    const o = { classIds, teacherIds: [...$('#f_teach').selectedOptions].map(x => x.value), subjectId: $('#f_subj').value, roomId: $('#f_room').value, group: normGroup($('#f_grp').value), perWeek: Math.max(1, parseInt($('#f_pw').value) || 1), len: mn, minBlok: mn, maxBlok: mx, single: !!($('#f_single') && $('#f_single').checked) };
+    const o = { classIds, teacherIds: [...document.querySelectorAll('.f_teach_tick:checked')].map(x => x.value), subjectId: $('#f_subj').value, roomId: $('#f_room').value, group: normGroup($('#f_grp').value), perWeek: Math.max(1, parseInt($('#f_pw').value) || 1), len: mn, minBlok: mn, maxBlok: mx, single: !!($('#f_single') && $('#f_single').checked) };
     if (o.maxBlok > DB.settings.periods) { toast('Max blok melebihi bilangan waktu sehari.'); return false; }
     if (o.perWeek < o.minBlok) { toast('Jumlah waktu seminggu (' + o.perWeek + ') kurang dari Min blok (' + o.minBlok + ') — blok minima tidak dapat dipenuhi.'); return false; }
     if (id) { Object.assign(l, o); DB.cards = DB.cards.filter(c => c.lessonId !== id); }
