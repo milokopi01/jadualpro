@@ -1,4 +1,4 @@
-const CACHE = 'digital-timetable-v91';
+const CACHE = 'digital-timetable-v92';
 const ASSETS = ['./', './index.html', './manifest.json', './relief-engine.js?v=87', './fail-jadual-parser.js?v=87'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
