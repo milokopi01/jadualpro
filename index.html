@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=95"></script>
+<script src="relief-engine.js?v=102"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7325,7 +7325,9 @@ function reliefSumberHTML(data) {
     : 'Belum ada fail jadual dalam peranti ini. Upload fail jadual sekolah anda — guru, kelas, bilik khas, hari, waktu dan masa loceng dibaca terus dari fail, dan susunan jadual utama app dipulihkan tepat seperti asal fail itu. Jika susunan sudah berterabur selepas Jana, upload semula fail asal untuk pulihkan.';
   const amaran = failJ && failJ.amaran && failJ.amaran.length
     ? `<div class="rel-status amaran">⚠️ ${failJ.amaran.map(a => esc(a)).join('<br>⚠️ ')}</div>` : '';
-  return `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
+  const rf={maksSehari:2,maksBerturut:2,subjekSama:true,rehatSebelum:true,...(DB.settings.reliefFilters||{})};
+  const panelFilter=`<div class="card"><h3>🎛️ Penapis Jana Relief</h3><p class="muted">Penapis ini dipakai semasa Susun Automatik relief.</p><div class="row" style="flex-wrap:wrap;gap:14px"><label>Maksimum relief sehari <input type="number" min="1" max="6" value="${rf.maksSehari}" style="width:64px" onchange="reliefFilterUbah('maksSehari',this.value)"></label><label>Maksimum berturut-turut <input type="number" min="1" max="6" value="${rf.maksBerturut}" style="width:64px" onchange="reliefFilterUbah('maksBerturut',this.value)"></label><label><input type="checkbox" ${rf.subjekSama?'checked':''} onchange="reliefFilterUbah('subjekSama',this.checked)"> Utamakan guru subjek sama</label><label><input type="checkbox" ${rf.rehatSebelum?'checked':''} onchange="reliefFilterUbah('rehatSebelum',this.checked)"> Utamakan rehat sebelum relief</label></div></div>`;
+  return panelFilter + `<div class="card"><h3>📂 Sumber data relief &amp; jadual</h3>
     <p class="muted">Pilih sumber yang hendak digunakan. Data dua sumber <b>tidak dicampur</b> — status tidak hadir, draf, freeze dan rekod setiap sumber disimpan berasingan.</p>
     <div class="rel-sumber">
       <button class="btn ${sumber === 'semasa' ? 'aktif' : ''}" onclick="reliefTukarSumber('semasa')">▦ Jadual semasa app ini<br><small>${esc(DB.settings.namaSekolah || DB.settings.school || 'Sekolah semasa')} · ${DB.teachers.length} guru · ${DB.classes.length} kelas · ${DB.rooms.length} bilik</small></button>
@@ -7521,7 +7523,7 @@ function reliefCtx(dateStr) {
     dibekukan: (st.freeze || []).map(f => f.guru),
     emergency: $('#relEmergency')?.checked || false,
     weekly: ReliefEngine.weeklyCounts(st.rekod || [], dateStr, week ? week.startDay : 1),
-    history: ReliefEngine.historyCounts(st.rekod || [], dateStr) };
+    history: ReliefEngine.historyCounts(st.rekod || [], dateStr), reliefFilters:{maksSehari:2,maksBerturut:2,subjekSama:true,rehatSebelum:true,...(DB.settings.reliefFilters||{})} };
 }
 
 function tarikhTempatan(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -7571,6 +7573,7 @@ function reliefAjarSendiri(short, w, on) {
   if (!on) st.ajarSendiri = st.ajarSendiri.filter(x => x !== w);
   reliefState().draft = null; save(); render();
 }
+function reliefFilterUbah(k,v){DB.settings.reliefFilters={maksSehari:2,maksBerturut:2,subjekSama:true,rehatSebelum:true,...(DB.settings.reliefFilters||{})};DB.settings.reliefFilters[k]=(k==='maksSehari'||k==='maksBerturut')?Math.max(1,Math.min(6,parseInt(v)||2)):!!v;save();toast('Penapis Jana Relief disimpan.');}
 function reliefAuto() {
   const dateStr = $('#relDate').value; if (!dateStr) return toast('Pilih tarikh dahulu.');
   const ctx = reliefCtx(dateStr);

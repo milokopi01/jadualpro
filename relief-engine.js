@@ -96,11 +96,11 @@ function candidates(ctx,row,rows,ignore=-1){
  // Never stack a relief onto an already packed stretch: the run of consecutive busy
  // periods (own lessons + reliefs) including this slot must stay within the limit.
  // Limit 2: after 2 back-to-back periods the teacher must rest before any relief.
- const maxRun=ctx.maxConsecutive||2;
+ const maxRun=(ctx.reliefFilters&&ctx.reliefFilters.maksBerturut)||ctx.maxConsecutive||2;
  const busy=(g,w)=>P.teach.has(g+'|'+w)||assigned.some(r=>r.waktu===w&&r.pengganti===g);
  const runOk=g=>{let n=1;for(let w=row.waktu-1;busy(g,w);w--)n++;for(let w=row.waktu+1;busy(g,w);w++)n++;return n<=maxRun;};
  // AUTO only: a teacher with no own class today takes at most 2 reliefs (manual has no cap).
- const capOk=g=>!(loads[g]===0&&(counts[g]||0)>=(ctx.maxIdleRelief||2));
+ const rf=ctx.reliefFilters||{}; const capOk=g=>!((counts[g]||0)>=(rf.maksSehari||ctx.maxIdleRelief||2));
  const qualified=base.filter(g=>capOk(g)&&available(g,row.waktu)&&runOk(g)&&!(ctx.clash&&ctx.clash(g,row,rows,ignore))&&(loads[g]===0||available(g,row.waktu-1)||available(g,row.waktu+1)));
  const rank=g=>available(g,row.waktu-1)&&available(g,row.waktu+1)?0:available(g,row.waktu+1)?1:2;
  // Fair share by total burden today: own lessons + reliefs already given. A light-timetable
@@ -118,7 +118,7 @@ function candidates(ctx,row,rows,ignore=-1){
  const twin=g=>busy(g,row.waktu-1)||busy(g,row.waktu+1)?1:0;
  // Soft rule: avoid a 3rd relief in one day; only when nobody else fits.
  const over=g=>(counts[g]||0)>=(ctx.softDailyRelief||2)?1:0;
- const sort=list=>list.sort((a,b)=>over(a)-over(b)||twin(a)-twin(b)||idle(a)-idle(b)||burden(a)-burden(b)||loads[a]-loads[b]||rank(a)-rank(b)||(weekly[a]||0)-(weekly[b]||0)||a.localeCompare(b));
+ const subjekSama=g=>{const rf2=ctx.reliefFilters||{};return rf2.subjekSama&&data.kelas.some(k=>k.guru===g&&k.subjek===row.subjek)?0:1;}; const sort=list=>list.sort((a,b)=>subjekSama(a)-subjekSama(b)||over(a)-over(b)||((ctx.reliefFilters&&ctx.reliefFilters.rehatSebelum===false)?0:twin(a)-twin(b))||idle(a)-idle(b)||burden(a)-burden(b)||loads[a]-loads[b]||rank(a)-rank(b)||(weekly[a]||0)-(weekly[b]||0)||a.localeCompare(b));
  // A dibekukan teacher is never a normal candidate. Emergency still obeys every hard filter.
  const normal=qualified.filter(g=>!dibekukan.includes(g));
  if(normal.length) return sort(normal);
