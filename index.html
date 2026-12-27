@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=125"></script>
+<script src="relief-engine.js?v=126"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7775,7 +7775,7 @@ function reliefDetailKad(guru,w){
   const rel=(reliefState().draft&&reliefState().draft.tarikh===dateStr?reliefState().draft.rows:[]).filter(b=>b.waktu===w&&(b.pengganti===guru||b.guruAsal===guru));
   const baris=kad.map(k=>`<tr><td><b>${esc(k.kelas)}</b></td><td>${esc(k.subjek)}</td><td>${esc(reliefMasaWaktu(w,k.kelas)||'Masa belum disahkan dalam set loceng')}</td><td>${esc(k.bilik||'—')}</td></tr>`).join('');
   const barisRel=rel.map(b=>`<p><b>RELIEF</b> · ${esc(b.kelas)} · ${esc(b.subjek)} · ${esc(reliefMasaWaktu(b.waktu,b.kelas))}<br>Guru asal: ${esc(namaGuru(b.guruAsal))}<br>Pengganti: ${esc(namaGuru(b.pengganti)||'Belum ada')}</p>`).join('');
-  openModal(`<h3>Detail Kad</h3><p><b>${esc(namaGuru(guru))}</b> (${esc(guru)})<br>${esc(reliefLabelTarikh(dateStr).penuh)} · Waktu ${w}</p>${baris?`<table style="width:100%"><tr><th>Kelas</th><th>Subjek</th><th>Masa mula – tamat</th><th>Bilik</th></tr>${baris}</table>`:''}${barisRel}<p class="muted">Masa diambil dari set loceng kelas dalam data jadual semasa/fail jadual, bukan anggaran.</p><div class="actions"><button class="btn pri" onclick="closeModal()">Tutup</button></div>`);
+  openModal(`<div style="min-width:min(520px,86vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line,#334155);padding-bottom:10px;margin-bottom:12px"><h3 style="margin:0">Detail Kad</h3><span class="pill">Waktu ${w}</span></div><div style="background:rgba(56,189,248,.12);border-left:4px solid #38bdf8;border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:12px"><b style="font-size:17px">${esc(namaGuru(guru))}</b> <span class="muted">(${esc(guru)})</span><br><span class="muted">${esc(reliefLabelTarikh(dateStr).penuh)}</span></div>${baris?`<table style="width:100%;border-collapse:collapse;text-align:left"><tr><th style="padding:8px">Kelas</th><th style="padding:8px">Subjek</th><th style="padding:8px">Masa mula – tamat</th><th style="padding:8px">Bilik</th></tr>${baris.replaceAll('<td>','<td style="padding:8px;border-top:1px solid var(--line,#334155)">')}</table>`:''}${barisRel}<p class="muted" style="font-size:12px;margin-top:12px">Masa diambil dari set loceng kelas dalam data jadual semasa/fail jadual, bukan anggaran.</p><div class="actions"><button class="btn pri" onclick="closeModal()">Tutup</button></div></div>`);
 }
 function reliefGridHTML(ctx) {
   const data = ctx.data, day = ctx.day, status = ctx.status, absent = ctx.absent;
