@@ -18,7 +18,7 @@
   --suggestion:#c7f3ce;--suggestion-text:#163d20;--overview-bg:#d1d1d5;--overview-cell:#fff;--overview-line:#747478;--overview-text:#141419;
   --radius:14px;--shadow:0 10px 30px rgba(0,0,0,.35);
 }
-*{box-sizing:border-box}.btn,button{white-space:normal!important;overflow-wrap:break-word;max-width:100%;height:auto}@media(max-width:700px){.btn,button{min-width:0!important;flex:0 1 auto!important;text-align:left}.row{flex-wrap:wrap!important;min-width:0}}
+*{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-size:15px}
 h1,h2,h3{font-family:Sora,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -29,7 +29,7 @@ aside{background:linear-gradient(180deg,#0e1730,#0b1220);border-right:1px solid 
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px}
 .logo i{border-radius:4px}.logo i:nth-child(1){background:var(--amber)}.logo i:nth-child(2){background:var(--cyan)}.logo i:nth-child(3){background:var(--green)}.logo i:nth-child(4){background:var(--pink)}
 .brand b{font-family:Sora;font-size:17px;line-height:1.1}.brand small{color:var(--muted);font-size:11px;display:block}
-body.mod-login .app{display:block!important} body.mod-login #menuBtn,body.mod-login .menu-btn{display:none!important} .kad-login{width:min(1040px,100%);box-sizing:border-box} @media(max-width:760px){.kad-login{grid-template-columns:1fr!important;gap:28px!important;padding:32px 24px!important;border-radius:24px!important}.kad-login h1{font-size:36px!important;margin:24px 0 12px!important}.kad-login section{min-width:0}.kad-login input,.kad-login button{max-width:100%} body{overflow-x:hidden} main{max-width:100vw;overflow-x:hidden} .card{max-width:100%;box-sizing:border-box} table{display:block;max-width:100%;overflow-x:auto} .row{flex-wrap:wrap} button,input,select,textarea{max-width:100%}} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
+body.mod-login .app{display:block!important} .btn,button{white-space:normal;max-width:100%} @media(max-width:700px){.btn,button{min-width:0;flex-shrink:1}.row{flex-wrap:wrap}} body.mod-login #menuBtn,body.mod-login .menu-btn{display:none!important} .kad-login{width:min(1040px,100%);box-sizing:border-box} @media(max-width:760px){.kad-login{grid-template-columns:1fr!important;gap:28px!important;padding:32px 24px!important;border-radius:24px!important}.kad-login h1{font-size:36px!important;margin:24px 0 12px!important}.kad-login section{min-width:0}.kad-login input,.kad-login button{max-width:100%} body{overflow-x:hidden} main{max-width:100vw;overflow-x:hidden} .card{max-width:100%;box-sizing:border-box} table{display:block;max-width:100%;overflow-x:auto} .row{flex-wrap:wrap} button,input,select,textarea{max-width:100%}} body.mod-login #side{display:none!important} body.mod-login main{margin:0!important;width:100%!important;max-width:none!important} .nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);display:flex;gap:10px;align-items:center;font-weight:600}
 .nav:hover{background:var(--panel2);color:var(--text)}
 .nav.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--amber)}
 .nav .n{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:var(--line)}
@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=89"></script>
-<script src="fail-jadual-parser.js?v=89"></script>
+<script src="relief-engine.js?v=91"></script>
+<script src="fail-jadual-parser.js?v=91"></script>
 
 <script>
 'use strict';
@@ -1017,7 +1017,7 @@ function go(v) {
   if (v !== 'gate' && v !== 'auth' && !DB.settings.kodSekolah) v = 'gate';
   if (v === 'subjects') v = 'lessons'; // v31 — Subjek digabung ke dalam Pelajaran.
   current = v;
-  document.body.classList.toggle('mod-login', v==='auth'); document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.body.classList.toggle('mod-login', v==='auth'); const navAwan=document.querySelector('[data-v="sheet"]'); if(navAwan) navAwan.style.display=(typeof modMasterSekolah==='function'&&modMasterSekolah())||(getSession()&&getSession().peranan==='master')?'':'none'; if(v==='sheet'&&navAwan&&navAwan.style.display==='none') v='view'; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#side').classList.remove('open');
   render(); window.scrollTo(0, 0);
 }
@@ -6434,7 +6434,7 @@ async function daftarPengguna() {
     go('gate');
   } catch (e) { if (logEl) logEl.textContent = '✖ ' + e.message; }
 }
-async function logMasukGoogleCredential(resp){ const el=document.querySelector("#a_log"); try{ if(el) el.textContent="⏳ Mengesahkan akaun Google ..."; const kod=laluanLink.jenis==="sekolah"?laluanLink.kod:""; const j=await authPost({action:"logMasukGoogle",credential:resp.credential,kod}); selepasAuth(j); toast("Selamat datang, "+j.nama+"."); go("gate"); }catch(e){ if(el) el.textContent="✖ "+e.message; } }
+async function logMasukGoogleCredential(resp){ const el=document.querySelector("#a_log"); try{ if(el) el.textContent="⏳ Mengesahkan akaun Google ..."; const kod=laluanLink.jenis==="sekolah"?laluanLink.kod:""; const j=await authPost({action:"logMasukGoogle",credential:resp.credential,kod}); selepasAuth(j); toast("Selamat datang, "+j.nama+"."); if(kod){DB.settings.kodSekolah=kod; save(); await syncSheet(true); go("view");}else go("gate"); }catch(e){ if(el) el.textContent="✖ "+e.message; } }
 function logMasukGoogle(){ const el=document.querySelector("#a_log"); if(el) el.textContent="Tekan butang Google di atas dan pilih akaun anda."; }
 async function logMasuk() {
   const emel = $('#a_emel').value.trim(), pass = $('#a_pass').value, kod = normKod($('#a_kod').value);
@@ -6926,7 +6926,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v89',
+    'Versi cache: digital-timetable-v91',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
@@ -8727,7 +8727,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // kerana bendera sudah diset dalam memori sebelum go() di bawah.
   if (paksaDikesanMula) save();
   if (laluanLink.jenis === 'pemilik' || laluanLink.jenis === 'tidak-sah') go(getSession() && laluanLink.jenis !== 'pemilik' ? 'gate' : 'auth');
-  else if (laluanLink.jenis === 'sekolah' && normKod(DB.settings.kodSekolah) !== laluanLink.kod) go(getSession() ? 'gate' : 'auth');
+  else if (laluanLink.jenis === 'sekolah' && getSession()) { DB.settings.kodSekolah=laluanLink.kod; save(); go('view'); syncSheet(true); } else if (laluanLink.jenis === 'sekolah') go('auth');
   else go(DB.cards.length ? 'view' : 'home');
   if (getSession() && DB.settings.autoSync && navigator.onLine) syncSheet(false);
 })();
