@@ -537,8 +537,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=83"></script>
-<script src="fail-jadual-parser.js?v=83"></script>
+<script src="relief-engine.js?v=84"></script>
+<script src="fail-jadual-parser.js?v=84"></script>
 
 <script>
 'use strict';
@@ -1034,26 +1034,31 @@ const VIEWS = {
   // v18 — Daftar / log masuk. Akaun disimpan dalam simpanan awan (tab _PENGGUNA).
   auth() {
     const kod = laluanLink.jenis === 'sekolah' ? esc(laluanLink.kod) : '';
-    return `<div style="min-height:78vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#202124;border-radius:24px;padding:24px">
-      <div style="width:min(920px,100%);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center">
-        <div><div style="font-size:34px;font-weight:500;letter-spacing:-.5px"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
-        <h1 style="font-size:44px;line-height:1.15;margin:28px 0 16px;font-weight:400">Log masuk</h1>
-        <p style="font-size:18px;color:#444746">Gunakan Akaun Google anda</p>
-        ${kod?`<p style="margin-top:24px;font-size:16px">Sekolah: <b>${kod}</b></p>`:''}
-        </div>
-        <div>
-          <button class="btn pri" style="width:100%;min-height:64px;font-size:18px;border-radius:999px" onclick="logMasukGoogle()">Log masuk dengan Google</button>
-          <p class="muted" style="color:#5f6368;margin-top:18px">Pengguna biasa hanya login akaun Google. Tiada password app, tiada daftar akaun baharu pada link sekolah. 10 pengguna pertama aktif, pengguna ke-11 menunggu pengesahan Master Admin sekolah.</p>
-          <p class="muted" id="a_log" style="color:#b3261e"></p>
-          <hr style="border:0;border-top:1px solid #dadce0;margin:28px 0">
-          <label style="color:#202124">Master Admin Sekolah / Pemilik</label>
-          <div class="row" style="margin-top:8px"><input id="m_pass" type="password" placeholder="Password Master Admin" autocomplete="off" style="background:#fff;color:#202124;border:1px solid #747775">
-          <button class="btn" onclick="logMasukMaster()">Masuk Master</button></div>
-          <p class="muted" id="m_log"></p>
-        </div>
+    return `<style>body.mod-login{background:#f0f4f9!important}body.mod-login main{padding:0!important;background:#f0f4f9!important}</style>
+    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f4f9;color:#1f1f1f;padding:32px 20px;font-family:Arial,sans-serif">
+      <div style="width:min(1040px,100%);background:#fff;border-radius:28px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:64px;box-shadow:0 1px 2px rgba(60,64,67,.15)">
+        <section>
+          <div style="font-size:32px;font-weight:500;letter-spacing:-1px"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
+          <h1 style="font-size:44px;font-weight:400;margin:36px 0 18px">Log masuk</h1>
+          <p style="font-size:18px;color:#444746;margin:0">Gunakan Akaun Google anda</p>
+          ${kod?`<div style="display:inline-block;margin-top:28px;padding:10px 16px;border:1px solid #dadce0;border-radius:999px;font-size:15px">Sekolah&nbsp; <b>${kod}</b></div>`:''}
+        </section>
+        <section style="align-self:center">
+          <button onclick="logMasukGoogle()" style="width:100%;min-height:56px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font-size:16px;font-weight:600;cursor:pointer">Log masuk dengan Google</button>
+          <p style="color:#444746;line-height:1.6;margin:22px 0 0">Pengguna biasa hanya login akaun Google. Tiada password app dan tiada daftar akaun baharu pada link sekolah.</p>
+          <p style="color:#444746;line-height:1.6">10 pengguna pertama aktif. Pengguna ke-11 menunggu pengesahan Master Admin sekolah.</p>
+          <p id="a_log" style="color:#b3261e"></p>
+          <div style="border-top:1px solid #e0e3e7;margin:30px 0"></div>
+          <label style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#444746">MASTER ADMIN SEKOLAH / PEMILIK</label>
+          <input id="m_pass" type="password" placeholder="Password Master Admin" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:10px;min-height:52px;padding:0 16px;border:1px solid #747775;border-radius:8px;background:#fff;color:#1f1f1f;font-size:16px">
+          <button onclick="logMasukMaster()" style="margin-top:14px;min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#0b57d0;color:#fff;font-weight:700;cursor:pointer">Masuk Master</button>
+          <p id="m_log" style="color:#b3261e"></p>
+        </section>
       </div>
+      <div style="width:min(1040px,100%);display:flex;justify-content:space-between;color:#444746;font-size:13px;margin-top:18px"><span>Bahasa Melayu</span><span>Bantuan&nbsp;&nbsp; Privasi&nbsp;&nbsp; Syarat</span></div>
     </div>`;
   },
+
 
   // v13 — Pintu kod sekolah. Satu simpanan awan dikongsi banyak sekolah;
   // kod sekolah ialah kunci yang menentukan sekolah mana dibuka.
@@ -6920,7 +6925,7 @@ function laporanDiagnostik(){
   Object.entries(slot).forEach(([key,senarai])=>{const unik=[...new Map(senarai.map(c=>[c.lessonId,c])).values()]; if(unik.length>1){const [cid,d,per]=key.split('|'); const kelas=byId(DB.classes,cid); bertindan.push((kelas?kelas.name:cid)+' hari '+(+d+1)+' waktu '+(+per+1)+': '+unik.map(c=>{const l=lessonOf(c.lessonId); const sub=l?byId(DB.subjects,l.subjectId):null; return sub?sub.short||sub.name:c.lessonId;}).join(' + '));}});
   const baris=[
     'LAPORAN DIAGNOSTIK JADUALPRO',
-    'Versi cache: digital-timetable-v83',
+    'Versi cache: digital-timetable-v84',
     'Sekolah: '+(DB.settings.school||'')+' '+(DB.settings.year||''),
     'Guru: '+DB.teachers.length+' | Kelas: '+DB.classes.length+' | Subjek: '+DB.subjects.length+' | Bilik: '+DB.rooms.length+' | Pelajaran: '+DB.lessons.length+' | Kad: '+DB.cards.length,
     'Penapis guru: minimum '+(f.minEnabled?f.minDay:'OFF')+' | maksimum '+(f.maxEnabled?f.maxDay:'OFF')+' | berturut '+(f.consecutiveEnabled?f.consecutiveMax+' rehat '+f.consecutiveRest:'OFF')+' | rehat kelas lain '+(f.restEnabled?f.classRest:'OFF'),
