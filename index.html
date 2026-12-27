@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=117"></script>
+<script src="relief-engine.js?v=118"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -3792,7 +3792,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
       const had = r.param || 2;
       if (hari.length) m = Math.max(0, hari.length - had) + Math.max(0, hari[hari.length - 1] - hari[0] + 1 - had);
     }
-    return m * 60;
+    return m * 120;
   }
   // Kos clash slot kelas hanya dihidupkan bila susunan awal memang
   // ada pertindihan slot kelas (Ignore manual / lengkap paksa);
