@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=102"></script>
+<script src="relief-engine.js?v=103"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4350,8 +4350,8 @@ function gridHTML(type, id, interactive) {
   const st = type === 'class' ? setUntukKelas(id) : null;
   const times = st ? st.times : S.times, breaks = st ? st.breaks : S.breaks, P = st ? st.periods : S.periods;
   // v26 — Waktu rehat (waktu itu sendiri jadi REHAT, bukan waktu mengajar).
-  const rehatSlots = st ? (st.rehatSlots || []) : (S.rehatSlots || []);
-  const at = {}, more = {}; const segmen=[]; cards.filter(c => !c.khasMasa).forEach(c=>{let mula=c.period; for(let q=c.period;q<c.period+c.len;q++){ if(q>c.period&&(breaks.includes(q-1)||rehatSlots.includes(q))){segmen.push({card:c,day:c.day,period:mula,len:q-mula}); mula=q;} } segmen.push({card:c,day:c.day,period:mula,len:c.period+c.len-mula});}); segmen.forEach(c=>{const k=c.day+'-'+c.period; if(!at[k])at[k]=c; else (more[k]=more[k]||[]).push(c);});
+  const rehatSlots = st ? (st.rehatSlots || []) : (S.rehatSlots || []); const breaksBersih=breaks.filter(p=>!rehatSlots.includes(p)&&!rehatSlots.includes(p+1));
+  const at = {}, more = {}; const segmen=[]; cards.filter(c => !c.khasMasa).forEach(c=>{let mula=c.period; for(let q=c.period;q<c.period+c.len;q++){ if(q>c.period&&(breaksBersih.includes(q-1)||rehatSlots.includes(q))){segmen.push({card:c,day:c.day,period:mula,len:q-mula}); mula=q;} } segmen.push({card:c,day:c.day,period:mula,len:c.period+c.len-mula});}); segmen.forEach(c=>{const k=c.day+'-'+c.period; if(!at[k])at[k]=c; else (more[k]=more[k]||[]).push(c);});
   const kadJurang = {}; cards.filter(c => c.khasMasa && c.jurang != null).forEach(c => { kadJurang[c.day + '-' + c.jurang] = c; });
   const namaJurang = p => { const c = Object.values(kadJurang).find(x => x.jurang === p); return c ? subj(lessonOf(c.lessonId).subjectId).short : 'REHAT'; };
   const selJurang = (di, p) => { const c = kadJurang[di + '-' + p];
@@ -4365,7 +4365,7 @@ function gridHTML(type, id, interactive) {
   times.forEach((tm, p) => {
     // v26 — Waktu rehat: lajur ini sendiri REHAT (masa waktu itu), bukan nombor waktu.
     if (rehatSlots.includes(p)) { h += `<th class="brk"><span>REHAT</span><small>${tm.s}–${tm.e}</small></th>`; return; }
-    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaks.includes(p)) h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`;
+    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaksBersih.includes(p)) h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`;
   });
   h += '</tr>';
   S.days.forEach((d, di) => {
@@ -4373,7 +4373,7 @@ function gridHTML(type, id, interactive) {
     let spanEnd = -1;
     for (let p = 0; p < P; p++) {
       const k = di + '-' + p;
-      if (covered[k] && p <= spanEnd) { if (breaks.includes(p) && p === spanEnd) h += selJurang(di, p); continue; }
+      if (covered[k] && p <= spanEnd) { if (breaksBersih.includes(p) && p === spanEnd) h += selJurang(di, p); continue; }
       // v26 — Waktu rehat: sel ini sendiri REHAT (tiada kad, tiada butang blok).
       if (rehatSlots.includes(p)) { h += `<td class="brk"><span>REHAT</span></td>`; continue; }
       const c = at[k];
@@ -4391,7 +4391,7 @@ function gridHTML(type, id, interactive) {
       });
       if (!c && obj && interactive) h += `<button class="slot-toggle admin-sahaja" type="button" data-slot-toggle aria-label="${off ? 'Buka blok' : 'Blok'} ${esc(d)}, waktu ${p + 1}" title="${off ? 'Buka blok' : 'Blok'}">${off ? '🔒 Kosong' : ''}</button>`;
       h += '</td>';
-      if (breaks.includes(p + (c ? c.len - 1 : 0))) h += selJurang(di, p + (c ? c.len - 1 : 0));
+      if (breaksBersih.includes(p + (c ? c.len - 1 : 0))) h += selJurang(di, p + (c ? c.len - 1 : 0));
     }
     h += '</tr>';
   });
