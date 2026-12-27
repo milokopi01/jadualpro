@@ -1367,7 +1367,7 @@ const VIEWS = {
       <div class="row"><input type="date" id="relDate" value="${dateStr}" onchange="reliefTukarTarikh(this.value)">
       <span class="pill">${esc(dayLabel)}</span>
       <label class="muted" style="display:flex;gap:6px;align-items:center">Minggu sekolah <select id="relMinggu" onchange="reliefMingguUbah(this.value)">${[['auto', 'Automatik ikut jadual'], ['sunday', 'Ahad–Khamis'], ['monday', 'Isnin–Jumaat']].map(([v, l]) => `<option value="${v}" ${(S.mingguSekolah || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="relEmergency" onchange="render()"> Benarkan guru freeze sebagai sandaran kecemasan</label></div>
+      <label class="admin-sahaja" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="relEmergency" onchange="render()"> Benarkan guru freeze sebagai sandaran kecemasan</label></div>
     </div>
     <div class="card"><h3>2 · Tanda guru yang tidak hadir</h3>
       <input class="cari" id="relCari" placeholder="🔎 Cari nama guru..." value="${esc(reliefCariQ)}">
