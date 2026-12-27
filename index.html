@@ -226,10 +226,10 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .tiket .kepala-rasmi .kr-alamat,.tiket .kepala-rasmi .kr-info,.tiket .kr-cop{display:none}
 .tiket-badan{padding:12px 14px 14px}
 .tiket .kepala{font-size:11px;letter-spacing:.2em;color:#1e6fd9;font-weight:700}
-.tiket-nama{margin:6px 0 8px;padding:8px 12px;border-left:4px solid #22d3ee;background:#eefbfd;border-radius:0 10px 10px 0;font-size:15px;font-weight:700;color:#0b1626;line-height:1.25;text-transform:uppercase}
+.tiket-nama{margin:6px 0 8px;padding:8px 10px;border-left:4px solid #22d3ee;background:#eefbfd;border-radius:0 10px 10px 0;font-size:12px;font-weight:800;letter-spacing:-.2px;color:#0b1626;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 .tiket table{font-size:13px;margin:6px 0;border-collapse:separate;border-spacing:0 3px;width:100%}
 .tiket th{background:#0b1626;color:#22d3ee;padding:5px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:left}
-.tiket td{padding:6px 8px;background:#f4f7fa;border:0}
+.tiket td{padding:6px 8px;background:#f4f7fa;border:0;vertical-align:middle}.tiket td:nth-child(1){width:22%;text-align:center}.tiket td:nth-child(2){width:20%;white-space:nowrap;font-weight:700}.tiket td:nth-child(3){width:18%;text-align:center;font-weight:700}.tiket td:nth-child(4){width:40%;font-size:12px;line-height:1.25}
 .tiket td:first-child{color:#0b1626;font-size:16px}
 .tiket .ttd{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px;color:#5f6f68;border-top:1px dashed #b7c3cf;padding-top:8px}
 .tiket-bil{display:inline-block;background:#f5b942;color:#0b1626;border-radius:20px;padding:0 9px;font-weight:700}
@@ -538,7 +538,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=121"></script>
+<script src="relief-engine.js?v=122"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7956,8 +7956,8 @@ const RELIEF_CETAK_CSS = 'body{font-family:sans-serif;color:#000;margin:16px}'
   + '.tiket{border-radius:16px;padding:0;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #13263d;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#0f2747}'
   + '.tiket .kepala-rasmi{border-radius:0;margin:0;padding:10px 14px;gap:10px}.tiket .kepala-rasmi img{width:40px;height:40px;padding:3px}.tiket .kepala-rasmi .kr-tajuk{font-size:9px}.tiket .kepala-rasmi .kr-sekolah{font-size:13px}.tiket .kepala-rasmi .kr-alamat,.tiket .kepala-rasmi .kr-info,.tiket .kr-cop{display:none}'
   + '.tiket-badan{padding:12px 14px 14px}.tiket .kepala{font-size:11px;letter-spacing:.2em;color:#1e6fd9;font-weight:700}'
-  + '.tiket-nama{margin:6px 0 8px;padding:8px 12px;border-left:4px solid #22d3ee;background:#eefbfd;font-size:15px;font-weight:700;color:#0b1626;text-transform:uppercase}'
-  + '.tiket table{font-size:13px;margin:6px 0;border-collapse:separate;border-spacing:0 3px;width:100%}.tiket th{background:#0b1626;color:#22d3ee;padding:5px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:left}.tiket td{padding:6px 8px;background:#f4f7fa;border:0}.tiket td:first-child{color:#0b1626;font-size:16px}.tiket .masa{display:block;font-size:11px;color:#5b7290}'
+  + '.tiket-nama{margin:6px 0 8px;padding:8px 10px;border-left:4px solid #22d3ee;background:#eefbfd;border-radius:0 10px 10px 0;font-size:12px;font-weight:800;letter-spacing:-.2px;color:#0b1626;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden}'
+  + '.tiket table{font-size:13px;margin:6px 0;border-collapse:separate;border-spacing:0 3px;width:100%}.tiket th{background:#0b1626;color:#22d3ee;padding:5px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:left}.tiket td{padding:6px 8px;background:#f4f7fa;border:0;vertical-align:middle}.tiket td:nth-child(1){width:22%;text-align:center}.tiket td:nth-child(2){width:20%;white-space:nowrap;font-weight:700}.tiket td:nth-child(3){width:18%;text-align:center;font-weight:700}.tiket td:nth-child(4){width:40%;font-size:12px;line-height:1.25}.tiket td:first-child{color:#0b1626;font-size:16px}.tiket .masa{display:block;font-size:11px;color:#5b7290}'
   + '.tiket .ttd{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:#5f6f68;border-top:1px dashed #b7c3cf;padding-top:8px}.tiket-bil{display:inline-block;background:#f5b942;color:#0b1626;border-radius:20px;padding:0 9px;font-weight:700}'
   + '@media print{@page{size:A4 landscape;margin:10mm}.tiket-grid{grid-template-columns:1fr 1fr 1fr;gap:10px}}';
 function reliefBukaCetak(judul, isiHtml) {
