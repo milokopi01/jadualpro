@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=144"></script>
+<script src="relief-engine.js?v=145"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -921,7 +921,7 @@ const paksaDikesanMula = normalize();
 // (sebelum contoh dibuka) kekal, dan contoh kembali asal bila app dibuka semula.
 let _undoStack=[],_redoStack=[],_undoFlag=false,_lastSnap='';
 function _snap(){try{return JSON.stringify(DB)}catch(e){return ''}}
-function save() { if (demoMode) return; const sn=_snap(); if(!_undoFlag&&_lastSnap&&sn!==_lastSnap){_undoStack.push(_lastSnap);if(_undoStack.length>50)_undoStack.shift();_redoStack=[];} _lastSnap=sn; try { localStorage.setItem(KEY, sn); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
+function save() { if (demoMode) return; DB.settings._localAt=Date.now(); const sn=_snap(); if(!_undoFlag&&_lastSnap&&sn!==_lastSnap){_undoStack.push(_lastSnap);if(_undoStack.length>50)_undoStack.shift();_redoStack=[];} _lastSnap=sn; try { localStorage.setItem(KEY, sn); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
 function undoDB(){if(!_undoStack.length)return toast('Tiada perubahan untuk undo.');_redoStack.push(_snap());_undoFlag=true;DB=JSON.parse(_undoStack.pop());normalize();save();_undoFlag=false;render();toast('Undo siap.');}
 function redoDB(){if(!_redoStack.length)return toast('Tiada perubahan untuk redo.');_undoStack.push(_snap());_undoFlag=true;DB=JSON.parse(_redoStack.pop());normalize();save();_undoFlag=false;render();toast('Redo siap.');}
 async function saveManual(){try{localStorage.setItem(KEY+'_lastsave',_snap())}catch(e){} await pushToSheet(true);toast('Save siap. Ini last save anda.');}
@@ -6260,7 +6260,7 @@ async function syncSheet(manual) {
     // v42 — Sesi Kekal: perubahan tempatan belum disegerak (cth selepas log
     // masuk semula) dihantar dahulu — jangan tulis ganti DB tempatan dengan
     // salinan Sheet yang lebih lama. Jika hantaran gagal, kekalkan DB tempatan.
-    if (adaPerubahanBelumSync(S.kodSekolah) && !(j.hasState&&j.state&&((j.state.settings||{})._syncAt||0)>((DB.settings||{})._syncAt||0))) {
+    if (adaPerubahanBelumSync(S.kodSekolah) && !(j.hasState&&j.state&&((j.state.settings||{})._syncAt||0)>Math.max((DB.settings||{})._syncAt||0,(DB.settings||{})._localAt||0))) {
       log('• Perubahan tempatan belum disegerak — menghantar ke simpanan awan dahulu ...');
       const okHantar = await pushToSheet(true);
       if (!okHantar) {
