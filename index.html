@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=138"></script>
+<script src="relief-engine.js?v=139"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1141,38 +1141,23 @@ const VIEWS = {
 
   sheet() {
     const S = DB.settings;
-    return head('Simpanan Awan / Excel Jadual', 'Masukkan data hasil eksport jadual. Jadual lengkap sekolah akan terbina secara automatik.') + demoBanner() +
-    `<div class="card hero"><h3>🏫 Sekolah semasa: ${esc(S.namaSekolah || S.school || '—')} (${esc(S.kodSekolah || '—')})</h3>
-      <p class="muted">Semua baca/tulis di halaman ini hanya untuk kod sekolah di atas. Sekolah lain dalam simpanan awan yang sama tidak terjejas. <button class="btn sm" onclick="tukarSekolah()">Tukar sekolah</button></p>
-      <h3>🔗 simpanan awan (satu untuk semua sekolah)</h3>
-      <p class="muted">Semua sekolah di Malaysia membaca dari satu simpanan awan yang sama.</p>
-      <div style="margin-top:10px"><label style="text-transform:none;font-size:14px;color:var(--text);display:flex;gap:8px;align-items:center"><input type="checkbox" id="g_auto" ${S.autoSync ? 'checked' : ''}> Segerak automatik setiap kali aplikasi dibuka (jika ada internet)</label></div>
-      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Tetapan lanjut</summary>
-        <label style="margin-top:10px">Nama tab subjek tambahan (satu setiap baris)</label>
-        <textarea id="g_extra" rows="3" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--text)" placeholder="cth: PENDIDIKAN JASMANI DAN K2942">${esc(S.extraTabs)}</textarea>
-        <p class="muted" style="font-size:12px">Biasanya tidak perlu. Gunakan jika nama tab subjek dipendekkan dalam eksport jadual dan jadual subjek itu tidak dimuatkan.</p>
-      </details>
-      <div class="row" style="margin-top:14px"><button class="btn pri big" id="g_btn" onclick="syncSheet(true)">⚡ Muat & bina jadual</button>
-      <button class="btn" onclick="shareLink()">📋 Salin pautan app untuk guru</button></div>
-      <div class="progress"><i id="g_bar"></i></div><div id="g_log" class="muted" style="margin-top:10px;font-size:13px"></div>
+    return head('Upload & Simpanan Sekolah', 'Upload fail jadual atau Excel sahaja. Data terus disimpan untuk sekolah ini — sesiapa buka link sekolah akan dapat maklumat yang sama.') + demoBanner() +
+    `<div class="card hero"><h3>🏫 ${esc(S.namaSekolah || S.school || '—')} (${esc(S.kodSekolah || '—')})</h3>
+      <p class="muted">Link sekolah: <b>milokopi01.github.io/jadualpro/${esc(S.kodSekolah||'')}</b></p>
+      <div class="row" style="margin-top:14px">
+        <label class="btn pri big" style="cursor:pointer">⬆ Upload Fail Jadual<input type="file" style="display:none" onchange="reliefUploadFail(this)"></label>
+        <label class="btn pri big" style="cursor:pointer">⬆ Upload Excel<input type="file" id="xlsxIn" accept=".xlsx,.xls" style="display:none"></label>
+        <button class="btn big" onclick="saveManual()">💾 Save Sekarang</button>
+        <button class="btn big" onclick="shareLink()">📋 Salin Link Sekolah</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Selepas upload, jadual asal dipulihkan dan disimpan automatik ke simpanan sekolah ini. Komputer dan telefon yang buka link sama akan nampak data sama.</p>
+      <div id="x_log" class="muted" style="margin-top:10px;font-size:13px"></div><div id="s_log" class="muted"></div>
     </div>
-    <div class="card"><h3>🗂 Urus data simpanan awan (sekolah ${esc(S.kodSekolah || '—')} sahaja)</h3><p class="muted">Kosongkan data sekolah ini, atau ganti dengan fail Excel baharu. Perlu kata laluan admin ATAU PIN sekolah.</p>
-      <div class="row"><div style="flex:1"><label>Kata laluan admin</label><input id="g_key" type="password" placeholder="101010" autocomplete="off" value="${esc(adminKey())}" onchange="try{localStorage.setItem('dt-admin-key',this.value.trim())}catch(e){};schedulePush()"></div>
+    <details class="card"><summary style="cursor:pointer;font-weight:800">⚙️ Tetapan Admin</summary>
+      <div class="row" style="margin-top:12px"><div style="flex:1"><label>Kata laluan admin</label><input id="g_key" type="password" autocomplete="off" value="${esc(adminKey())}" onchange="try{localStorage.setItem('dt-admin-key',this.value.trim())}catch(e){};schedulePush()"></div>
       <div style="flex:1"><label>PIN sekolah</label><input id="g_pin" type="password" placeholder="4-8 digit" autocomplete="off" value="${esc(schoolPin())}" onchange="setSchoolPin(this.value.trim())"></div></div>
-      <small class="muted">Bila kata laluan diisi, setiap perubahan dalam app disimpan automatik ke simpanan awan (keadaan penuh app). Guru sekolah guna PIN sekolah sahaja — kata laluan admin tidak perlu dikongsi.</small>
-      <div class="row" style="margin-top:12px"><button class="btn danger" onclick="clearSheetData()">🗑 Kosongkan data sekolah ini</button>
-      <button class="btn pri" onclick="$('#sheetXlsxIn').click()">⬆ Muat naik Excel baharu ke simpanan awan</button><input type="file" id="sheetXlsxIn" accept=".xlsx,.xls" style="display:none">
-      <button class="btn pri" onclick="pushToSheet(true)">💾 Simpan jadual ke simpanan awan sekarang</button>
-      <button class="btn" onclick="downloadSheetXlsx()">⬇ Muat turun data sekolah ini (.xlsx)</button>
-      <button class="btn" onclick="migrasiSekolah()">↩ Migrasi data lama (v11/v12)</button></div>
-      <div class="progress"><i id="s_bar"></i></div><div id="s_log" class="muted" style="margin-top:10px;font-size:13px"></div></div>
-    ${isMaster() ? `<div class="card"><h3>📑 Struktur simpanan awan — setiap sekolah satu tab</h3>
-      <p class="muted">Setiap sekolah disimpan dalam <b>SATU tab sahaja</b> (dinamakan kod sekolah, cth ABC1234). Semua data sekolah itu — subjek, jadual, Relief, keadaan app — ialah <b>baris</b> dalam tab itu, bukan tab berasingan. Tab <b>_SEKOLAH</b> = daftar sekolah, <b>_PENGGUNA</b> = akaun pengguna.</p>
-      <div class="row" style="margin-top:10px"><button class="btn" onclick="semakSenaraiTab()">📋 Semak senarai tab</button></div>
-      <div id="tabList" class="muted" style="margin-top:10px;font-size:13px"></div></div>` : ''}
-    <div class="card"><h3>📄 Atau muat naik fail Excel (.xlsx)</h3><p class="muted">Fail Excel format gabungan (Jadual + Relief) juga boleh dibuka terus tanpa simpanan awan — kod sekolah dibaca dari tab Sekolah.</p>
-      <input type="file" id="xlsxIn" accept=".xlsx,.xls"><div id="x_log" class="muted" style="margin-top:10px;font-size:13px"></div></div>
-    <div class="card"><h3>Tab yang dibaca</h3><p class="muted" style="font-size:13px"><b>Sekolah</b> (kod + nama sekolah), <b>Subjects</b>, <b>Classes</b>, <b>Classrooms</b>, <b>Teachers</b>, <b>Lessons</b>, <b>Available teachers</b> (guru free — untuk Relief), <b>Masa</b> (masa setiap waktu + rehat — Set 1 / Waktu Utama), <b>SetWaktu</b> (set waktu tambahan 2–10, ikut tahap/sesi), <b>Sesi</b> (kumpulan kelas + masa setiap sesi), tab jadual setiap subjek (nama penuh, cth <b>Bahasa Melayu.</b>) yang mengandungi Day / Lesson / kelas, serta <b>Relief_Freeze</b> dan <b>Relief_Rekod</b>. Waktu yang tiada dalam tab subjek boleh dilengkapkan dengan butang <b>Jana</b>.</p></div>`;
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="downloadSheetXlsx()">⬇ Muat Turun Excel</button><button class="btn danger" onclick="clearSheetData()">🗑 Kosongkan Data Sekolah Ini</button></div>
+    </details>`;
   },
 
   settings() {
