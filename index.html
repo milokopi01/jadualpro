@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=129"></script>
+<script src="relief-engine.js?v=130"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1205,7 +1205,7 @@ const VIEWS = {
           <td><input type="time" class="t_e" data-set="${si}" data-i="${i}" value="${t.e}" onchange="tetapTamatSet(${si}, ${i})"></td>
           <td><span class="sw_tempoh" data-set="${si}" data-i="${i}">${tempoh != null && tempoh >= 0 ? tempoh + ' minit' : '—'}</span></td>
           <td><input type="checkbox" class="t_r" data-set="${si}" data-i="${i}" ${adaWaktuRehat ? 'checked' : ''} onchange="kemasKiniRehat(${si})" title="Waktu ini sendiri jadi REHAT (tiada pelajaran)"></td>
-          <td style="white-space:nowrap"><button class="btn sm pri" onclick="sisipKarakter(${si},${i})" title="Sisip Pembentukan Karakter 15 minit selepas waktu ini">+ Karakter</button> ${st.times.length > 1 ? `<button class="btn sm" onclick="padamWaktuSet(${si}, ${i})" title="Padam waktu ini">×</button>` : ''}</td></tr>` +
+          <td style="white-space:nowrap"><button class="btn sm pri" onclick="sisipLabelKhas(${si},${i})" title="Sisip label khas selepas waktu ini">+ Label khas</button> ${st.times.length > 1 ? `<button class="btn sm" onclick="padamWaktuSet(${si}, ${i})" title="Padam waktu ini">×</button>` : ''}</td></tr>` +
           (st.times[i+1] && jurangMinit(t.e, st.times[i+1].s) > 0 ? `<tr style="background:rgba(20,184,166,.15)"><td><b>KARAKTER</b></td><td>${esc(t.e)}</td><td>${esc(st.times[i+1].s)}</td><td><b>${jurangMinit(t.e, st.times[i+1].s)} minit</b></td><td colspan="2" class="muted">Pembentukan Karakter / NILAM / KHATAM ikut tahap kelas</td></tr>` : '');
       }).join('')}
       </table>
@@ -1640,7 +1640,8 @@ function tetapKarakterRehat(si){
   save(); render();
   toast('KARAKTER '+fmtMinit(mula)+'–'+fmtMinit(mula+15)+' (15 minit) dan REHAT '+fmtMinit(mula+15)+'–'+fmtMinit(mula+45)+' ditetapkan.');
 }
-function sisipKarakter(si,i){bacaSetWaktu();const st=DB.settings.setWaktu[si];if(!st||!st.times[i+1])return toast('Tiada waktu selepas ini untuk disisip Karakter.');if((st.breaks||[]).includes(i)&&jurangMinit(st.times[i].e,st.times[i+1].s)>=15)return toast('Pembentukan Karakter sudah ada selepas waktu ini.');for(let k=i+1;k<st.times.length;k++){st.times[k]={s:fmtMinit(minitDariMasa(st.times[k].s)+15),e:fmtMinit(minitDariMasa(st.times[k].e)+15)};}st.breaks=[...new Set([...(st.breaks||[]),i])].sort((a,b)=>a-b);if(si===0){DB.settings.times=st.times;DB.settings.breaks=st.breaks;}naikTarafKadKhasMasa(DB);DB.cards.filter(kadKhas).forEach(c=>c.locked=true);save();render();toast('Pembentukan Karakter 15 minit disisip selepas Waktu '+(i+1)+'. Semua masa selepasnya dikira semula +15 minit dan dikunci.');}
+function sisipLabelKhas(si,i){bacaSetWaktu();const st=DB.settings.setWaktu[si];if(!st||!st.times[i+1])return toast('Tiada waktu selepas ini untuk disisip label khas.');const mula=st.times[i].e;const tamat=fmtMinit(minitDariMasa(mula)+15);openModal(`<h3>Sisip Label Khas</h3><p class="muted">Label khas dikunci tempatnya. Semua masa selepasnya auto kira semula ikut tempoh label ini.</p><label>Nama label</label><input id="lk_nama" value="Pembentukan Karakter"><div class="grid2"><div><label>Masa mula</label><input id="lk_mula" type="time" value="${mula}"></div><div><label>Masa tamat</label><input id="lk_tamat" type="time" value="${tamat}"></div></div><div class="actions"><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" onclick="simpanLabelKhas(${si},${i})">Sisip &amp; kira semula</button></div>`);}
+function simpanLabelKhas(si,i){const st=DB.settings.setWaktu[si];const nama=($('#lk_nama').value||'Label Khas').trim();const mula=$('#lk_mula').value,tamat=$('#lk_tamat').value;const tempoh=minitDariMasa(tamat)-minitDariMasa(mula);if(!nama||tempoh<=0)return toast('Nama dan masa tamat mesti selepas masa mula.');for(let k=i+1;k<st.times.length;k++){st.times[k]={s:fmtMinit(minitDariMasa(st.times[k].s)+tempoh),e:fmtMinit(minitDariMasa(st.times[k].e)+tempoh)};}st.breaks=[...new Set([...(st.breaks||[]),i])].sort((a,b)=>a-b);st.labelKhas=st.labelKhas||{};st.labelKhas[i]={nama,s:mula,e:tamat};if(si===0){DB.settings.times=st.times;DB.settings.breaks=st.breaks;}closeModal();naikTarafKadKhasMasa(DB);DB.cards.filter(kadKhas).forEach(c=>c.locked=true);save();render();toast(nama+' '+mula+'–'+tamat+' disisip selepas Waktu '+(i+1)+'. Masa selepasnya dikira semula +'+tempoh+' minit dan dikunci.');}
 function tambahWaktuSet(si) {
   bacaSetWaktu();
   const st = DB.settings.setWaktu[si]; if (!st) return;
