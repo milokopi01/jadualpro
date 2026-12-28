@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=151"></script>
+<script src="relief-engine.js?v=152"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4332,6 +4332,7 @@ function unplacedFor(type, id) {
   return out;
 }
 function fmtMinit(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function fmt12(t){const a=String(t||'').split(':');let h=+a[0],m=a[1]||'00';const ap=h>=12?'PTG':'PG';h=h%12||12;return h+':'+m+' '+ap;}
 function tunjukClash() {
   const cl = semakClash();
   const el = $('#clashMsg'); if (!el) return;
@@ -4364,8 +4365,8 @@ function gridHTML(type, id, interactive) {
   let h = `<table class="tt"><tr><th></th>`;
   times.forEach((tm, p) => {
     // v26 — Waktu rehat: lajur ini sendiri REHAT (masa waktu itu), bukan nombor waktu.
-    if (rehatSlots.includes(p)) { h += `<th class="brk"><span>REHAT</span><small>${tm.s}–${tm.e}</small></th>`; return; }
-    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaksBersih.includes(p)) { const sen=senaraiLabel(p); if(sen.length){h+=`<th class="brk"><span>${esc((st&&st.karakterNama)||'KARAKTER')}</span><small>${tm.e}–${sen[0].s}</small></th>`+sen.map(x=>`<th class="brk"><span>${esc(x.nama.toUpperCase())}</span><small>${x.s}–${x.e}</small></th>`).join('');} else h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`; }
+    if (rehatSlots.includes(p)) { h += `<th class="brk"><span>REHAT</span><small>${fmt12(tm.s)}–${fmt12(tm.e)}</small></th>`; return; }
+    h += `<th>${p + 1}<small>${fmt12(tm.s)}–${fmt12(tm.e)}</small></th>`; if (breaksBersih.includes(p)) { const sen=senaraiLabel(p); if(sen.length){h+=`<th class="brk"><span>${esc((st&&st.karakterNama)||'KARAKTER')}</span><small>${fmt12(tm.e)}–${fmt12(sen[0].s)}</small></th>`+sen.map(x=>`<th class="brk"><span>${esc(x.nama.toUpperCase())}</span><small>${fmt12(x.s)}–${fmt12(x.e)}</small></th>`).join('');} else h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${fmt12(tm.e)}–${fmt12(times[p + 1].s)}</small></th>`; }
   });
   h += '</tr>';
   S.days.forEach((d, di) => {
@@ -4423,7 +4424,7 @@ function gridHTMLUnion(type, id, interactive) {
     paksi.forEach((x, j) => { if (j > idx && x.mula < iv.tamat) covered[c.day + '-' + j] = c; });
   });
   let h = `<table class="tt"><tr><th></th>`;
-  paksi.forEach(tm => { h += `<th><small>${tm.s}–${tm.e}</small></th>`; });
+  paksi.forEach(tm => { h += `<th><small>${fmt12(tm.s)}–${fmt12(tm.e)}</small></th>`; });
   h += '</tr>';
   S.days.forEach((d, di) => {
     h += `<tr><th class="day">${esc(d)}</th>`;
