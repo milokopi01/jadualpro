@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=149"></script>
+<script src="relief-engine.js?v=150"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -886,10 +886,10 @@ function normalize() {
       periods: Math.min(20, Math.max(1, parseInt(st && st.periods) || S.periods)),
       times: Array.isArray(st && st.times) && st.times.length ? st.times : S.times,
       breaks: Array.isArray(st && st.breaks) ? st.breaks.filter(x => x < (parseInt(st.periods) || S.periods) - 1 && !rs.includes(x) && !rs.includes(x + 1)) : [],
-      rehatSlots: rs, labelKhas: (st && st.labelKhas) || {}
+      rehatSlots: rs, labelKhas: (st && st.labelKhas) || {}, karakterNama: (st && st.karakterNama) || ''
     };
   });
-  S.setWaktu[0] = { nama: S.setWaktu[0].nama || 'Waktu Utama', periods: S.periods, times: S.times, breaks: S.breaks, rehatSlots: S.rehatSlots, labelKhas: S.setWaktu[0].labelKhas || S.labelKhas || {} }; S.labelKhas=S.setWaktu[0].labelKhas;
+  S.setWaktu[0] = { nama: S.setWaktu[0].nama || 'Waktu Utama', periods: S.periods, times: S.times, breaks: S.breaks, rehatSlots: S.rehatSlots, labelKhas: S.setWaktu[0].labelKhas || S.labelKhas || {}, karakterNama: S.setWaktu[0].karakterNama || '' }; S.labelKhas=S.setWaktu[0].labelKhas;
   DB.teachers.forEach(t => { t.off = t.off || {}; t.maxDay = +t.maxDay || 0; t.short = t.short || t.name; t.color = t.color || PALETTE[0]; t.tel = t.tel || ''; });
   DB.classes.forEach(c => { c.off = c.off || {}; c.short = c.short || c.name; c.guruKelas = c.guruKelas || ''; });
   DB.subjects.forEach(s => { s.off = s.off || {}; s.color = s.color || PALETTE[0]; });
@@ -1550,7 +1550,7 @@ function bacaSetWaktu() {
     // mana-mana breaks yang bertindih waktu rehat dibuang (waktu rehat mengatasi).
     const breaksLama = (DB.settings.setWaktu[si] && DB.settings.setWaktu[si].breaks) || [];
     // v29 — Jurang bersebelahan waktu rehat dibuang (sama seperti normalize).
-    set[si] = { nama: (inp.value || '').trim() || (si === 0 ? 'Waktu Utama' : 'Set ' + (si + 1)), periods: times.length, times, breaks: breaksLama.filter(x => !rehatSlots.includes(x) && !rehatSlots.includes(x + 1) && x < times.length - 1), rehatSlots, labelKhas: (DB.settings.setWaktu[si] && DB.settings.setWaktu[si].labelKhas) || {} };
+    set[si] = { nama: (inp.value || '').trim() || (si === 0 ? 'Waktu Utama' : 'Set ' + (si + 1)), periods: times.length, times, breaks: breaksLama.filter(x => !rehatSlots.includes(x) && !rehatSlots.includes(x + 1) && x < times.length - 1), rehatSlots, labelKhas: (DB.settings.setWaktu[si] && DB.settings.setWaktu[si].labelKhas) || {}, karakterNama: (DB.settings.setWaktu[si] && DB.settings.setWaktu[si].karakterNama) || '' };
   });
   if (!set.length) return DB.settings.setWaktu;
   DB.settings.setWaktu = set.slice(0, 10);
