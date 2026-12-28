@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=127"></script>
+<script src="relief-engine.js?v=128"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -2124,7 +2124,7 @@ function skorPeraturanCalon(occ, ctx, lessonId, len, d, p) {
 
 function htmlTetapanCetakan(){
   const s=DB.settings, c=s.cetakan||{};
-  return `<div class="card admin-sahaja" id="kadCetakan"><h3>🖨️ Tetapan Cetakan</h3>
+  return `<details class="card admin-sahaja" id="kadCetakan"><summary style="cursor:pointer;font-weight:800;font-size:18px">🖨️ Tetapan Cetakan <span class="muted" style="font-size:13px">(klik untuk buka)</span></summary>
     <p class="muted">Header, logo dan design templat cetakan profesional (Jadual Guru &amp; Jadual Kelas). Logo disimpan dalam app (disaiz semula maks 256px) dan disegerak ke simpanan awan bersama jadual.</p>
     <div class="grid2">
       <div><label>Nama sekolah (header)</label><input id="c_nama" value="${esc(c.namaSekolah || '')}" placeholder="${esc(s.namaSekolah || s.school || 'SK SELAMA (K)')}"></div>
@@ -2140,7 +2140,7 @@ function htmlTetapanCetakan(){
       <div><label>Design — Jadual Guru</label><select id="c_tg">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatGuru === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">1 Klasik (gaya jadual asal) · 2 Korporat Moden (jalur header navy, baris berselang) · 3 Premium Elegan (navy + emas, fon serif)</p></div>
       <div><label>Design — Jadual Kelas</label><select id="c_tk">${[1, 2, 3].map(n => `<option value="${n}" ${c.templatKelas === n ? 'selected' : ''}>${n} — ${NAMA_REKA[n]}</option>`).join('')}</select><p class="muted" style="font-size:12px">Design terakhir yang dipilih dalam pratonton cetakan jadi lalai untuk paparan itu.</p></div>
     </div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="simpanCetakan()">Simpan tetapan cetakan</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="simpanCetakan()">Simpan tetapan cetakan</button></div></details>`;
 }
 function teacherFilterHTML() {
   const f = DB.settings.teacherFilters;
@@ -8318,7 +8318,7 @@ function jadualDesignHTML(data) {
   const tetapanCetakan = htmlTetapanCetakan();
   const bilik = (data.bilikSenarai && data.bilikSenarai.length) ? data.bilikSenarai
     : [...new Set((data.slotJadual || []).map(k => k.bilik).filter(Boolean))];
-  return `<div class="card"><h3>🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design</h3>
+  return `<details class="card"><summary style="cursor:pointer;font-weight:800;font-size:18px">🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design <span class="muted" style="font-size:13px">(klik untuk buka)</span></summary>
     <p class="muted">Jadual dibina daripada sumber aktif (<b>${reliefSumber() === 'failjadual' ? 'fail jadual' : 'jadual semasa app ini'}</b>). Pilih jenis dan nama, tukar design/warna, pratonton, kemudian Simpan PDF (A4 melintang, satu jadual satu muka).</p>
     <div class="row">
       <select id="jdJenis" onchange="jadualTukarJenis(this.value)" aria-label="Jenis jadual">
@@ -8349,7 +8349,7 @@ function jadualDesignHTML(data) {
     </div>
     <p class="muted" id="jdInfo">Pilih guru, kelas atau bilik khas untuk pratonton.</p>
     <div id="pratontonJadual" hidden></div>
-  </div>` + tetapanCetakan;
+  </details>` + tetapanCetakan;
 }
 function jadualSegarPratonton() {
   if (_jadualPratonton.length) pratontonJadual(_jadualPratonton[0].jenis, _jadualPratonton.map(x => x.id), false);
