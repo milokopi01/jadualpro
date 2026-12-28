@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=135"></script>
+<script src="relief-engine.js?v=136"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -926,7 +926,7 @@ function undoDB(){if(!_undoStack.length)return toast('Tiada perubahan untuk undo
 function redoDB(){if(!_redoStack.length)return toast('Tiada perubahan untuk redo.');_undoStack.push(_snap());_undoFlag=true;DB=JSON.parse(_redoStack.pop());normalize();save();_undoFlag=false;render();toast('Redo siap.');}
 async function saveManual(){try{localStorage.setItem(KEY+'_lastsave',_snap())}catch(e){} await pushToSheet(true);toast('Save siap. Ini last save anda.');}
 async function kembaliLastSave(){const sn=localStorage.getItem(KEY+'_lastsave');if(!sn)return toast('Belum ada last save. Tekan Save dahulu.');if(!await sahDalamApp('Kembali ke last save?','Perubahan selepas last save akan dibuang.','Kembali',true))return;_undoStack.push(_snap());_undoFlag=true;DB=JSON.parse(sn);normalize();save();_undoFlag=false;render();toast('Sudah kembali ke last save.');}
-document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:10px;right:10px;z-index:9998;display:flex;gap:6px';d.innerHTML='<button class="btn sm" onclick="undoDB()" title="Undo">↩ Undo</button><button class="btn sm" onclick="redoDB()" title="Redo">↪ Redo</button><button class="btn sm pri" onclick="saveManual()">💾 Save</button><button class="btn sm" onclick="kembaliLastSave()">⏮ Last Save</button>';document.body.appendChild(d);});
+if(typeof setInterval==="function")setInterval(()=>{if(DB.settings.kodSekolah&&getSession()&&!generating)syncSheet(false)},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB.settings.kodSekolah&&getSession()&&!generating)syncSheet(false)});document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:10px;right:10px;z-index:9998;display:flex;gap:6px';d.innerHTML='<button class="btn sm" onclick="undoDB()" title="Undo">↩ Undo</button><button class="btn sm" onclick="redoDB()" title="Redo">↪ Redo</button><button class="btn sm pri" onclick="saveManual()">💾 Save</button><button class="btn sm" onclick="kembaliLastSave()">⏮ Last Save</button>';document.body.appendChild(d);});
 // Simpan dalam peranti sahaja (tetapan paparan/pratonton): tidak cetus simpan ke pelayan.
 function saveTempatan() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} reliefSimpanFailState(); }
 // Auto-simpan ke simpanan awan (jika dipautkan ke pelayan & kata laluan admin disimpan).
@@ -949,7 +949,7 @@ async function pushToSheet(manual) {
   if (manual) lg('Menyimpan ke simpanan awan…');
   // v42 — Cap jari kandungan yang dihantar: jika DB berubah semasa hantaran,
   // cap jari ini (bukan cap jari semasa) yang disimpan sebagai sudah disegerak.
-  const capHantar = capJariDB();
+  DB.settings._syncAt=Date.now(); const capHantar = capJariDB();
   try {
     const json = JSON.stringify(DB), chunks = []; for (let i = 0; i < json.length; i += 40000) chunks.push(json.slice(i, i + 40000));
     // v13 — simpan keadaan penuh ke bahagian _APP_STATE dalam tab sekolah ini sahaja.
@@ -6276,7 +6276,7 @@ async function syncSheet(manual) {
     // v42 — Sesi Kekal: perubahan tempatan belum disegerak (cth selepas log
     // masuk semula) dihantar dahulu — jangan tulis ganti DB tempatan dengan
     // salinan Sheet yang lebih lama. Jika hantaran gagal, kekalkan DB tempatan.
-    if (adaPerubahanBelumSync(S.kodSekolah)) {
+    if (adaPerubahanBelumSync(S.kodSekolah) && !(j.hasState&&j.state&&((j.state.settings||{})._syncAt||0)>((DB.settings||{})._syncAt||0))) {
       log('• Perubahan tempatan belum disegerak — menghantar ke simpanan awan dahulu ...');
       const okHantar = await pushToSheet(true);
       if (!okHantar) {
