@@ -272,7 +272,7 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .subj{display:block;margin-top:2px;font-size:.7em;font-weight:600;opacity:.75}
 .subj+.kls{margin-top:5px;padding-top:5px;border-top:1px dashed currentColor}
 .lbl{display:block;font-size:.68em;letter-spacing:1px;opacity:.8;margin-bottom:2px}
-.grid-wrap{touch-action:pan-x pan-y;max-width:100%;overscroll-behavior:contain}
+.grid-wrap{touch-action:pan-x pan-y pinch-zoom;max-width:100%;overscroll-behavior:contain}
 .zoom-alat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .wa-baris{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#fff;box-shadow:4px 4px 10px rgba(30,90,170,.12);color:#0f2747}
 .wa-baris span{flex:1;min-width:0;font-size:15px}
@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=133"></script>
+<script src="relief-engine.js?v=134"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7772,6 +7772,8 @@ function reliefDrafHTML(ctx) {
 }
 
 /* ---------- Grid interaktif (klon app asal) ---------- */
+document.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;const w=e.target.closest&&e.target.closest('.grid-wrap');if(!w)return;const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(!w._pinch){w._pinch=d;w._zoom0=w._zoom||1;return}w._zoom=Math.max(.5,Math.min(2.5,w._zoom0*d/w._pinch));const t=w.querySelector('table');if(t)t.style.zoom=w._zoom;e.preventDefault();},{passive:false});
+document.addEventListener('touchend',e=>{document.querySelectorAll('.grid-wrap').forEach(w=>w._pinch=null)});
 document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('[data-tip]');let t=document.getElementById('tipKad');if(!c){if(t)t.style.display='none';return}if(!t){t=document.createElement('div');t.id='tipKad';document.body.appendChild(t)}t.textContent=c.dataset.tip;const r=c.getBoundingClientRect();t.style.display='block';t.style.left=Math.max(8,Math.min(innerWidth-296,r.left+r.width/2-140))+'px';t.style.top=Math.max(8,r.top-110)+'px';});
 document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){const t=document.getElementById('tipKad');if(t)t.style.display='none'}});
 function reliefDetailKad(guru,w){
