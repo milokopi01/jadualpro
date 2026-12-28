@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=132"></script>
+<script src="relief-engine.js?v=133"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7820,7 +7820,7 @@ function reliefGridHTML(ctx) {
         return `<td class="c-ajar" role="button" tabindex="0" onclick="reliefDetailKad('${esc(g.singkat)}',${w})" data-tip="${esc(namaGuru(g.singkat))} (${esc(g.singkat)})&#10;${a.map(x=>esc(x.kelas)+' · '+esc(x.subjek)+' · '+esc(reliefMasaWaktu(w,x.kelas))).join('&#10;')}">${a.map(x => kls(x.kelas) + '<small class="subj">' + esc(x.subjek) + '</small>' + (reliefMasaWaktu(w,x.kelas)?'<small class="masa-kad">'+esc(reliefMasaWaktu(w,x.kelas))+'</small>':'')).join('')}</td>`;
       }
       if (((status[g.singkat] && status[g.singkat].blocked) || []).includes(w)) return '<td class="c-tiada" title="Sekatan waktu">SEKAT</td>';
-      if ((data.free[day + '|' + w] || []).includes(g.singkat)) return `<td class="c-free" data-guru="${g.singkat}" data-w="${w}" title="${ctx.dibekukan.includes(g.singkat) ? 'Guru freeze · pilih secara manual' : 'Free'}">${ctx.dibekukan.includes(g.singkat) ? '❄️' : ''}</td>`;
+      if ((data.free[day + '|' + w] || []).includes(g.singkat)) return `<td class="c-free" data-guru="${g.singkat}" data-w="${w}" data-tip="${esc(namaGuru(g.singkat))} (${esc(g.singkat)})&#10;Free · Waktu ${w} · ${esc(reliefMasaWaktu(w,''))}&#10;Tekan untuk beri relief">${ctx.dibekukan.includes(g.singkat) ? '❄️' : ''}</td>`;
       return `<td class="c-tiada c-klik" data-guru="${g.singkat}" data-w="${w}" title="Tidak bertugas · tekan untuk letak relief secara manual"></td>`;
     }).join('') + '</tr>';
   });
