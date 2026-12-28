@@ -25,15 +25,15 @@ function huraiFailJadual(input){
   for(let i=4;i+8<=b.length;i++){
    if(b[i]!==0||b[i+1]!==1||b[i+2]!==0||b[i+3]!==0||b[i+4]!==0||b[i+5]!==jenis||b[i+6]!==0||b[i+7]!==0)continue;
    const r=i-4, idx=i16(r);
-   if(i16(r+2)!==0||idx<0||idx>3000)continue;
+   if(i16(r+2)!==0||idx<0||idx>20000)continue;
    if(!peta.has(idx))peta.set(idx,[]);
    peta.get(idx).push(r);
   }
   let terbaik=[];
   for(const mula of peta.get(0)||[]){
    const seq=[mula];let pos=mula;
-   for(let idx=1;idx<3000;idx++){
-    const calon=(peta.get(idx)||[]).filter(r=>r-pos>=40&&r-pos<=350);
+   for(let idx=1;idx<20000;idx++){
+    const calon=(peta.get(idx)||[]).filter(r=>r-pos>=40&&r-pos<=8000);
     if(!calon.length)break;
     pos=Math.min(...calon);seq.push(pos);
    }
@@ -98,7 +98,7 @@ function huraiFailJadual(input){
   const senarai=[];
   for(let i=0;i<bil;i++){
    const gi=i32(o+8+4*i);
-   if(gi<0||gi>3000)return;
+   if(gi<0||gi>20000)return;
    senarai.push(gi);
   }
   k.kumpulanIdx=senarai;
@@ -181,11 +181,11 @@ function huraiFailJadual(input){
  if(!rekodPelajaran.length)throw 'Pelajaran tidak dijumpai dalam fail jadual ini. Jadual mungkin belum dibina.';
  const pelajaran=rekodPelajaran.map(r=>{
   const bilKumpulan=i16(r+86);
-  if(bilKumpulan<0||bilKumpulan>30)throw 'Struktur pelajaran dalam fail jadual ini tidak dikenali.';
+  if(bilKumpulan<0||bilKumpulan>400)throw 'Struktur pelajaran dalam fail jadual ini tidak dikenali.';
   const kumpulanIdx=[];
   for(let i=0;i<bilKumpulan;i++)kumpulanIdx.push(i32(r+90+4*i));
   const tp=90+4*bilKumpulan, bilGuru=i16(r+tp);
-  if(bilGuru<0||bilGuru>30)throw 'Struktur pelajaran dalam fail jadual ini tidak dikenali.';
+  if(bilGuru<0||bilGuru>400)throw 'Struktur pelajaran dalam fail jadual ini tidak dikenali.';
   const guruIdx=[];
   for(let i=0;i<bilGuru;i++)guruIdx.push(i32(r+tp+4+4*i));
   // Senarai bilik selepas senarai guru (10001 = bilik kelas sendiri).
@@ -193,7 +193,7 @@ function huraiFailJadual(input){
   const bp=r+tp+4+4*bilGuru;
   if(bp+4<=b.length){
    const bilBilik=i32(bp);
-   if(bilBilik>=0&&bilBilik<=30)for(let i=0;i<bilBilik;i++)bilikIdx.push(i32(bp+4+4*i));
+   if(bilBilik>=0&&bilBilik<=400)for(let i=0;i<bilBilik;i++)bilikIdx.push(i32(bp+4+4*i));
   }
   return {tempohKad:b[r+61]+1,subjek:i16(r+82),kumpulan:kumpulanIdx,guru:guruIdx,bilik:bilikIdx};
  });
@@ -202,7 +202,7 @@ function huraiFailJadual(input){
  pelajaran.forEach(p=>{
   if(p.subjek<0||p.subjek>=subjek.length||
      p.kumpulan.some(gi=>gi<0||gi>=kumpulan.length)||
-     p.guru.some(gi=>gi<0||gi>3000))
+     p.guru.some(gi=>gi<0||gi>20000))
    throw 'Rujukan subjek, kumpulan atau guru dalam fail jadual ini tidak sepadan dengan senarai dalam fail. App tidak akan meneka kerana relief boleh salah.';
  });
  // Sesetengah fail ada guru tambahan di hujung senarai tanpa penanda biasa.
@@ -257,9 +257,9 @@ function huraiFailJadual(input){
   return {kad,belumLetak,sah,akhir:pos};
  }
  let kadTerbaik=null;
- for(let off=pelajaranTerakhir+100;off<pelajaranTerakhir+700&&off+8<=b.length;off++){
+ for(let off=pelajaranTerakhir+100;off<pelajaranTerakhir+20000&&off+8<=b.length;off++){
   const bilKad=i32(off);
-  if(bilKad<10||bilKad>20000||i32(off+4)!==-1)continue;
+  if(bilKad<10||bilKad>200000||i32(off+4)!==-1)continue;
   const hasil=cubaKad(off,bilKad);
   if(hasil&&hasil.kad.length&&(!kadTerbaik||hasil.sah>kadTerbaik.sah))kadTerbaik=hasil;
  }
