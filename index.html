@@ -252,7 +252,7 @@ table.tt td.best-slot .slot-toggle::after{content:'⭐';font-size:12px}
 .c-relief{background:linear-gradient(160deg,#c9ecff,#5fb7f5);color:#05345e;font-weight:700;cursor:grab;touch-action:none;user-select:none}
 .c-relief.aktif{outline:4px solid #f5b942}
 .c-relief{position:relative}
-.c-relief:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:60;width:260px;white-space:pre-line;text-align:left;background:#0b1626;color:#fff;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:none}
+#tipKad{position:fixed;z-index:9999;width:280px;white-space:pre-line;text-align:left;background:#0b1626;color:#fff;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:none;display:none}
 .c-relief.c-rakan{background:linear-gradient(160deg,#e3fbe9,#9be3b6);color:#0e4a2a}
 .c-drop{outline:3px solid #1e6fd9}
 .c-pulang{outline:2px dashed #4ea87a;outline-offset:-3px;cursor:pointer}
@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=128"></script>
+<script src="relief-engine.js?v=129"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -7771,6 +7771,8 @@ function reliefDrafHTML(ctx) {
 }
 
 /* ---------- Grid interaktif (klon app asal) ---------- */
+document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('[data-tip]');let t=document.getElementById('tipKad');if(!c){if(t)t.style.display='none';return}if(!t){t=document.createElement('div');t.id='tipKad';document.body.appendChild(t)}t.textContent=c.dataset.tip;const r=c.getBoundingClientRect();t.style.display='block';t.style.left=Math.max(8,Math.min(innerWidth-296,r.left+r.width/2-140))+'px';t.style.top=Math.max(8,r.top-110)+'px';});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){const t=document.getElementById('tipKad');if(t)t.style.display='none'}});
 function reliefDetailKad(guru,w){
   const dateStr=reliefDateSel||tarikhTempatan();const ctx=reliefCtx(dateStr);const data=ctx.data;
   const kad=data.kelas.filter(k=>k.hari===ctx.day&&k.waktu===w&&k.guru===guru);
