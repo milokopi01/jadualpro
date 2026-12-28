@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=150"></script>
+<script src="relief-engine.js?v=151"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -4355,7 +4355,7 @@ function gridHTML(type, id, interactive) {
   const kadJurang = {}; cards.filter(c => c.khasMasa && c.jurang != null).forEach(c => { kadJurang[c.day + '-' + c.jurang] = c; });
   const senaraiLabel=p=>{const v=st&&st.labelKhas?st.labelKhas[p]:null;return Array.isArray(v)?v:(v?[v]:[]);}; const namaJurang = p => { const sen=senaraiLabel(p); if(sen.length)return ((st&&st.karakterNama)||'KARAKTER')+' / '+sen.map(x=>x.nama).join(' / '); const c = Object.values(kadJurang).find(x => x.jurang === p); return c ? subj(lessonOf(c.lessonId).subjectId).short : ((st&&st.karakterNama)||'REHAT'); };
   const jurangDah={}; const selJurang = (di, p) => { if(jurangDah[di+'-'+p])return ''; jurangDah[di+'-'+p]=1; const c = kadJurang[di + '-' + p];
-    const sen=senaraiLabel(p); if(sen.length)return `<td class="brk"><span>${esc(((st&&st.karakterNama)||'KARAKTER'))}</span>${sen.map(x=>`<span>${esc(x.nama.toUpperCase())}</span>`).join('')}</td>`; if (!c) return `<td class="brk"><span>${esc((st&&st.karakterNama)||'REHAT')}</span></td>`;
+    const sen=senaraiLabel(p); if(sen.length)return `<td class="brk"><span>${esc(((st&&st.karakterNama)||'KARAKTER'))}</span></td>`+sen.map(x=>`<td class="brk"><span>${esc(x.nama.toUpperCase())}</span></td>`).join(''); if (!c) return `<td class="brk"><span>${esc((st&&st.karakterNama)||'REHAT')}</span></td>`;
     const l = lessonOf(c.lessonId), s = subj(l.subjectId);
     return `<td class="brk"><div class="kad-khas-masa" data-idx="${DB.cards.indexOf(c)}" style="background:${s.color};color:${contrast(s.color)}" title="${esc(s.name)} — ${esc(lClasses(l))} — Tanpa guru — ${esc(c.mula)}–${esc(c.tamat)}">${esc(s.short)}</div></td>`; };
   Object.keys(more).forEach(k => { const m = more[k].reduce((a, x) => x.len > a.len ? x : a, at[k]); if (m !== at[k]) { more[k] = [at[k], ...more[k].filter(x => x !== m)]; at[k] = m; } });
@@ -4365,7 +4365,7 @@ function gridHTML(type, id, interactive) {
   times.forEach((tm, p) => {
     // v26 — Waktu rehat: lajur ini sendiri REHAT (masa waktu itu), bukan nombor waktu.
     if (rehatSlots.includes(p)) { h += `<th class="brk"><span>REHAT</span><small>${tm.s}–${tm.e}</small></th>`; return; }
-    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaksBersih.includes(p)) h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`;
+    h += `<th>${p + 1}<small>${tm.s}–${tm.e}</small></th>`; if (breaksBersih.includes(p)) { const sen=senaraiLabel(p); if(sen.length){h+=`<th class="brk"><span>${esc((st&&st.karakterNama)||'KARAKTER')}</span><small>${tm.e}–${sen[0].s}</small></th>`+sen.map(x=>`<th class="brk"><span>${esc(x.nama.toUpperCase())}</span><small>${x.s}–${x.e}</small></th>`).join('');} else h += `<th class="brk"><span>${esc(namaJurang(p))}</span><small>${tm.e}–${times[p + 1].s}</small></th>`; }
   });
   h += '</tr>';
   S.days.forEach((d, di) => {
