@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=152"></script>
+<script src="relief-engine.js?v=153"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1180,8 +1180,8 @@ const VIEWS = {
     <p class="muted">Setiap kelas guna <b>SATU set waktu</b> (dipilih di paparan Kelas). Kelas berlainan set boleh ada waktu operasi, rehat dan tempoh yang berbeza. <b>Rehat ditetapkan dengan tick:</b> tandakan <b>"Waktu rehat"</b> pada waktu yang sepatutnya jadi REHAT (cth Waktu 5 = rehat 09:30–10:00) — lajur itu sendiri jadi REHAT dalam jadual, dan <b>tiada kad boleh masuk waktu rehat</b>. <b>Masa berantai:</b> hanya <b>Tamat</b> boleh diubah manual — <b>Mula</b> waktu seterusnya ikut automatik Tamat waktu sebelumnya (cth W1 tamat 08:00, W2 mula 08:00). Mula Waktu 1 (mula sekolah) boleh diubah. Lajur <b>Tempoh</b> tunjuk minit setiap waktu. Guru tidak akan clash kerana semakan clash guna <b>masa sebenar</b> (jam:minit), bukan nombor waktu.</p>
     <div class="row" style="margin-bottom:12px"><button class="btn" onclick="applyKpTimes('rendah')">KP2027 Rendah (12 waktu)</button><button class="btn" onclick="applyKpTimes('menengah')">KP2027 Menengah (11 waktu)</button></div>
     <p class="muted">Pratetap KP2027 (Pendidikan Khas, JPN Johor): hari Isnin–Jumaat (Set 1 sahaja). Rendah: W4 09:00–09:15 (Pembentukan Karakter), kemudian jurang masa 09:15–09:45 (rehat) sebelum W5. Menengah: W4 09:00–09:30, jurang 09:30–09:50 sebelum W5. Masa Selasa–Jumaat Menengah sebenar 15 minit lebih awal — susunan subjek dan guru tetap betul. Untuk jadikan satu waktu itu sendiri rehat, tandakan "Waktu rehat" pada waktu berkenaan.</p>
-    ${s.setWaktu.map((st, si) => `
-    <div class="card" style="margin-top:12px">
+    <div style="display:flex;gap:14px;overflow-x:auto;align-items:flex-start;padding-bottom:10px">${s.setWaktu.map((st, si) => `
+    <div class="card" style="margin-top:12px;min-width:780px;flex:0 0 780px">
       <div class="row" style="align-items:flex-end">
         <div style="flex:1"><label>Nama set ${si + 1}${si === 0 ? ' (Waktu Utama)' : ''}</label><input class="sw_nama" data-set="${si}" value="${esc(st.nama)}"></div>
         <div><button class="btn sm" onclick="rapatkanMasa(${si})" title="Mula setiap waktu ikut Tamat waktu sebelumnya — tutup semua jurang">🔗 Rapatkan masa</button></div>
@@ -1203,7 +1203,7 @@ const VIEWS = {
       </table>
       <p class="muted sw_ringkas" data-set="${si}">${ringkasanRehat(st)}</p>
       <p class="muted" style="font-size:12px">Kelas guna set ini: ${kelasGunaSet(st.nama).join(', ') || '— (tiada kelas — jadi Waktu Utama)'}</p>
-    </div>`).join('')}
+    </div>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="tambahSetWaktu()" ${s.setWaktu.length >= 10 ? 'disabled' : ''}>+ Tambah set waktu (maks 10)</button><button class="btn pri" onclick="saveSettings()">Simpan</button></div></div>` + nextBtn('classes', 'Seterusnya: Kelas');
   },
 
