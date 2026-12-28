@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=136"></script>
+<script src="relief-engine.js?v=138"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1291,7 +1291,7 @@ const VIEWS = {
     // semakan data di bawah sekali (Naim: Jana di atas, filter di bawah).
     const analisisAwal = analisisKebolehlaksanaan(buildCtx(0)); cadanganTerkini = analisisAwal.cadangan;
     return head('Semak data & Jana', 'Otak penjana menyusun semua pelajaran tanpa pertindihan guru, kelas atau bilik, mematuhi semua penapis yang dihidupkan.') +
-    `<div class="card hero"><h3>Jana jadual</h3><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari simpanan awan) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik. Tekan <b>Kunci kad khas</b> sebelum Jana supaya perhimpunan, rehat dan pembentukan karakter kekal pada kedudukan asal.</p>
+    `<details open class="card hero"><summary style="cursor:pointer;font-weight:800;font-size:19px">⚡ Jana Jadual</summary><p class="muted">Slot yang dikunci 🔒 (termasuk yang diimport dari simpanan awan) dikekalkan. Penjana hanya mengisi waktu yang belum disusun dan menyimpan keputusan terbaik. Tekan <b>Kunci kad khas</b> sebelum Jana supaya perhimpunan, rehat dan pembentukan karakter kekal pada kedudukan asal.</p>
       <div class="grid2" style="max-width:640px">
         <div><label>Had masa Jana (minit, maks 120 = 2 jam)</label><input id="g_time" type="number" min="1" max="120" value="${DB.settings.hadMasaJanaMinit||10}" onchange="DB.settings.hadMasaJanaMinit=Math.min(120,Math.max(1,parseInt(this.value)||10));save()"><p class="muted">Lalai 10 minit. Lepas had masa, Jana berhenti dan report khas dikeluarkan. Ejas ikut suka, contoh 120 untuk 2 jam.</p></div>
 
@@ -1303,22 +1303,16 @@ const VIEWS = {
         <button class="btn pri big" id="genUntilBtn" onclick="runGenerate(true)">⚡ Jana sehingga siap</button>
         <button class="btn danger big" id="genStopBtn" onclick="stopGenerate()" disabled>⏹ Berhenti</button>
         <button class="btn" onclick="clearCards(false)">Kosongkan (kekal kunci)</button>
-        <button class="btn" onclick="kunciKadKhas()">🔒 Kunci kad khas (${bilanganKadKhas().dikunci}/${bilanganKadKhas().jumlah})</button>
         <button class="btn" onclick="kunciSemulaRuangKosong()">🔒 Kunci ruang kosong asal (${bilanganRuangKosong().dikunci}/${bilanganRuangKosong().jumlah})</button>
-        <button class="btn" onclick="bukaKunciRuangKosong()">🔓 Buka kunci ruang kosong</button>
         <button class="btn" onclick="unlockAll()">🔓 Buka kunci semua</button>
         <button class="btn danger" onclick="clearCards(true)">Kosongkan semua</button>
       </div>
-      <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></div>
-    ${htmlLaporanDiagnostik()}
-    ${htmlAnalisisUpload()}
-    ${htmlCadanganGabungan()}
-    ${htmlPenapisAsal()}
-    ${teacherFilterHTML()}
-    ${htmlPeraturanUniversal()}
-    <div class="card"><h3>Semakan data</h3>
+      <div class="progress"><i id="gbar"></i></div><p id="gmsg" class="muted"></p><div id="gCadangan">${htmlCadangan(analisisAwal)}</div></details>
+    <details class="card"><summary style="cursor:pointer;font-weight:800;font-size:18px">🎛️ Penapis Guru & Peraturan</summary>${htmlPenapisAsal()}${teacherFilterHTML()}${htmlPeraturanUniversal()}${htmlCadanganGabungan()}</details>
+    <details class="card"><summary style="cursor:pointer;font-weight:800;font-size:18px">📋 Laporan & Analisis</summary>${htmlLaporanDiagnostik()}${htmlAnalisisUpload()}</details>
+    <details class="card"><summary style="cursor:pointer;font-weight:800;font-size:18px">✅ Semakan Data</summary>
       ${issues.length ? `<ul>${issues.map(i => `<li style="margin:6px 0;color:${i.lvl === 'err' ? 'var(--red)' : 'var(--amber)'}">${i.lvl === 'err' ? '✖' : '⚠'} ${i.msg}</li>`).join('')}</ul>` : '<p class="pill ok">✔ Semua data kelihatan baik.</p>'}
-    </div>`;
+    </details>`;
   },
 
   view() {
