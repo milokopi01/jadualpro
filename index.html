@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=134"></script>
+<script src="relief-engine.js?v=135"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -919,7 +919,14 @@ function normalize() {
 const paksaDikesanMula = normalize();
 // v14 — Mod contoh: jangan tulis apa-apa ke peranti/Sheet; data sekolah asal
 // (sebelum contoh dibuka) kekal, dan contoh kembali asal bila app dibuka semula.
-function save() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
+let _undoStack=[],_redoStack=[],_undoFlag=false,_lastSnap='';
+function _snap(){try{return JSON.stringify(DB)}catch(e){return ''}}
+function save() { if (demoMode) return; const sn=_snap(); if(!_undoFlag&&_lastSnap&&sn!==_lastSnap){_undoStack.push(_lastSnap);if(_undoStack.length>50)_undoStack.shift();_redoStack=[];} _lastSnap=sn; try { localStorage.setItem(KEY, sn); } catch (e) { toast('Storan peranti penuh — eksport data anda.'); } reliefSimpanFailState(); schedulePush(); }
+function undoDB(){if(!_undoStack.length)return toast('Tiada perubahan untuk undo.');_redoStack.push(_snap());_undoFlag=true;DB=JSON.parse(_undoStack.pop());normalize();save();_undoFlag=false;render();toast('Undo siap.');}
+function redoDB(){if(!_redoStack.length)return toast('Tiada perubahan untuk redo.');_undoStack.push(_snap());_undoFlag=true;DB=JSON.parse(_redoStack.pop());normalize();save();_undoFlag=false;render();toast('Redo siap.');}
+async function saveManual(){try{localStorage.setItem(KEY+'_lastsave',_snap())}catch(e){} await pushToSheet(true);toast('Save siap. Ini last save anda.');}
+async function kembaliLastSave(){const sn=localStorage.getItem(KEY+'_lastsave');if(!sn)return toast('Belum ada last save. Tekan Save dahulu.');if(!await sahDalamApp('Kembali ke last save?','Perubahan selepas last save akan dibuang.','Kembali',true))return;_undoStack.push(_snap());_undoFlag=true;DB=JSON.parse(sn);normalize();save();_undoFlag=false;render();toast('Sudah kembali ke last save.');}
+document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:10px;right:10px;z-index:9998;display:flex;gap:6px';d.innerHTML='<button class="btn sm" onclick="undoDB()" title="Undo">↩ Undo</button><button class="btn sm" onclick="redoDB()" title="Redo">↪ Redo</button><button class="btn sm pri" onclick="saveManual()">💾 Save</button><button class="btn sm" onclick="kembaliLastSave()">⏮ Last Save</button>';document.body.appendChild(d);});
 // Simpan dalam peranti sahaja (tetapan paparan/pratonton): tidak cetus simpan ke pelayan.
 function saveTempatan() { if (demoMode) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} reliefSimpanFailState(); }
 // Auto-simpan ke simpanan awan (jika dipautkan ke pelayan & kata laluan admin disimpan).
