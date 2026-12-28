@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=131"></script>
+<script src="relief-engine.js?v=132"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -1022,7 +1022,7 @@ let current = 'home';
 const viewState = { type: 'class', id: '', lf: '', overview: false };
 let selectedUnplaced = null;
 function go(v) {
-  if (generating) { toast('Tekan Berhenti sebelum meninggalkan penjana.'); return; }
+  if (generating && !['relief','view'].includes(v)) { toast('Jana sedang berjalan. Boleh lihat Relief/Jadual Waktu, tekan Berhenti untuk ubah data.'); return; }
   // v18 — mesti log masuk dahulu; tanpa sesi, semua paparan dikunci ke auth.
   if (v !== 'auth' && !getSession()) v = 'auth';
   // v13 — pintu kod sekolah: tanpa kod, semua paparan lain dikunci ke gate.
