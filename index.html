@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=158"></script>
-<script src="fail-jadual-parser.js?v=158"></script>
+<script src="relief-engine.js?v=159"></script>
+<script src="fail-jadual-parser.js?v=159"></script>
 
 <script>
 'use strict';
@@ -8316,7 +8316,7 @@ function jadualDesignHTML(data) {
   const tetapanCetakan = htmlTetapanCetakan();
   const bilik = (data.bilikSenarai && data.bilikSenarai.length) ? data.bilikSenarai
     : [...new Set((data.slotJadual || []).map(k => k.bilik).filter(Boolean))];
-  return `<details class="card"><summary style="cursor:pointer;font-weight:800;font-size:18px">🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design <span class="muted" style="font-size:13px">(klik untuk buka)</span></summary>
+  return `<details class="card" ontoggle="if(this.open)jadualPanelMula()"><summary style="cursor:pointer;font-weight:800;font-size:18px">🎨 Jadual Guru, Kelas &amp; Bilik Khas — 21 Design <span class="muted" style="font-size:13px">(klik untuk buka)</span></summary>
     <p class="muted">Jadual dibina daripada sumber aktif (<b>${reliefSumber() === 'failjadual' ? 'fail jadual' : 'jadual semasa app ini'}</b>). Pilih jenis dan nama, tukar design/warna, pratonton, kemudian Simpan PDF (A4 melintang, satu jadual satu muka).</p>
     <div class="row">
       <select id="jdJenis" onchange="jadualTukarJenis(this.value)" aria-label="Jenis jadual">
@@ -8584,16 +8584,16 @@ function helaianJadual(jenis,id){ jadualData();
  let baris='',gridHtml='';
  const selHtml=c=>{const rehat=c.bahagian.some(b=>/REHAT/i.test(namaSubjekUntuk(b.sj)||b.sj));const warna=rehat?'#fde68a':c.bahagian.length===1?warnaSubjek(c.bahagian[0].sj):'#f1f5fa';
   return `style="background:${warna}">`+c.bahagian.map(b=>`<span class="sj">${esc(b.sj)}</span>${b.dt?`<span class="dt">${esc(b.dt)}</span>`:''}`).join('');};
- if(lajur.length>13){
+ if(lajur.length>16){
   // Sekolah menengah banyak waktu: waktu jadi baris, hari jadi lajur.
   const langkau=new Set();
   lajurGabungan.forEach((item,wi)=>{
    if(item.jenis==='label'){
-    baris+=`<tr><td class="hari">${esc(item.label.namaCetak)}<br><small>${esc(item.label.mula.replace(/^0/,''))}–${esc(item.label.tamat.replace(/^0/,''))}</small></td><td class="label-lajur" colspan="${DATA_JADUAL.hari.length}">${esc(item.label.penuh||item.label.namaCetak)}</td></tr>`;
+    baris+=`<tr><td class="hari">${esc(item.label.namaCetak)}<br><small>${esc(fmt12(item.label.mula))}–${esc(fmt12(item.label.tamat))}</small></td><td class="label-lajur" colspan="${DATA_JADUAL.hari.length}">${esc(item.label.penuh||item.label.namaCetak)}</td></tr>`;
     return;
    }
    const w=item.w;
-   baris+=`<tr><td class="hari">${w}${masaCetak[w]?`<br><small>${esc(masaCetak[w].mula.replace(/^0/,''))}–${esc(masaCetak[w].tamat.replace(/^0/,''))}</small>`:''}</td>`;
+   baris+=`<tr><td class="hari">${w}${masaCetak[w]?`<br><small>${esc(fmt12(masaCetak[w].mula))}–${esc(fmt12(masaCetak[w].tamat))}</small>`:''}</td>`;
    DATA_JADUAL.hari.forEach(hari=>{
     if(langkau.has(hari+'|'+w))return;
     const c=sel.get(hari+'|'+w);
@@ -8631,8 +8631,8 @@ function helaianJadual(jenis,id){ jadualData();
  });
  }
  const kepalaLajur=lajurGabungan.map(item=>item.jenis==='label'
-  ?`<th>${esc(item.label.namaCetak)}<small>${esc(item.label.mula.replace(/^0/,''))}–${esc(item.label.tamat.replace(/^0/,''))}</small></th>`
-  :`<th>${item.w}${masaCetak[item.w]?`<small>${esc(masaCetak[item.w].mula.replace(/^0/,''))}–${esc(masaCetak[item.w].tamat.replace(/^0/,''))}</small>`:''}</th>`).join('');
+  ?`<th>${esc(item.label.namaCetak)}<small>${esc(fmt12(item.label.mula))}–${esc(fmt12(item.label.tamat))}</small></th>`
+  :`<th>${item.w}${masaCetak[item.w]?`<small>${esc(fmt12(masaCetak[item.w].mula))}–${esc(fmt12(masaCetak[item.w].tamat))}</small>`:''}</th>`).join('');
  let ringkasanGuru='';
  if(jenis==='guru'){
   const kumpulan=new Map();
