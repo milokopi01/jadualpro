@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=160"></script>
-<script src="fail-jadual-parser.js?v=160"></script>
+<script src="relief-engine.js?v=161"></script>
+<script src="fail-jadual-parser.js?v=161"></script>
 
 <script>
 'use strict';
@@ -2193,11 +2193,12 @@ function teacherDayCards(occ, ctx, tid, day, candidate) {
   if (candidate) cards.add(candidate);
   return [...cards].sort((a,b) => a.period - b.period);
 }
+function bebanMingguanGuru(tid){return DB.lessons.filter(l=>l.teacherIds.includes(tid)).reduce((a,l)=>a+(+l.perWeek||0),0);}
+function hadMaksGuru(t,f){const asas=f.maxEnabled?f.maxDay:Infinity;const khas=(f.maxEnabled&&f.maxDay===6&&bebanMingguanGuru(t.id)>30)?7:asas;return Math.min(t.maxDay||Infinity,khas);}
 function teacherDayIssue(ctx, tid, cards) {
   const f = ctx.filters, t = ctx.tMap[tid];
   const busy = new Set(); cards.forEach(c => { for (let p = c.period; p < c.period + c.len; p++) busy.add(p); });
-  const limits = [t?.maxDay || 0, f.maxEnabled ? f.maxDay : 0].filter(n => n > 0);
-  if (limits.length && busy.size > Math.min(...limits)) return 'melebihi maksimum harian';
+  if (busy.size > hadMaksGuru(t,f)) return 'melebihi maksimum harian';
   const max = f.consecutiveEnabled ? f.consecutiveMax : ctx.consecMax;
   const rest = f.consecutiveEnabled ? f.consecutiveRest : 1;
   if (max > 0) {
@@ -2566,7 +2567,7 @@ function softOk(occ, ctx, lessonId, len, d, p) {
   const f = ctx.filters;
   for (const tid of l.teacherIds) {
     if (!ctx.tMap[tid]) continue;
-    const lim = Math.min(ctx.tMap[tid].maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+    const lim = hadMaksGuru(ctx.tMap[tid],f);
     if ((occ.tDay[tid + ':' + d] || 0) + len > lim) return false;
     const cards = teacherDayCards(occ, ctx, tid, d, { lessonId, len, day: d, period: p });
     if (teacherDayIssue(ctx, tid, cards)) return false;
@@ -2812,7 +2813,7 @@ let cadanganTerkini = null;
 // berturut-turut + rehat. ubah = penapis gantian untuk uji cadangan.
 function kapasitiGuruHari(ctx, t, d, ubah) {
   const f = ubah || ctx.filters;
-  const lim = Math.min(t.maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+  const lim = hadMaksGuru(t,f);
   const cmax = f.consecutiveEnabled ? f.consecutiveMax : Infinity;
   const rest = f.consecutiveEnabled ? f.consecutiveRest : 0;
   let keadaan = new Map([['0,' + rest, 0]]);
@@ -2860,7 +2861,7 @@ function analisisKebolehlaksanaan(ctx) {
     if (beban > kapasiti) {
       const lebihan = beban - kapasiti;
       jumlahLebihanGuru += lebihan; guruLebihan.push(t);
-      const hadHarian = Math.min(t.maxDay || ctx.P, f.maxEnabled ? f.maxDay : ctx.P);
+      const hadHarian = Math.min(hadMaksGuru(t,f),ctx.P);
       mustahil.push({ jenis: 'guru', nama: t.name, beban, kapasiti, lebihan,
         mesej: `${t.name}: beban ${beban} waktu seminggu melebihi kapasiti maksimum ${kapasiti} waktu (${ctx.D} hari, maks ${hadHarian} waktu sehari mengikut penapis dan slot tersedia) — lebihan ${lebihan} waktu tidak boleh masuk selagi penapis ini kekal.` });
     }
@@ -2960,7 +2961,7 @@ function analisisKebolehlaksanaan(ctx) {
   let guruMelebihiHad = 0, hadMingguan = 0;
   if (f.maxEnabled) {
     hadMingguan = f.maxDay * ctx.D;
-    guruMelebihiHad = Object.values(ctx.tMap).filter(t => bebanGuru(ctx, t.id) > hadMingguan).length;
+    guruMelebihiHad = Object.values(ctx.tMap).filter(t => bebanGuru(ctx, t.id) > hadMaksGuru(t,f) * ctx.D).length;
   }
   return { mustahil, cadangan, batasBawah, batasIsu, ralatInput: [], guruMelebihiHad, hadMingguan, maxDay: f.maxEnabled ? f.maxDay : 0, hari: ctx.D };
 }
@@ -3133,7 +3134,7 @@ function infoGuruHari(occ, ctx, tid, d) {
 }
 function guruOkSlot(ctx, tid, info, l, len, d, p) {
   const f = ctx.filters, t = ctx.tMap[tid];
-  const lim = Math.min(t.maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+  const lim = hadMaksGuru(t,f);
   if (info.beban + len > lim) return false;
   const mask = info.mask | (((1 << len) - 1) << p);
   const cmax = f.consecutiveEnabled ? f.consecutiveMax : ctx.consecMax;
@@ -3697,7 +3698,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
     }
     let busySize = 0; { let m = topeng; while (m) { busySize++; m &= m - 1; } }
     const t = ctx.tMap[tid];
-    const had = Math.min(t && t.maxDay ? t.maxDay : Infinity, f.maxEnabled ? f.maxDay : Infinity);
+    const had = t?hadMaksGuru(t,f):Infinity;
     if (busySize > had) keras += (busySize - had) * 40;
     const cmax = f.consecutiveEnabled ? f.consecutiveMax : ctx.consecMax;
     const rest = f.consecutiveEnabled ? f.consecutiveRest : 1;
@@ -4065,7 +4066,7 @@ function lengkapkanPaksa(ctx, cardsSedia, locked) {
         let kos = cf.length * 3 + rng() * 1.5;
         l.teacherIds.forEach(t => {
           for (let k = 0; k < len; k++) if ((occ.tch[t] || {})[key3(d, p + k)]) kos += 2;
-          kos += Math.max(0, (occ.tDay[t + ':' + d] || 0) + len - (ctx.filters.maxEnabled ? ctx.filters.maxDay : 99)) * 2;
+          kos += Math.max(0, (occ.tDay[t + ':' + d] || 0) + len - hadMaksGuru(ctx.tMap[t],ctx.filters)) * 2;
         });
         if ((occ.perDay[l.id + ':' + d] || 0) >= 1) kos += 1.5;
         if (kos < kosTerbaik) { kosTerbaik = kos; terbaik = [d, p]; }
@@ -4727,7 +4728,7 @@ function kesanKadPaksaLama() {
       const tanpa = kadHariGuru(tid, c.day, c);
       const bebanTanpa = tanpa.reduce((a, x) => a + x.len, 0);
       // maxDay (marginal): tanpa kad ini guru dalam had, dengan kad ini lebih.
-      const lim = Math.min(t.maxDay || Infinity, f.maxEnabled ? f.maxDay : Infinity);
+      const lim = hadMaksGuru(t,f);
       if (bebanTanpa <= lim && bebanTanpa + c.len > lim) langgar.push('guru ' + t.name + ' melebihi maksimum harian (' + (bebanTanpa + c.len) + ' > ' + lim + ' waktu)');
       // Berturut-turut / rehat antara kelas (marginal, ikut teacherDayIssue).
       if (!teacherDayIssue(ctx, tid, tanpa)) {
@@ -4781,7 +4782,7 @@ function pelanggaranLembut(occ, ctx, lessonId, len, d, p) {
     if(!ctx.tMap[tid]) continue;
     const f=ctx.filters, t=ctx.tMap[tid];
     const hadGuru=+t.maxDay || 0;
-    const hadGlobal=f.maxEnabled ? f.maxDay : Infinity;
+    const hadGlobal=hadMaksGuru(t,f);
     const lim=Math.min(hadGuru || Infinity, hadGlobal);
     const bebanTanpa=occ.tDay[tid+':'+d] || 0;
     if(bebanTanpa<=lim && bebanTanpa+len>lim) {
