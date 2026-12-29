@@ -82,8 +82,10 @@ function huraiFailJadual(input){
  }
 
  const subjekMentah=entitiPenanda(/#3375/g);
- const guruMentah=entitiPenanda(/1\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
- const kelasMentah=entitiPenanda(/0\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
+ let guruMentah=entitiPenanda(/1\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
+ if(!guruMentah.length)guruMentah=entitiPenanda(/#3487/g);
+ let kelasMentah=entitiPenanda(/0\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
+ if(!kelasMentah.length)kelasMentah=entitiPenanda(/#3956/g);
  // Rekod kelas menyenaraikan indeks kumpulan kelas itu sendiri selepas
  // nama kelas. Ini sumber pemetaan kumpulan->kelas yang tepat; turutan
  // blok kumpulan tidak semestinya ikut turutan kelas (cth. kumpulan
