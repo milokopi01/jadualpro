@@ -33,7 +33,7 @@ function huraiFailJadual(input){
   for(const mula of peta.get(0)||[]){
    const seq=[mula];let pos=mula;
    for(let idx=1;idx<20000;idx++){
-    const calon=(peta.get(idx)||[]).filter(r=>r-pos>=40&&r-pos<=8000);
+    const calon=(peta.get(idx)||[]).filter(r=>r-pos>=40&&r-pos<=500);
     if(!calon.length)break;
     pos=Math.min(...calon);seq.push(pos);
    }
