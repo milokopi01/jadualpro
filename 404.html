@@ -12,7 +12,8 @@
   var seg = bahagian.length ? bahagian[bahagian.length - 1] : '';
   var asas = '/jadualpro/';
   if (seg && seg.toLowerCase() !== 'jadualpro' && seg.toLowerCase() !== 'index.html') {
-    location.replace(asas + '?laluan=' + encodeURIComponent(seg));
+    try{sessionStorage.setItem('jadualpro-laluan',seg);}catch(e){}
+    location.replace(asas);
   } else {
     location.replace(asas);
   }

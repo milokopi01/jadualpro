@@ -540,7 +540,7 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=155"></script>
+<script src="relief-engine.js?v=156"></script>
 <script src="fail-jadual-parser.js?v=95"></script>
 
 <script>
@@ -767,6 +767,7 @@ let laluanLink = { jenis: 'asas', kod: '' };
 function bacaLaluanDari(pathname, search) {
   const q = new URLSearchParams(search || '');
   let seg = (q.get('laluan') || '').trim();
+  if(!seg){try{seg=sessionStorage.getItem('jadualpro-laluan')||'';}catch(e){}}
   if (!seg) {
     const bahagian = String(pathname || '').split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     seg = bahagian.length ? bahagian[bahagian.length - 1] : '';
@@ -8731,6 +8732,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 window.addEventListener('error',()=>{const v=document.querySelector('#view');if(v&&!v.innerHTML.trim())v.innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>';});
 (function start() { try {
   laluanLink = bacaLaluanDari(location.pathname, location.search);
+  try{const segPendek=laluanLink.jenis==='sekolah'?laluanLink.kod:(laluanLink.jenis==='pemilik'?'pemilik':'');if(segPendek)history.replaceState(null,'','/jadualpro/'+segPendek);}catch(e){}
   if (laluanLink.jenis === 'sekolah') {
     const ses = getSession();
     if (ses && ses.peranan !== 'master' && normKod(ses.kod) !== laluanLink.kod) setSession(null);
