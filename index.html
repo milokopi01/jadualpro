@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=159"></script>
-<script src="fail-jadual-parser.js?v=159"></script>
+<script src="relief-engine.js?v=160"></script>
+<script src="fail-jadual-parser.js?v=160"></script>
 
 <script>
 'use strict';
@@ -6262,7 +6262,7 @@ async function syncSheet(manual) {
     // v42 — Sesi Kekal: perubahan tempatan belum disegerak (cth selepas log
     // masuk semula) dihantar dahulu — jangan tulis ganti DB tempatan dengan
     // salinan Sheet yang lebih lama. Jika hantaran gagal, kekalkan DB tempatan.
-    if (adaPerubahanBelumSync(S.kodSekolah) && !(j.hasState&&j.state&&((j.state.settings||{})._syncAt||0)>Math.max((DB.settings||{})._syncAt||0,(DB.settings||{})._localAt||0))) {
+    if (DB.cards.length&&adaPerubahanBelumSync(S.kodSekolah) && !(j.hasState&&j.state&&((j.state.settings||{})._syncAt||0)>Math.max((DB.settings||{})._syncAt||0,(DB.settings||{})._localAt||0))) {
       log('• Perubahan tempatan belum disegerak — menghantar ke simpanan awan dahulu ...');
       const okHantar = await pushToSheet(true);
       if (!okHantar) {
@@ -8750,7 +8750,7 @@ window.addEventListener('error',()=>{const v=document.querySelector('#view');if(
   // kerana bendera sudah diset dalam memori sebelum go() di bawah.
   if (paksaDikesanMula) save();
   if (laluanLink.jenis === 'pemilik' || laluanLink.jenis === 'tidak-sah') go(getSession() && laluanLink.jenis !== 'pemilik' ? 'gate' : 'auth');
-  else if (laluanLink.jenis === 'sekolah' && getSession()) { DB.settings.kodSekolah=laluanLink.kod; save(); go('view'); syncSheet(true); } else if (laluanLink.jenis === 'sekolah') go('auth');
+  else if (laluanLink.jenis === 'sekolah' && getSession()) { DB.settings.kodSekolah=laluanLink.kod; go('view'); syncSheet(true); } else if (laluanLink.jenis === 'sekolah') go('auth');
   else go(DB.cards.length ? 'view' : 'home');
   if (getSession() && DB.settings.autoSync && navigator.onLine) syncSheet(false); } catch(e){console.error(e); const v=document.querySelector('#view'); if(v)v.innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula untuk sync data awan.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>';} })();
 </script>
