@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=161"></script>
-<script src="fail-jadual-parser.js?v=161"></script>
+<script src="relief-engine.js?v=162"></script>
+<script src="fail-jadual-parser.js?v=162"></script>
 
 <script>
 'use strict';
@@ -8594,7 +8594,7 @@ function helaianJadual(jenis,id){ jadualData();
     return;
    }
    const w=item.w;
-   baris+=`<tr><td class="hari">${w}${masaCetak[w]?`<br><small>${esc(fmt12(masaCetak[w].mula))}–${esc(fmt12(masaCetak[w].tamat))}</small>`:''}</td>`;
+   baris+=`<tr><td class="hari">${w}${masaCetak[w]?`<br><small style="font-size:8px;line-height:1.15">${esc(fmt12(masaCetak[w].mula))}–<br>${esc(fmt12(masaCetak[w].tamat))}</small>`:''}</td>`;
    DATA_JADUAL.hari.forEach(hari=>{
     if(langkau.has(hari+'|'+w))return;
     const c=sel.get(hari+'|'+w);
@@ -8633,7 +8633,7 @@ function helaianJadual(jenis,id){ jadualData();
  }
  const kepalaLajur=lajurGabungan.map(item=>item.jenis==='label'
   ?`<th>${esc(item.label.namaCetak)}<small>${esc(fmt12(item.label.mula))}–${esc(fmt12(item.label.tamat))}</small></th>`
-  :`<th>${item.w}${masaCetak[item.w]?`<small>${esc(fmt12(masaCetak[item.w].mula))}–${esc(fmt12(masaCetak[item.w].tamat))}</small>`:''}</th>`).join('');
+  :`<th>${item.w}${masaCetak[item.w]?`<small style="display:block;font-size:8px;line-height:1.15;white-space:normal;overflow-wrap:anywhere">${esc(fmt12(masaCetak[item.w].mula))}–<br>${esc(fmt12(masaCetak[item.w].tamat))}</small>`:''}</th>`).join('');
  let ringkasanGuru='';
  if(jenis==='guru'){
   const kumpulan=new Map();
