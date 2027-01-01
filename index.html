@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=162"></script>
-<script src="fail-jadual-parser.js?v=162"></script>
+<script src="relief-engine.js?v=163"></script>
+<script src="fail-jadual-parser.js?v=163"></script>
 
 <script>
 'use strict';
@@ -776,11 +776,11 @@ function bacaLaluanDari(pathname, search) {
   if (!seg || seg.toLowerCase() === 'index.html' || seg.toLowerCase() === 'jadualpro') return { jenis: 'asas', kod: '' };
   if (seg.toLowerCase() === 'pemilik') return { jenis: 'pemilik', kod: '' };
   const kod = seg.toUpperCase();
-  if (/^[A-Z]{2,4}\d{3,5}$/.test(kod)) return { jenis: 'sekolah', kod };
+  if (/^[A-Z]{2,4}\d{3,5}(-[A-Z]{2,8})?$/.test(kod)) return { jenis: 'sekolah', kod: normKod(kod), paparan: kod };
   return { jenis: 'tidak-sah', kod: seg };
 }
 function bannerLaluanHTML() {
-  if (laluanLink.jenis === 'sekolah') return `<div class="card" style="border:2px solid #22c55e"><h3>🏫 Link sekolah ${esc(laluanLink.kod)}</h3><p class="muted">Kod sekolah <b>${esc(laluanLink.kod)}</b> dibaca automatik dari link ini — log masuk untuk membuka jadual sekolah ini sahaja.</p></div>`;
+  if (laluanLink.jenis === 'sekolah') return `<div class="card" style="border:2px solid #22c55e"><h3>🏫 Link sekolah ${esc(laluanLink.paparan||laluanLink.kod)}</h3><p class="muted">Kod sekolah <b>${esc(laluanLink.kod)}</b> dibaca automatik dari link ini — log masuk untuk membuka jadual sekolah ini sahaja.</p></div>`;
   if (laluanLink.jenis === 'pemilik') return `<div class="card" style="border:2px solid #f5b942"><h3>👑 Laluan Pemilik</h3><p class="muted">Log masuk Pemilik (Master Admin) dengan kata laluan di bawah. Link ini sahaja tidak memberi akses — kata laluan tetap wajib.</p></div>`;
   if (laluanLink.jenis === 'tidak-sah') return `<div class="card" style="border:2px solid #dc2626"><h3>⚠️ Link tidak sah</h3><p class="muted">Laluan &quot;${esc(laluanLink.kod)}&quot; bukan kod sekolah yang sah. Semak link sekolah anda (cth /jadualpro/KBA1008) atau log masuk seperti biasa di bawah.</p></div>`;
   return '';
@@ -8733,7 +8733,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 window.addEventListener('error',()=>{const v=document.querySelector('#view');if(v&&!v.innerHTML.trim())v.innerHTML='<div class="card"><h3>Memuatkan jadual…</h3><p class="muted">Paparan belum siap. Tekan Muat Semula.</p><button class="btn pri" onclick="location.reload()">Muat Semula</button></div>';});
 (function start() { try {
   laluanLink = bacaLaluanDari(location.pathname, location.search);
-  try{const segPendek=laluanLink.jenis==='sekolah'?laluanLink.kod:(laluanLink.jenis==='pemilik'?'pemilik':'');if(segPendek)history.replaceState(null,'','/jadualpro/'+segPendek);}catch(e){}
+  try{const segPendek=laluanLink.jenis==='sekolah'?(laluanLink.paparan||laluanLink.kod):(laluanLink.jenis==='pemilik'?'pemilik':'');if(segPendek)history.replaceState(null,'','/jadualpro/'+segPendek);}catch(e){}
   if (laluanLink.jenis === 'sekolah') {
     const ses = getSession();
     if (ses && ses.peranan !== 'master' && normKod(ses.kod) !== laluanLink.kod) setSession(null);

@@ -84,6 +84,7 @@ function huraiFailJadual(input){
  const subjekMentah=entitiPenanda(/#3375/g);
  let guruMentah=entitiPenanda(/1\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
  if(!guruMentah.length)guruMentah=entitiPenanda(/#3487/g);
+ if(!guruMentah.length){for(let j=1;j<b.length;j++){const p=pasanganDi(j);if(!p)continue;let z=0;while(b[p.akhir+z]===0)z++;if(z===17&&b[p.akhir+z]===10&&b[p.akhir+z+4]===10)guruMentah.push(p);}}
  let kelasMentah=entitiPenanda(/0\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
  if(!kelasMentah.length)kelasMentah=entitiPenanda(/#3956/g);
  // Rekod kelas menyenaraikan indeks kumpulan kelas itu sendiri selepas
