@@ -92,7 +92,7 @@ function demoSchoolFromParts_(parts, kod) {
   return { kod: kod, nama: nama, jenis: jenis, pin: '' };
 }
 function validKod_(kod) {
-  return /^[A-Z0-9]{3,10}$/.test(normKod_(kod));
+  return /^[A-Z0-9]{3,16}$/.test(normKod_(kod));
 }
 function registrySheet_(ss) {
   var sh = ss.getSheetByName(REGISTRY_TAB);

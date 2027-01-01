@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=163"></script>
-<script src="fail-jadual-parser.js?v=163"></script>
+<script src="relief-engine.js?v=164"></script>
+<script src="fail-jadual-parser.js?v=164"></script>
 
 <script>
 'use strict';
@@ -5928,7 +5928,7 @@ function buildFromTabs(tabs, log) {
   const metaSek = {};
   if (tSek) tSek.rows.forEach(r => { metaSek[tSek.get(r, 'Medan')] = tSek.get(r, 'Nilai'); });
   const kodFail = normKod(metaSek['Kod Sekolah'] || '');
-  if (kodFail && !/^[A-Z0-9]{3,10}$/.test(kodFail)) throw new Error('Kod sekolah dalam tab Sekolah tidak sah — guna huruf besar dan digit sahaja (cth ABC1234).');
+  if (kodFail && !/^[A-Z0-9]{3,16}$/.test(kodFail)) throw new Error('Kod sekolah dalam tab Sekolah tidak sah — guna huruf besar dan digit sahaja (cth ABC1234).');
   // v13 — Tab Masa (Waktu/Mula/Tamat): masa setiap waktu + rehat dikesan dari
   // jurang antara waktu (tamat W4 09:15, mula W5 09:45 = rehat selepas W4).
   // v26 — Lajur pilihan "Rehat" (YA) = waktu itu sendiri jadi REHAT.
@@ -6605,7 +6605,7 @@ async function muatNaikFailFormatSheet(tabs, file, log, setBar, t0) {
     if (!r || !r.length) return;
     if (String(r[0][0] || '').trim().toUpperCase() !== 'BAHAGIAN') return;
     const kod = normKod(n);
-    if (!/^[A-Z0-9]{3,10}$/.test(kod)) return;
+    if (!/^[A-Z0-9]{3,16}$/.test(kod)) return;
     const peta = bahagianDariTabSheet(r);
     if (!peta['Sekolah'] && !peta['Subjects']) return; // bukan tab sekolah yang sah
     sekolah.push({ kod, tabs: peta });
