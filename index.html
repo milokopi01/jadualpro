@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=172"></script>
-<script src="fail-jadual-parser.js?v=172"></script>
+<script src="relief-engine.js?v=173"></script>
+<script src="fail-jadual-parser.js?v=173"></script>
 
 <script>
 'use strict';
@@ -901,11 +901,29 @@ function normalize() {
     delete l.classId; delete l.teacherId;
     l.perWeek = l.khasMasa ? 0 : Math.max(1, +l.perWeek || 1); l.len = l.khasMasa ? 0 : Math.max(1, +l.len || 1); l.roomId = l.roomId || '';
     // v25 — Min/Max Blok (1-4 waktu serentak sehari): jika tiada, ikut len (serasi data lama).
-    l.minBlok = Math.min(4, Math.max(1, +l.minBlok || +l.len || 1));
-    l.maxBlok = Math.min(4, Math.max(l.minBlok, +l.maxBlok || +l.len || 1));
+    l.minBlok = Math.min(5, Math.max(1, +l.minBlok || +l.len || 1));
+    l.maxBlok = Math.min(5, Math.max(l.minBlok, +l.maxBlok || +l.len || 1));
     // v38 — Kad single berturutan: lalai false (serasi data lama).
     l.single = !!l.single;
   });
+  // Pelajaran sama subjek+kelas+guru+bilik dalam fail mungkin berpecah
+  // beberapa rekod (cth ADM 3 waktu + ADM 2 waktu). Gabung jadi satu
+  // pelajaran supaya jumlah sebenar 5 waktu, bukan 3 sahaja.
+  const petaGabung = {}, remapPelajaran = {};
+  DB.lessons = DB.lessons.filter(l => {
+    if (l.khasMasa || l.khasRehat) return true;
+    const kunci = [l.subjectId, [...l.classIds].sort().join('|'), [...l.teacherIds].sort().join('|'), l.roomId || '', l.group || ''].join('::');
+    const asal = petaGabung[kunci];
+    if (!asal) { petaGabung[kunci] = l; return true; }
+    asal.perWeek += l.perWeek;
+    asal.minBlok = Math.min(asal.minBlok, l.minBlok);
+    asal.maxBlok = Math.max(asal.maxBlok, l.maxBlok);
+    if (Array.isArray(asal.pecahanKad) && Array.isArray(l.pecahanKad)) asal.pecahanKad = [...asal.pecahanKad, ...l.pecahanKad];
+    else delete asal.pecahanKad;
+    remapPelajaran[l.id] = asal.id;
+    return false;
+  });
+  (DB.cards || []).forEach(c => { if (remapPelajaran[c.lessonId]) c.lessonId = remapPelajaran[c.lessonId]; });
   const ids = new Set(DB.lessons.map(l => l.id));
   DB.cards = (DB.cards || []).filter(c => ids.has(c.lessonId) && c.day >= 0 && c.day < S.days.length && c.period >= 0 && c.period + c.len <= S.periods);
   // v51 — Data lama (peranti/awan) dinaik taraf: kad karakter dari label
