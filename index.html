@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=165"></script>
-<script src="fail-jadual-parser.js?v=165"></script>
+<script src="relief-engine.js?v=166"></script>
+<script src="fail-jadual-parser.js?v=166"></script>
 
 <script>
 'use strict';
@@ -6845,7 +6845,8 @@ function reliefTukarSumber(s) {
 function sahUploadFailJadual(data, namaFail) {
   const ring = data.ringkasan || {};
   const isi = `<p><b>${esc(data.sekolah || namaFail || 'Fail jadual')}</b>${data.tahun ? ' · Sesi ' + esc(data.tahun) : ''}</p>` +
-    `<p>${ring.guru ?? data.guru.length} guru · ${ring.kelas ?? (data.kelasSenarai || []).length} kelas · ${ring.subjek ?? (data.subjekSenarai || []).length} subjek · ${ring.bilik ?? (data.bilikSenarai || []).length} bilik khas · ${ring.kad ?? (data.kadAsal || []).length} kad · ${ring.slot ?? data.kelas.length} slot</p>` +
+    `<p>${ring.guru ?? data.guru.length} guru · ${ring.kelas ?? (data.kelasSenarai || []).length} kelas · ${ring.subjek ?? (data.subjekSenarai || []).length} subjek · ${ring.bilik ?? (data.bilikSenarai || []).length} bilik khas · ${ring.kad ?? ((data.kadAsal || []).length + (data.kadBelumLetakSenarai || []).length)} kad (${ring.kadSudahLetak ?? (data.kadAsal || []).length} sudah tersusun · ${ring.kadBelumLetak ?? (data.kadBelumLetakSenarai || []).length} belum masuk jadual) · ${ring.slot ?? data.kelas.length} slot</p>` +
+    ((data.kadBelumLetakSenarai || []).length ? `<p><b>Kad belum masuk jadual dikesan:</b> ${(data.kadBelumLetakSenarai || []).map(k => esc(k.subjek + ' ' + (k.kelas || []).join(', ') + ((k.guru || []).length ? ' (' + k.guru.join(', ') + ')' : '') + ' — ' + k.tempoh + ' waktu')).join('; ')}. Kad ini kekal dalam kiraan pelajaran dan Jana akan cuba masukkan; susunan asal yang sudah tersusun tidak diubah.</p>` : '') +
     `<p>Susunan jadual semasa app ini akan diganti <b>TEPAT seperti susunan asal fail ini</b>, kad demi kad, tanpa sebarang kad diubah. Jika susunan semasa sudah berterabur selepas Jana, tindakan ini memulihkannya kepada asal.</p>` +
     `<p>Label pembentukan karakter dalam fail menjadi <b>kad khas tanpa guru</b> dan kad huruf rehat menjadi <b>kad REHAT penuh</b> — bilangan kad dalam jadual utama boleh melebihi bilangan kad asal fail.</p>` +
     `<p>Penapis guru akan ditetapkan kepada <b>penapis setara susunan asal</b> fail ini supaya kad asal tidak ditanda paksa. Laraskan semula (cth penapis mesra guru) sebelum Jana jika mahu.</p>`;
