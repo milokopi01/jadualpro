@@ -238,10 +238,10 @@ function huraiFailJadual(input){
  /* ---- kad jadual (hari + waktu setiap pelajaran) ---- */
  const pelajaranTerakhir=rekodPelajaran[rekodPelajaran.length-1];
  function cubaKad(kepala,bilKad){
-  let pos=kepala+8;const kad=[];let belumLetak=0;
+  let pos=kepala+8;const kad=[];const belumLetak=[];
   for(let c=0;c<bilKad;c++){
    if(pos+47>b.length)return null;
-   if(b[pos+28]===0){belumLetak++;pos+=47;continue;} // kad belum diletakkan
+   if(b[pos+28]===0){belumLetak.push({pelajaran:i16(pos+38)});pos+=47;continue;} // kad belum masuk jadual; indeks pelajaran pada +38 sama seperti kad tersusun
    const extra=b[pos]?4:0;
    if(pos+75+extra>b.length)return null;
    const seg=pos;
@@ -255,22 +255,23 @@ function huraiFailJadual(input){
    });
    pos+=75+extra;
   }
+  const sahBelum=belumLetak.filter(k=>k.pelajaran>=0&&k.pelajaran<pelajaran.length).length;
   const sah=kad.filter(k=>k.pelajaran>=0&&k.pelajaran<pelajaran.length&&k.waktu>=1&&k.waktu<=20&&
    k.hariBit>0&&(k.hariBit&(k.hariBit-1))===0&&Math.log2(k.hariBit)<hari.length).length;
-  return {kad,belumLetak,sah,akhir:pos};
+  return {kad,belumLetak,sah:sah+sahBelum,sahTersusun:sah,akhir:pos};
  }
  let kadTerbaik=null;
  for(let off=pelajaranTerakhir+100;off<pelajaranTerakhir+20000&&off+8<=b.length;off++){
   const bilKad=i32(off);
   if(bilKad<10||bilKad>200000||i32(off+4)!==-1)continue;
   const hasil=cubaKad(off,bilKad);
-  if(hasil&&hasil.kad.length&&(!kadTerbaik||hasil.sah>kadTerbaik.sah))kadTerbaik=hasil;
+  if(hasil&&(hasil.kad.length||hasil.belumLetak.length)&&(!kadTerbaik||hasil.sah>kadTerbaik.sah))kadTerbaik=hasil;
  }
- if(!kadTerbaik||kadTerbaik.sah<kadTerbaik.kad.length*0.95)
+ if(!kadTerbaik||kadTerbaik.sah<(kadTerbaik.kad.length+kadTerbaik.belumLetak.length)*0.95)
   throw 'Kad jadual (hari dan waktu) tidak dapat dibaca dengan pasti dari fail jadual ini. Sila semak fail jadual itu dalam perisian jadual anda dan eksport semula.';
  const kad=kadTerbaik.kad.filter(k=>k.pelajaran>=0&&k.pelajaran<pelajaran.length&&k.waktu>=1&&k.waktu<=20&&
   k.hariBit>0&&(k.hariBit&(k.hariBit-1))===0&&Math.log2(k.hariBit)<hari.length);
- if(kadTerbaik.belumLetak)amaran.push(kadTerbaik.belumLetak+' kad pelajaran belum diletakkan dalam jadual dan tidak dimasukkan.');
+ const kadBelumLetak=kadTerbaik.belumLetak.filter(k=>k.pelajaran>=0&&k.pelajaran<pelajaran.length);
 
  /* ---- bina model DATA ---- */
  const waktu={}, kelasSlot=[], aktivitiSlot=[], mengajar=new Set(), guruAdaKelas=new Set();
@@ -550,7 +551,9 @@ function huraiFailJadual(input){
   kumpulan:p.kumpulan.map(ki=>({kelas:kelasNama[kumpulan[ki].kelas],nama:kumpulan[ki].seluruh?'':(kumpulan[ki].nama||'')})),
   bilik:(p.bilik||[]).map(bilikSah).filter(Boolean)[0]||'',
   tempohKad:Math.min(5,Math.max(1,p.tempohKad||1)),
-  bilKad:kad.filter(k=>k.pelajaran===i).length
+  bilKad:kad.filter(k=>k.pelajaran===i).length,
+  bilKadBelumLetak:kadBelumLetak.filter(k=>k.pelajaran===i).length,
+  jumlahKad:kad.filter(k=>k.pelajaran===i).length+kadBelumLetak.filter(k=>k.pelajaran===i).length
  }));
  const kadAsal=kad.map(k=>{
   const p=pelajaranAsal[k.pelajaran];
@@ -558,6 +561,8 @@ function huraiFailJadual(input){
    subjek:p.subjek,subjekIdx:p.subjekIdx,guru:p.guru.slice(),kelas:p.kelas.slice(),
    kumpulan:p.kumpulan.map(x=>({...x})),bilik:bilikSah(k.bilik)||p.bilik};
  });
+ const kadBelumLetakSenarai=kadBelumLetak.map(k=>{const p=pelajaranAsal[k.pelajaran];return {pelajaran:k.pelajaran,tempoh:p.tempohKad,subjek:p.subjek,subjekIdx:p.subjekIdx,guru:p.guru.slice(),kelas:p.kelas.slice(),kumpulan:p.kumpulan.map(x=>({...x})),bilik:p.bilik};});
+ if(kadBelumLetakSenarai.length)amaran.push(kadBelumLetakSenarai.length+' kad belum masuk jadual dikesan: '+kadBelumLetakSenarai.map(k=>k.subjek+' '+k.kelas.join(', ')+(k.guru.length?' ('+k.guru.join(', ')+')':'')+' — '+k.tempoh+' waktu').join('; ')+'. Kad ini dimasukkan dalam kiraan pelajaran/Jana, bukan dibuang.');
  const kumpulanKelas={};
  kumpulan.forEach(k=>{
   if(k.seluruh||!k.nama)return;
@@ -616,13 +621,13 @@ function huraiFailJadual(input){
   }
  }
  return {
-  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,kadAsal,pelajaranAsal,kumpulanKelas,hubunganKad,
+  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,kadAsal,kadBelumLetakSenarai,pelajaranAsal,kumpulanKelas,hubunganKad,
   labelJadual:labelJadual.map(({nama,penuh,mula,tamat})=>({nama,penuh,mula,tamat})),
   subjekSenarai:subjekMentah.map((x,i)=>({nama:x.nama,singkat:subjek[i]})),
   kelasSenarai:kelasNama,guruKelas,bilikSenarai:bilikNama,
   sumber:'failjadual',sekolah,tahun,alamat,amaran,hariAndaian,
   ringkasan:{guru:guru.length,kelas:kelasNama.length,subjek:subjek.length,bilik:bilikNama.length,
-   kad:kad.length,kadBelumLetak:kadTerbaik.belumLetak,slot:kelas.length,masa:Object.keys(masa).length,label:labelJadual.length},
+   kad:kad.length+kadBelumLetak.length,kadSudahLetak:kad.length,kadBelumLetak:kadBelumLetak.length,slot:kelas.length,masa:Object.keys(masa).length,label:labelJadual.length},
   dimuat:new Date().toLocaleString('ms-MY')
  };
 }
