@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=179"></script>
-<script src="fail-jadual-parser.js?v=179"></script>
+<script src="relief-engine.js?v=180"></script>
+<script src="fail-jadual-parser.js?v=180"></script>
 
 <script>
 'use strict';
@@ -1256,7 +1256,14 @@ const VIEWS = {
   lessons() {
     const kelasId = viewState.kelasDraf && DB.classes.some(c=>c.id===viewState.kelasDraf) ? viewState.kelasDraf : (DB.classes[0]||{}).id;
     const kelas = DB.classes.find(c=>c.id===kelasId);
-    const senarai = kelas ? DB.lessons.filter(l=>l.classIds.includes(kelas.id)) : [];
+    const senaraiAsal = kelas ? DB.lessons.filter(l=>l.classIds.includes(kelas.id)) : [];
+    const jumlahGuruKelas = {};
+    senaraiAsal.forEach(l=>l.teacherIds.forEach(t=>jumlahGuruKelas[t]=(jumlahGuruKelas[t]||0)+(+l.perWeek||0)));
+    const senarai = [...senaraiAsal].sort((a,b)=>{
+      const ja=Math.max(0,...a.teacherIds.map(t=>jumlahGuruKelas[t]||0));
+      const jb=Math.max(0,...b.teacherIds.map(t=>jumlahGuruKelas[t]||0));
+      return jb-ja || (+b.perWeek||0)-(+a.perWeek||0) || lTeachers(a).localeCompare(lTeachers(b));
+    });
     const jumlahKali = senarai.reduce((a,l)=>a+(+l.perWeek||0),0);
     const minitSeWaktu = 30;
     const warnaTahun=n=>{const t=String(n||'').toUpperCase();if(t.startsWith('PRA'))return '#7c3aed';const m=t.match(/^[1-6]/);return m?['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#db2777'][+m[0]-1]:'#475569';};
