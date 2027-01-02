@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=175"></script>
-<script src="fail-jadual-parser.js?v=175"></script>
+<script src="relief-engine.js?v=176"></script>
+<script src="fail-jadual-parser.js?v=176"></script>
 
 <script>
 'use strict';
@@ -7056,6 +7056,9 @@ function analisisUploadFail(data, db){
   tambah('Bilik khas',(r.bilik||0)===db.rooms.length,db.rooms.length+' bilik');
   tambah('Semua kad dalam fail',true,(r.kad||0)+' kad: '+(r.kadSudahLetak||0)+' sudah tersusun, '+(r.kadBelumLetak||0)+' belum masuk jadual');
   tambah('Kad belum masuk jadual',true,(data.kadBelumLetakSenarai||[]).map(k=>k.subjek+' '+(k.kelas||[]).join(', ')+((k.guru||[]).length?' ('+k.guru.join(', ')+')':'')+' — '+k.tempoh+' waktu').join('; ')||'tiada');
+  const gabungGuru=(data.pelajaranAsal||[]).filter(x=>(x.guru||[]).length>1);
+  const gabungKelas=(data.pelajaranAsal||[]).filter(x=>(x.kelas||[]).length>1);
+  tambah('Kad gabung guru / kelas — kekal asal',true,gabungGuru.length+' pelajaran gabung guru, '+gabungKelas.length+' pelajaran gabung kelas. App tidak asingkan guru atau kelas yang mengajar serentak. '+[...gabungGuru,...gabungKelas].slice(0,12).map(x=>x.subjek+' '+(x.kelas||[]).join('+')+' ('+(x.guru||[]).join('+')+')').join('; '));
   tambah('Slot kosong terkunci / tidak terkunci',Object.keys(data.kelasMasaTerkunci||{}).length>0,(db.settings.slotTerkunciFail||0)+' slot kosong terkunci ikut fail, '+(db.settings.slotKosongTakTerkunci||0)+' slot kosong tidak terkunci boleh diisi Jana');
   tambah('Label masa karakter/rehat',(data.labelJadual||[]).length>0,(data.labelJadual||[]).map(x=>x.nama+' '+x.mula+'-'+x.tamat).join(', ')||'tiada label');
   tambah('Hubungan kad / penapis asal',(data.hubunganKad||[]).length>0,(data.hubunganKad||[]).length+' peraturan hubungan kad');
