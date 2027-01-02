@@ -105,6 +105,20 @@ function huraiFailJadual(input){
    senarai.push(gi);
   }
   k.kumpulanIdx=senarai;
+  // Matriks masa kelas selepas senarai kumpulan: 7 hari x 32 waktu.
+  // Kod 0 = slot dikunci/tidak tersedia, 4 = slot tersedia, 6 = luar
+  // julat waktu sekolah. Ini membezakan ruang kosong yang dikunci
+  // daripada ruang kosong biasa yang belum diisi kad.
+  // Penanda sebelum matriks ialah 01 06 00 00 00; kelas khas/PRA ada
+  // medan tambahan sebelum penanda itu, jadi cari penanda terdekat yang
+  // diikuti matriks kod sah, bukan andaikan jarak tetap.
+  for(let m=o+8+4*bil;m<o+8+4*bil+400&&m+5+7*32*4<=b.length;m++){
+   if(!(b[m]===1&&b[m+1]===6&&b[m+2]===0&&b[m+3]===0&&b[m+4]===0))continue;
+   const mula=m+5,matriks=[];
+   for(let d=0;d<7;d++){const baris=[];for(let w=0;w<32;w++)baris.push(i32(mula+(d*32+w)*4));matriks.push(baris);}
+   const kod=[...new Set(matriks.flat())];
+   if(kod.every(x=>[0,4,6].includes(x))&&matriks.some(r=>r.includes(6))){k.matriksMasa=matriks;break;}
+  }
  });
  const bilikMentah=entitiPenanda(/3\|([^;]{0,60});/g,n=>n&&!/internal/i.test(n));
 
@@ -620,8 +634,17 @@ function huraiFailJadual(input){
    hubunganKad.push({jenis,subjekIdx,kelasIdx,semuaKelas:bilKelas===0,param,teks});
   }
  }
+ // Baris matriks ikut turutan hari persekolahan dalam fail (baris 0 = hari pertama), disahkan lawan kad asal merentas fail contoh.
+ const kelasMasaTerkunci={};
+ kelasMentah.forEach((k,ki)=>{
+  if(!k.matriksMasa)return;
+  const senarai=[];
+  hari.forEach((h,di)=>{const baris=k.matriksMasa[di];if(!baris)return;
+   baris.forEach((kod,w)=>{if(kod===0&&w<20)senarai.push({hari:h,hariIndeks:di,waktu:w+1});});});
+  kelasMasaTerkunci[kelasNama[ki]]=senarai;
+ });
  return {
-  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,kadAsal,kadBelumLetakSenarai,pelajaranAsal,kumpulanKelas,hubunganKad,
+  guru,hari,waktu,free,kelas,masa,masaKelas,labelMasaKelas,slotJadual,kadAsal,kadBelumLetakSenarai,pelajaranAsal,kumpulanKelas,hubunganKad,kelasMasaTerkunci,
   labelJadual:labelJadual.map(({nama,penuh,mula,tamat})=>({nama,penuh,mula,tamat})),
   subjekSenarai:subjekMentah.map((x,i)=>({nama:x.nama,singkat:subjek[i]})),
   kelasSenarai:kelasNama,guruKelas,bilikSenarai:bilikNama,

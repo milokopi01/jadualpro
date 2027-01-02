@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=166"></script>
-<script src="fail-jadual-parser.js?v=166"></script>
+<script src="relief-engine.js?v=167"></script>
+<script src="fail-jadual-parser.js?v=167"></script>
 
 <script>
 'use strict';
@@ -1002,13 +1002,14 @@ function closeModal() { $('#modal').classList.remove('show'); const b = $('#mbox
 // v48 — Pengesahan dalam app (popup tengah, butang besar) ganti dialog natif
 // pelayar yang mendedah domain dan boleh ditolak automatik. Pulang Promise
 // true (Teruskan) / false (Batal, klik luar, Escape).
-function sahDalamApp(tajuk, isiHtml, labelOk, bahaya) {
+function sahDalamApp(tajuk, isiHtml, labelOk, bahaya, labelAlt) {
   return new Promise(res => {
     _sahResolve = res;
-    openModal(`<h3>${esc(tajuk)}</h3><div style="line-height:1.55">${isiHtml}</div><div class="actions"><button type="button" class="btn big" id="sahBatalBtn">Batal</button><button type="button" class="btn big ${bahaya ? 'danger' : 'pri'}" id="sahOkBtn">${esc(labelOk || 'Teruskan')}</button></div>`);
-    const jawab = v => { const r = _sahResolve; _sahResolve = null; $('#sahBatalBtn').onclick = null; $('#sahOkBtn').onclick = null; closeModal(); if (r) r(v); };
+    openModal(`<h3>${esc(tajuk)}</h3><div style="line-height:1.55">${isiHtml}</div><div class="actions"><button type="button" class="btn big" id="sahBatalBtn">Batal</button>${labelAlt ? `<button type="button" class="btn big" id="sahAltBtn">${esc(labelAlt)}</button>` : ''}<button type="button" class="btn big ${bahaya ? 'danger' : 'pri'}" id="sahOkBtn">${esc(labelOk || 'Teruskan')}</button></div>`);
+    const jawab = v => { const r = _sahResolve; _sahResolve = null; $('#sahBatalBtn').onclick = null; $('#sahOkBtn').onclick = null; const alt = $('#sahAltBtn'); if (alt) alt.onclick = null; closeModal(); if (r) r(v); };
     $('#sahBatalBtn').onclick = () => jawab(false);
     $('#sahOkBtn').onclick = () => jawab(true);
+    const altBtn = $('#sahAltBtn'); if (altBtn) altBtn.onclick = () => jawab('alt');
     const ok = $('#sahOkBtn'); if (ok && ok.focus) ok.focus();
   });
 }
@@ -6850,7 +6851,7 @@ function sahUploadFailJadual(data, namaFail) {
     `<p>Susunan jadual semasa app ini akan diganti <b>TEPAT seperti susunan asal fail ini</b>, kad demi kad, tanpa sebarang kad diubah. Jika susunan semasa sudah berterabur selepas Jana, tindakan ini memulihkannya kepada asal.</p>` +
     `<p>Label pembentukan karakter dalam fail menjadi <b>kad khas tanpa guru</b> dan kad huruf rehat menjadi <b>kad REHAT penuh</b> — bilangan kad dalam jadual utama boleh melebihi bilangan kad asal fail.</p>` +
     `<p>Penapis guru akan ditetapkan kepada <b>penapis setara susunan asal</b> fail ini supaya kad asal tidak ditanda paksa. Laraskan semula (cth penapis mesra guru) sebelum Jana jika mahu.</p>`;
-  return sahDalamApp('Upload fail jadual?', isi, 'Teruskan');
+  return sahDalamApp('Upload fail jadual?', isi, 'Restore susunan asal', false, 'Kemas kini kunci & kad belum masuk sahaja');
 }
 // Laksana import: simpan data fail dalam peranti + bina jadual utama tepat
 // seperti asal. Dipakai upload baharu dan import fail peranti sedia ada.
@@ -6869,6 +6870,40 @@ function laksanaImportFailJadual(data, meta) {
     DB.teachers.length + ' guru · ' + DB.classes.length + ' kelas · ' + DB.cards.length + ' kad pada kedudukan asal.' +
     (aAsal ? ' Penapis guru ditetapkan setara susunan asal (maks ' + aAsal.maksSehari + ' sehari, berturut-turut ' + aAsal.maksBerturut + ' + rehat ' + Math.max(1, aAsal.rehatBerturut) + ').' : ''));
 }
+// Kemas kini pembaharuan fail tanpa ubah susunan semasa: slot terkunci
+// ikut matriks masa fail dan kad belum masuk ditambah dalam kiraan
+// pelajaran/Jana. Susunan kad sedia ada tidak dialih langsung.
+function laksanaKemasKiniFailJadual(data, meta) {
+  reliefMuatFail();
+  _reliefFailData = data;
+  _reliefFailMeta = meta || _reliefFailMeta || {};
+  reliefSimpanFailData(); reliefSimpanFailState();
+  const idGuru = {}; DB.teachers.forEach(t => idGuru[t.short] = t.id);
+  const idKelas = {}; DB.classes.forEach(c => idKelas[c.name] = c.id);
+  let tambahWaktu = 0;
+  (data.pelajaranAsal || []).forEach((pl, i) => {
+    const mahu = (pl.bilKadBelumLetak || 0) * (pl.tempohKad || 1);
+    if (!mahu) return;
+    let lesson = DB.lessons.find(l => l.id === 'p' + i);
+    if (!lesson) {
+      lesson = { id: 'p' + i, classIds: pl.kelas.map(n => idKelas[n]).filter(Boolean),
+        teacherIds: pl.guru.map(g => idGuru[g]).filter(Boolean),
+        subjectId: (pl.subjekIdx != null && DB.subjects[pl.subjekIdx]) ? DB.subjects[pl.subjekIdx].id : '',
+        roomId: '', group: '', len: pl.tempohKad, perWeek: 0,
+        minBlok: Math.min(4, pl.tempohKad), maxBlok: Math.min(4, pl.tempohKad), single: false };
+      DB.lessons.push(lesson);
+    }
+    const sudahLetak = DB.cards.filter(c => c.lessonId === lesson.id).reduce((a, c) => a + c.len, 0);
+    const lebihSedia = Math.max(0, (lesson.perWeek || 0) - sudahLetak);
+    const tambah = Math.max(0, mahu - lebihSedia);
+    lesson.perWeek = (lesson.perWeek || 0) + tambah;
+    tambahWaktu += tambah;
+  });
+  kunciRuangKosongAsal(DB, data);
+  analisisUploadFail(data, DB);
+  normalize(); save(); render();
+  toast('✅ Kemas kini siap tanpa ubah susunan semasa: ' + (DB.settings.slotTerkunciFail || 0) + ' slot kosong terkunci ikut fail, ' + (DB.settings.slotKosongTakTerkunci || 0) + ' slot kosong tidak terkunci, kad belum masuk tambah ' + tambahWaktu + ' waktu dalam kiraan Jana.');
+}
 // v48 — Migrasi fail lama dalam peranti (cth diupload pada versi sebelum
 // jadual utama dibina dari fail): import ke jadual utama tanpa upload semula,
 // selepas pengesahan pengguna dalam modal. Tiada import senyap.
@@ -6878,6 +6913,7 @@ async function reliefImportFailSediaAda() {
   if (demoMode) return toast('Mod contoh guna jadual semasa sahaja — keluar dari contoh untuk import fail jadual.');
   const sah = await sahUploadFailJadual(_reliefFailData, _reliefFailMeta && _reliefFailMeta.namaFail);
   if (!sah) return toast('Import dibatalkan — data lama tidak berubah.');
+  if (sah === 'alt') return laksanaKemasKiniFailJadual(_reliefFailData, _reliefFailMeta);
   laksanaImportFailJadual(_reliefFailData, _reliefFailMeta);
 }
 async function reliefUploadFail(input) {
@@ -6896,6 +6932,7 @@ async function reliefUploadFail(input) {
     if (!data.kadAsal || !data.kadAsal.length) throw new Error('Kad jadual asal tidak dapat dibaca dari fail ini.');
     const sah = await sahUploadFailJadual(data, f.name);
     if (!sah) { tunjuk('Upload dibatalkan — data lama tidak berubah.'); return; }
+    if (sah === 'alt') { laksanaKemasKiniFailJadual(data, { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') }); return; }
     laksanaImportFailJadual(data, { namaFail: f.name, dimuat: new Date().toLocaleString('ms-MY') });
   } catch (err) {
     const mesej = '❌ ' + (err && err.message ? err.message : err) + ' Data lama tidak diubah.';
@@ -6919,6 +6956,7 @@ function analisisUploadFail(data, db){
   tambah('Bilik khas',(r.bilik||0)===db.rooms.length,db.rooms.length+' bilik');
   tambah('Semua kad dalam fail',true,(r.kad||0)+' kad: '+(r.kadSudahLetak||0)+' sudah tersusun, '+(r.kadBelumLetak||0)+' belum masuk jadual');
   tambah('Kad belum masuk jadual',true,(data.kadBelumLetakSenarai||[]).map(k=>k.subjek+' '+(k.kelas||[]).join(', ')+((k.guru||[]).length?' ('+k.guru.join(', ')+')':'')+' — '+k.tempoh+' waktu').join('; ')||'tiada');
+  tambah('Slot kosong terkunci / tidak terkunci',Object.keys(data.kelasMasaTerkunci||{}).length>0,(db.settings.slotTerkunciFail||0)+' slot kosong terkunci ikut fail, '+(db.settings.slotKosongTakTerkunci||0)+' slot kosong tidak terkunci boleh diisi Jana');
   tambah('Label masa karakter/rehat',(data.labelJadual||[]).length>0,(data.labelJadual||[]).map(x=>x.nama+' '+x.mula+'-'+x.tamat).join(', ')||'tiada label');
   tambah('Hubungan kad / penapis asal',(data.hubunganKad||[]).length>0,(data.hubunganKad||[]).length+' peraturan hubungan kad');
   tambah('Kumpulan kelas',Object.keys(data.kumpulanKelas||{}).length>0,Object.values(data.kumpulanKelas||{}).flat().length+' kumpulan');
@@ -7017,7 +7055,7 @@ function sahkanCadanganGabungan(){
   save(); render();
   toast('Gabungan disahkan: '+senarai.filter(x=>x.disahkan).length+' daripada '+senarai.length+'. Yang tidak disahkan kekal dilarang.');
 }
-function kunciRuangKosongAsal(db) {
+function kunciRuangKosongAsal(db, data) {
   const diduduki = new Set();
   const pelajaran = {}; db.lessons.forEach(l => pelajaran[l.id] = l);
   db.cards.forEach(c => { const l = pelajaran[c.lessonId]; if (!l || c.khasMasa) return;
@@ -7029,17 +7067,31 @@ function kunciRuangKosongAsal(db) {
   const jumlahPelajaran = db.lessons.filter(l => !l.khasMasa && l.khas !== 'rehat' && l.khas !== 'karakter').reduce((a, l) => a + (l.perWeek || 0), 0);
   const jumlahKadMasuk = db.cards.filter(c => !c.khasMasa).reduce((a, c) => a + c.len, 0);
   const semuaKadMasuk = jumlahKadMasuk >= jumlahPelajaran;
+  let adaMatriks = false;
   db.classes.forEach(kelas => {
     const set = (db.settings.setWaktu || []).find(x => x.nama === kelas.setWaktu);
     const P = set ? set.periods : db.settings.periods;
-    kelas.off = kelas.off || {};
+    kelas.off = {};
+    const terkunciFail = data && data.kelasMasaTerkunci ? data.kelasMasaTerkunci[kelas.name] : null;
+    if (Array.isArray(terkunciFail)) {
+      // Ikut tepat matriks masa dalam fail: slot terkunci kekal terkunci,
+      // ruang kosong yang tidak terkunci kekal boleh diisi Jana.
+      adaMatriks = true;
+      terkunciFail.forEach(x => { if (x.hariIndeks < db.settings.days.length && x.waktu >= 1 && x.waktu <= P) kelas.off[x.hariIndeks + '-' + (x.waktu - 1)] = true; });
+    }
     for (let d = 0; d < db.settings.days.length; d++) for (let pp = 0; pp < P; pp++) {
-      if (!diduduki.has(kelas.id + '|' + d + '|' + pp)) { if (semuaKadMasuk) kelas.off[d + '-' + pp] = true; senarai.push({ kelasId: kelas.id, day: d, period: pp }); }
+      if (!diduduki.has(kelas.id + '|' + d + '|' + pp)) {
+        const terkunci = Array.isArray(terkunciFail) ? !!kelas.off[d + '-' + pp] : semuaKadMasuk;
+        if (!Array.isArray(terkunciFail) && semuaKadMasuk) kelas.off[d + '-' + pp] = true;
+        senarai.push({ kelasId: kelas.id, day: d, period: pp, terkunci, sumber: Array.isArray(terkunciFail) ? 'fail' : 'andaian' });
+      }
     }
   });
   db.settings.ruangKosongAsal = senarai;
-  db.settings.ruangKosongDikunci = semuaKadMasuk;
-  return semuaKadMasuk ? senarai.length : 0;
+  db.settings.ruangKosongDikunci = adaMatriks || semuaKadMasuk;
+  db.settings.slotTerkunciFail = senarai.filter(x => x.terkunci).length;
+  db.settings.slotKosongTakTerkunci = senarai.filter(x => !x.terkunci).length;
+  return senarai.filter(x => x.terkunci).length;
 }
 function bilanganRuangKosong() {
   const senarai = DB.settings.ruangKosongAsal || [];
@@ -7184,7 +7236,7 @@ function binaDBDariFailJadual(data) {
   naikTarafKadKhasMasa(db);
   // v53 — ruang kosong asal dikunci terlebih dahulu supaya Jana
   // tidak masukkan kad ke ruang kelas yang memang kosong/tamat awal.
-  kunciRuangKosongAsal(db);
+  kunciRuangKosongAsal(db, data);
   // v77 — Perhimpunan, pembentukan karakter dan REHAT dikunci automatik;
   // slot REHAT ditanda rehatSlots supaya kad subjek tidak melanggarnya.
   db.cards.forEach(card=>{const l=db.lessons.find(x=>x.id===card.lessonId); const sub=l?db.subjects.find(x=>x.id===l.subjectId):null; const kod=(sub&&sub.short||'').toUpperCase(); if(/^(PH|REHAT|KARAKTER|NILAM|KHATAM)$/.test(kod))card.locked=true;});
