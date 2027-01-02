@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=174"></script>
-<script src="fail-jadual-parser.js?v=174"></script>
+<script src="relief-engine.js?v=175"></script>
+<script src="fail-jadual-parser.js?v=175"></script>
 
 <script>
 'use strict';
@@ -5425,7 +5425,7 @@ function cardMenu(c) {
   openModal(`<div style="background:${s.color};color:${contrast(s.color)};border-radius:16px;padding:20px;margin-bottom:14px"><div style="font-size:30px;font-weight:900">${esc(s.short || s.name)}</div><div style="font-size:18px">${esc(lClasses(l))} · ${esc(lTeachers(l))}</div><div>${esc(DB.settings.days[c.day])} · Waktu ${c.period + 1}${c.len > 1 ? '–' + (c.period + c.len) : ''} · Kad ${c.len} waktu${room(l.roomId) ? ' · ' + esc(room(l.roomId).name) : ''}</div></div>
     ${c.paksa ? `<div style="background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0"><b>⚠ Kad ini dipaksa letak — melanggar penapis:</b><ul style="margin:6px 0 8px 18px">${langgar.length ? langgar.map(v=>'<li>' + esc(v.teks) + '</li>').join('') : '<li>' + esc(sebabTeks || 'langgar penapis') + '</li>'}</ul><button class="btn pri" id="cmCadangan" style="width:100%">Lihat cadangan betulkan</button></div>` : ''}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
-      <label>Guru pelajaran ini<select id="cmGuru" style="width:100%">${DB.teachers.map(t=>`<option value="${t.id}" ${l.teacherIds.includes(t.id)?'selected':''}>${esc(t.name)}</option>`).join('')}</select><small class="muted">Tukar guru untuk semua kad pelajaran ini</small></label>
+      <div><b>Guru pelajaran ini</b><div style="max-height:132px;overflow:auto;border:1px solid var(--line,#334155);border-radius:10px;padding:8px">${DB.teachers.map(t=>`<label style="display:flex;gap:8px;align-items:center;padding:5px"><input type="checkbox" class="cmGuruTick" value="${t.id}" ${l.teacherIds.includes(t.id)?'checked':''} style="width:20px;height:20px"> ${esc(t.name)}</label>`).join('')}</div><small class="muted">Tick seorang atau beberapa guru mengajar kad sama. Tukar untuk semua kad pelajaran ini.</small></div>
       <label>Pembahagian kad<select id="cmLen" style="width:100%">${[1,2,3,4,5].map(n=>`<option value="${n}" ${c.len===n?'selected':''}>${n} waktu berturut-turut</option>`).join('')}</select><small class="muted">Pendekkan kad: baki jadi Belum disusun</small></label>
       <label>Hari<select id="cmHari" style="width:100%"><option value="random" ${c.locked?'':'selected'}>Random — Jana bebas susun</option>${DB.settings.days.map((h,i)=>`<option value="${i}" ${c.locked&&c.day===i?'selected':''}>${esc(h)}</option>`).join('')}</select><small class="muted">Default Random. Pilih hari hanya jika perlu tetap.</small></label>
       <label>Waktu mula<select id="cmWaktu" style="width:100%"><option value="random" ${c.locked?'':'selected'}>Random — Jana bebas susun</option>${Array.from({length:DB.settings.periods},(_,i)=>`<option value="${i}" ${c.locked&&c.period===i?'selected':''}>Waktu ${i+1}</option>`).join('')}</select><small class="muted">Default Random. Pilih waktu hanya jika perlu tetap.</small></label>
@@ -5439,18 +5439,18 @@ function cardMenu(c) {
     </div>
     <div class="actions"><button class="btn danger" id="cmDel">Buang dari jadual</button><button class="btn" id="cmLock">${c.locked ? '🔓 Buka kunci' : '🔒 Kunci'}</button><button class="btn pri" id="cmSimpan">Simpan perubahan</button><button class="btn" onclick="closeModal()">Tutup</button></div>`);
   $('#cmSimpan').onclick = () => {
-    const guruId = $('#cmGuru').value, len = parseInt($('#cmLen').value) || c.len;
+    const guruIds = [...document.querySelectorAll('.cmGuruTick:checked')].map(x=>x.value), len = parseInt($('#cmLen').value) || c.len;
     const randomMasa = $('#cmHari').value === 'random' || $('#cmWaktu').value === 'random';
     const day = randomMasa ? c.day : parseInt($('#cmHari').value), period = randomMasa ? c.period : parseInt($('#cmWaktu').value);
     if (period + len > DB.settings.periods) return toast('✖ Kad melebihi waktu terakhir hari itu.');
     const bertindih = DB.cards.some(x => x !== c && x.day === day && period < x.period + x.len && x.period < period + len && (() => {
       const xl = lessonOf(x.lessonId); if (!xl) return false;
-      return xl.classIds.some(id => l.classIds.includes(id)) || xl.teacherIds.includes(guruId) || (l.roomId && xl.roomId === l.roomId);
+      return xl.classIds.some(id => l.classIds.includes(id)) || xl.teacherIds.some(id=>guruIds.includes(id)) || (l.roomId && xl.roomId === l.roomId);
     })());
     if (bertindih) {
       const bakiClash = remainingParts(l, DB.cards).reduce((a,n)=>a+n,0);
       if (len > c.len + bakiClash) l.perWeek += len - c.len - bakiClash;
-      l.teacherIds = guruId ? [guruId] : [];
+      l.teacherIds = guruIds;
       l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
       DB.cards.splice(DB.cards.indexOf(c), 1);
       save(); closeModal(); render();
@@ -5460,7 +5460,7 @@ function cardMenu(c) {
     if (slotTerkunci) return toast('✖ Masa itu slot kosong terkunci untuk kelas ini.');
     const baki = remainingParts(l, DB.cards).reduce((a,n)=>a+n,0);
     if (len > c.len + baki) l.perWeek += len - c.len - baki;
-    l.teacherIds = guruId ? [guruId] : [];
+    l.teacherIds = guruIds;
     l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
     c.day = day; c.period = period; c.len = len; c.locked = !randomMasa;
     save(); closeModal(); render(); toast('✅ Kad dikemas kini. Tekan Save untuk simpan ke awan.');
