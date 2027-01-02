@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=177"></script>
-<script src="fail-jadual-parser.js?v=177"></script>
+<script src="relief-engine.js?v=178"></script>
+<script src="fail-jadual-parser.js?v=178"></script>
 
 <script>
 'use strict';
@@ -952,7 +952,9 @@ function saveTempatan() { if (demoMode) return; try { localStorage.setItem(KEY, 
 let pushTimer = null, suppressPush = false;
 const adminKey = () => { try { return localStorage.getItem('dt-admin-key') || '101010'; } catch (e) { return ''; } };
 const canPush = () => typeof fetch === 'function' && /script\.google\.com\/macros\//.test(DEFAULT_API) && !!adminKey();
-function schedulePush() { if (suppressPush || !canPush()) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushToSheet, 3000); }
+function schedulePush() { if (suppressPush || !canPush()) return; try{localStorage.setItem('dt-push-pending-'+DB.settings.kodSekolah,'1');}catch(e){} clearTimeout(pushTimer); pushTimer = setTimeout(pushToSheet, navigator.onLine===false?15000:3000); }
+window.addEventListener('online',()=>{try{if(localStorage.getItem('dt-push-pending-'+DB.settings.kodSekolah))schedulePush();}catch(e){}});
+if(typeof setInterval==='function')setInterval(()=>{try{if(navigator.onLine!==false&&localStorage.getItem('dt-push-pending-'+DB.settings.kodSekolah)&&!generating)schedulePush();}catch(e){}},20000);
 function readableRows() {
   const rows = [['Hari', 'Waktu', 'Masa', 'Kelas', 'Subjek', 'Guru', 'Bilik', 'Bil. waktu', 'Kunci']];
   const S = DB.settings;
@@ -975,9 +977,9 @@ async function pushToSheet(manual) {
     const r = await fetch(sheetUrlFor(DB.settings.kodSekolah).trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'saveState', kod: DB.settings.kodSekolah, key: schoolPin() || adminKey(), chunks, readable: readableRows(), at: new Date().toISOString(), ...authBody() }), redirect: 'follow' });
     const j = await r.json(); if (perluLogin(j)) return false; if (!j.ok) throw new Error(/tidak dikenali/.test(j.error || '') ? 'Kod pelayan lama. Tampal Code.gs terkini, kemudian Deploy > Manage deployments > Edit > Version: New version > Deploy.' : j.error);
     const el = document.querySelector('#s_log'); if (el && el.textContent !== undefined) el.textContent = '✓ Disimpan ke simpanan awan ' + new Date().toLocaleTimeString();
-    simpanCapKotor(DB.settings.kodSekolah, capHantar);
+    simpanCapKotor(DB.settings.kodSekolah, capHantar); try{localStorage.removeItem('dt-push-pending-'+DB.settings.kodSekolah);}catch(e){}
     return true;
-  } catch (e) { const m = 'Gagal simpan ke simpanan awan: ' + (e.message || e); lg('✗ ' + m); if (manual || !/belum berdaftar|tidak berdaftar|tidak dikenali/i.test(e.message || '')) toast(m); return false; }
+  } catch (e) { try{localStorage.setItem('dt-push-pending-'+DB.settings.kodSekolah,'1');}catch(x){} clearTimeout(pushTimer); pushTimer=setTimeout(pushToSheet,15000); if(manual)lg('Internet terputus — perubahan disimpan dalam peranti dan akan auto simpan bila internet kembali.'); return false; }
 }
 
 const byId = (arr, id) => arr.find(x => x.id === id);
