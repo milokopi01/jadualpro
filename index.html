@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=181"></script>
-<script src="fail-jadual-parser.js?v=181"></script>
+<script src="relief-engine.js?v=182"></script>
+<script src="fail-jadual-parser.js?v=182"></script>
 
 <script>
 'use strict';
@@ -1269,7 +1269,7 @@ const VIEWS = {
     const warnaTahun=n=>{const t=String(n||'').toUpperCase();if(t.startsWith('PRA'))return '#7c3aed';const m=t.match(/^[1-6]/);return m?['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#db2777'][+m[0]-1]:'#475569';};
     const butangKelas = DB.classes.map(c=>`<button class="btn" style="min-height:48px;font-size:16px;background:${warnaTahun(c.name)};color:#fff;border:3px solid ${c.id===kelasId?'#fff':'transparent'};font-weight:${c.id===kelasId?'900':'700'}" onclick="viewState.kelasDraf='${c.id}';render()">${esc(c.name)}</button>`).join('');
     const kumpulanGuru = {};
-    senarai.forEach(l=>{const k=l.teacherIds.join(',')||'tanpa';(kumpulanGuru[k] ||= {nama:lTeachers(l)||'Tanpa guru',jumlah:0,senarai:[]});kumpulanGuru[k].jumlah+=+l.perWeek||0;kumpulanGuru[k].senarai.push(l);});
+    senarai.forEach(l=>{(l.teacherIds.length?l.teacherIds:['tanpa']).forEach(k=>{(kumpulanGuru[k] ||= {nama:k==='tanpa'?'Tanpa guru':teach(k).name,jumlah:0,senarai:[]});kumpulanGuru[k].jumlah+=+l.perWeek||0;kumpulanGuru[k].senarai.push(l);});});
     const baris = Object.values(kumpulanGuru).sort((a,b)=>(a.nama==='Tanpa guru')-(b.nama==='Tanpa guru')||b.jumlah-a.jumlah).map(g=>`
       <div style="border:1px solid var(--line,#334155);border-radius:14px;padding:14px;margin:12px 0;background:rgba(255,255,255,.03)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b style="font-size:18px">👩‍🏫 ${esc(g.nama)}</b><span style="background:#f59e0b;color:#111;border-radius:999px;padding:5px 12px;font-weight:900">${g.jumlah} waktu · ${g.jumlah*minitSeWaktu} minit</span></div>
