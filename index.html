@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=180"></script>
-<script src="fail-jadual-parser.js?v=180"></script>
+<script src="relief-engine.js?v=181"></script>
+<script src="fail-jadual-parser.js?v=181"></script>
 
 <script>
 'use strict';
@@ -1268,12 +1268,17 @@ const VIEWS = {
     const minitSeWaktu = 30;
     const warnaTahun=n=>{const t=String(n||'').toUpperCase();if(t.startsWith('PRA'))return '#7c3aed';const m=t.match(/^[1-6]/);return m?['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#db2777'][+m[0]-1]:'#475569';};
     const butangKelas = DB.classes.map(c=>`<button class="btn" style="min-height:48px;font-size:16px;background:${warnaTahun(c.name)};color:#fff;border:3px solid ${c.id===kelasId?'#fff':'transparent'};font-weight:${c.id===kelasId?'900':'700'}" onclick="viewState.kelasDraf='${c.id}';render()">${esc(c.name)}</button>`).join('');
-    const baris = senarai.map((l,i)=>{const s=subj(l.subjectId);
-      return `<tr><td>${i+1}</td><td><b>${esc(kelas.name)}</b></td><td>${esc(lTeachers(l)||'Tanpa guru')}</td><td><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</td><td style="text-align:center"><b>${l.perWeek}</b></td><td style="text-align:center">${l.perWeek*minitSeWaktu}</td><td style="white-space:nowrap"><button class="btn" style="min-height:44px" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn danger" style="min-height:44px" onclick="removeItem('lessons','${l.id}')">Buang</button></td></tr>`;}).join('');
+    const kumpulanGuru = {};
+    senarai.forEach(l=>{const k=l.teacherIds.join(',')||'tanpa';(kumpulanGuru[k] ||= {nama:lTeachers(l)||'Tanpa guru',jumlah:0,senarai:[]});kumpulanGuru[k].jumlah+=+l.perWeek||0;kumpulanGuru[k].senarai.push(l);});
+    const baris = Object.values(kumpulanGuru).sort((a,b)=>(a.nama==='Tanpa guru')-(b.nama==='Tanpa guru')||b.jumlah-a.jumlah).map(g=>`
+      <div style="border:1px solid var(--line,#334155);border-radius:14px;padding:14px;margin:12px 0;background:rgba(255,255,255,.03)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b style="font-size:18px">👩‍🏫 ${esc(g.nama)}</b><span style="background:#f59e0b;color:#111;border-radius:999px;padding:5px 12px;font-weight:900">${g.jumlah} waktu · ${g.jumlah*minitSeWaktu} minit</span></div>
+        ${g.senarai.sort((a,b)=>(+b.perWeek||0)-(+a.perWeek||0)).map(l=>{const s=subj(l.subjectId);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(148,163,184,.25);flex-wrap:wrap"><span><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b> <span class="muted">${esc(kelas.name)}</span></span><span><b>${l.perWeek} kali</b> · ${l.perWeek*minitSeWaktu} minit</span><span style="white-space:nowrap"><button class="btn" style="min-height:44px" onclick="editLesson('${l.id}')">Ubah</button> <button class="btn danger" style="min-height:44px" onclick="removeItem('lessons','${l.id}')">Buang</button></span></div>`;}).join('')}
+      </div>`).join('');
     const draf = kelas ? `<div class="card"><h3>Draf Jadual Kelas ${esc(kelas.name)}</h3>
       <div class="row" style="align-items:center"><p style="font-size:17px;margin:0"><b>GURU KELAS :</b> ${esc(kelas.guruKelas||'—')}</p><button class="btn" style="min-height:44px" onclick="ubahGuruKelas('${kelas.id}')">Ubah Guru Kelas</button></div>
       <p class="muted">Jumlah draf kelas ini: <b>${jumlahKali} kali</b> (${jumlahKali*minitSeWaktu} minit). Tambah atau buang subjek di sini sebelum Jana.</p>
-      <div class="tt-wrap"><table class="list"><tr><th>BIL</th><th>KELAS</th><th>NAMA GURU</th><th>MATA PELAJARAN</th><th>KALI</th><th>JUMLAH (minit)</th><th></th></tr>${baris||'<tr><td colspan="7">Belum ada subjek untuk kelas ini.</td></tr>'}</table></div>
+      <div>${baris||'<p class="muted">Belum ada subjek untuk kelas ini.</p>'}</div>
       <div class="row" style="margin-top:12px"><button class="btn pri big" onclick="editLesson(null,{classIds:['${kelas.id}']})">＋ Tambah Subjek ${esc(kelas.name)}</button>
       <button class="btn big" onclick="copyLessons()">Salin ke kelas lain</button></div>
       <h4 style="margin-top:18px">Subjek Bergabung Serentak — ${esc(kelas.name)}</h4>
