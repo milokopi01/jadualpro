@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=178"></script>
-<script src="fail-jadual-parser.js?v=178"></script>
+<script src="relief-engine.js?v=179"></script>
+<script src="fail-jadual-parser.js?v=179"></script>
 
 <script>
 'use strict';
@@ -2260,7 +2260,7 @@ function teacherFilterIssues(ctx, cards, checkMinimum = true) {
       const dayCards = teacherDayCards(occ, ctx, tid, d);
       const issue = teacherDayIssue(ctx, tid, dayCards);
       if (issue) out.push(`${ctx.tMap[tid].name} · ${DB.settings.days[d]}: ${issue}`);
-      if (checkMinimum && ctx.filters.minEnabled && Array.from({length:ctx.P}, (_,p) => p).some(p => !ctx.tMap[tid].off?.[d+'-'+p])) {
+      if (checkMinimum && ctx.filters.minEnabled && cards.some(c=>!c.locked&&ctx.lmap[c.lessonId]?.teacherIds.includes(tid)) && Array.from({length:ctx.P}, (_,p) => p).some(p => !ctx.tMap[tid].off?.[d+'-'+p])) {
         const busy = new Set(); dayCards.forEach(c => { for(let p=c.period;p<c.period+c.len;p++) busy.add(p); });
         if (busy.size < ctx.filters.minDay) out.push(`${ctx.tMap[tid].name} · ${DB.settings.days[d]}: ${busy.size}/${ctx.filters.minDay} waktu minimum`);
       }
@@ -2275,7 +2275,7 @@ function issueTeacherDays(ctx, cards) {
     const dc = teacherDayCards(occ, ctx, tid, d);
     if (teacherDayIssue(ctx, tid, dc)) { out.add(tid + ':' + d); continue; }
     if (ctx.filters.minEnabled && dc.length) { let b = 0; dc.forEach(c => b += c.len); if (b < ctx.filters.minDay) out.add(tid + ':' + d); }
-    else if (ctx.filters.minEnabled && !dc.length && DB.lessons.some(l => l.teacherIds.includes(tid)) && Array.from({ length: ctx.P }, (_, p) => p).some(p => !ctx.tMap[tid].off?.[d + '-' + p])) out.add(tid + ':' + d);
+    else if (ctx.filters.minEnabled && !dc.length && cards.some(c=>!c.locked&&ctx.lmap[c.lessonId]?.teacherIds.includes(tid)) && Array.from({ length: ctx.P }, (_, p) => p).some(p => !ctx.tMap[tid].off?.[d + '-' + p])) out.add(tid + ':' + d);
   }
   return out;
 }
@@ -3093,7 +3093,7 @@ function ringkasanKeselesaan(cards, ctx) {
     teks: `Keselesaan guru: maksimum ${maksSehari} waktu sehari, berturut-turut paling panjang ${maksBerturut} waktu` +
       (guruBerat ? `, hari paling berat ${guruBerat} (${hariBerat}, ${maksSehari} waktu)` : '') + '.' };
 }
-function kiraLebihanSubjek(ctx,cards){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};let n=0;for(const c of DB.classes)for(let d=0;d<ctx.D;d++){const set=new Set();cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId];if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId);if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));}});const maks=DB.settings.maksSubjekSehari||5;if(set.size>maks)n+=set.size-maks;}return n;}
+function kiraLebihanSubjek(ctx,cards){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};let n=0;for(const c of DB.classes)for(let d=0;d<ctx.D;d++){const set=new Set();cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId];if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId);if(sub&&!/^(REHAT|KARAKTER|NILAM|KHATAM|PH|P|PPK|PIB|R)$/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));}});const maks=DB.settings.maksSubjekSehari||5;if(set.size>maks)n+=set.size-maks;}return n;}
 function skorKualiti(ctx, cards) {
   const occ = emptyOcc(); cards.forEach(c => occAdd(occ, ctx, c, 1));
   let q = 0;
@@ -3121,7 +3121,7 @@ function skorKualiti(ctx, cards) {
     const kunciSubjek=sub=>{const kod=(sub.short||sub.name||'').toUpperCase(); for(const [a,b] of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b; return kod;};
     for (const c of DB.classes) for (let d = 0; d < ctx.D; d++) {
       const set=new Set();
-      cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId]; if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}});
+      cards.filter(x=>x.day===d).forEach(x=>{const l=ctx.lmap[x.lessonId]; if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/^(REHAT|KARAKTER|NILAM|KHATAM|PH|P|PPK|PIB|R)$/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}});
       const maks=DB.settings.maksSubjekSehari||5;
       if(set.size>maks)q+=(set.size-maks)*800;
     }
@@ -3553,7 +3553,7 @@ function kiraDefisitMinimum(ctx, placed) {
   }));
   let jumlah = 0;
   for (const t of Object.values(ctx.tMap)) {
-    if (!bebanGuru(ctx, t.id)) continue;
+    if (!bebanGuru(ctx, t.id) || !placed.some(c=>!c.locked&&ctx.lmap[c.lessonId]?.teacherIds.includes(t.id))) continue;
     for (let d = 0; d < ctx.D; d++) {
       const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
       if (adaSlot && (bebanHari[t.id + ':' + d] || 0) < f.minDay) jumlah++;
@@ -3572,7 +3572,7 @@ function baikiMinimum(ctx, occ, placed, shouldStop = () => false, hadMs = 4000) 
     }));
     let jumlah = 0;
     for (const t of Object.values(ctx.tMap)) {
-      if (!bebanGuru(ctx, t.id)) continue;
+      if (!bebanGuru(ctx, t.id) || !placed.some(c=>!c.locked&&ctx.lmap[c.lessonId]?.teacherIds.includes(t.id))) continue;
       for (let d = 0; d < ctx.D; d++) {
         const adaSlot = Array.from({ length: ctx.P }, (_, p) => p).some(p => !(t.off && t.off[d + '-' + p]));
         if (adaSlot) jumlah += Math.max(0, f.minDay - (bebanHari[t.id + ':' + d] || 0));
@@ -3859,7 +3859,7 @@ async function baikiSetempat(ctx, cardsAwal, opts = {}) {
     }
     return keras;
   }
-  function kosSubjekHypo(cid,d,gerak){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};const set=new Set();(kadKelasSemua[cid]||[]).forEach(i=>{const c=cards[i],g=gerak&&gerak.get(i),hari=g?g.d:c.day;if(hari!==d)return;const sub=ctx.sMap[pelajaranKad[i].subjectId];if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));});return Math.max(0,set.size-(DB.settings.maksSubjekSehari||5))*90;}
+  function kosSubjekHypo(cid,d,gerak){if(!DB.settings.maksSubjekSehariHidup)return 0;const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']];const kunci=sub=>{const kod=(sub.short||sub.name||'').toUpperCase();for(const[a,b]of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b;return kod;};const set=new Set();(kadKelasSemua[cid]||[]).forEach(i=>{const c=cards[i],g=gerak&&gerak.get(i),hari=g?g.d:c.day;if(hari!==d)return;const sub=ctx.sMap[pelajaranKad[i].subjectId];if(sub&&!/^(REHAT|KARAKTER|NILAM|KHATAM|PH|P|PPK|PIB|R)$/.test((sub.short||'').toUpperCase()))set.add(kunci(sub));});return Math.max(0,set.size-(DB.settings.maksSubjekSehari||5))*90;}
   function kosPenuh() {
     let keras = 0, kualiti = 0;
     Object.keys(ctx.tMap).forEach(t => { for (let d = 0; d < ctx.D; d++) {
@@ -7094,7 +7094,7 @@ function laporanDiagnostik(){
     'Gabungan kelas diset:',
     ...DB.classes.filter(c=>c.groupSets).map(c=>' - '+c.name+': '+c.groupSets),
     'Subjek sehari melebihi 5 (Muzik+Seni satu, PJ+Pendidikan Kesihatan satu, Agama+Tasmik satu):',
-    ...(()=>{const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']]; const kunciSubjek=sub=>{const kod=(sub.short||sub.name||'').toUpperCase(); for(const [a,b] of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b; return kod;}; const out=[]; DB.classes.forEach(c=>{for(let d=0;d<(DB.settings.days.length||5);d++){const set=new Set(); DB.cards.filter(x=>x.day===d).forEach(x=>{const l=lessonOf(x.lessonId); if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/REHAT|KARAKTER|NILAM|KHATAM|PH/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}}); if(set.size>5)out.push(' - '+c.name+' hari '+(d+1)+': '+set.size+' subjek ('+[...set].join(', ')+')');}}); return out.length?out:[' - Tiada kelas melebihi 5 subjek sehari.'];})(),
+    ...(()=>{const pasangan=[['MZ','PSV'],['PJ','PK'],['PAI','TSK']]; const kunciSubjek=sub=>{const kod=(sub.short||sub.name||'').toUpperCase(); for(const [a,b] of pasangan)if(kod.startsWith(a)||kod.startsWith(b))return a+'/'+b; return kod;}; const out=[]; DB.classes.forEach(c=>{for(let d=0;d<(DB.settings.days.length||5);d++){const set=new Set(); DB.cards.filter(x=>x.day===d).forEach(x=>{const l=lessonOf(x.lessonId); if(l&&l.classIds.includes(c.id)){const sub=byId(DB.subjects,l.subjectId); if(sub&&!/^(REHAT|KARAKTER|NILAM|KHATAM|PH|P|PPK|PIB|R)$/.test((sub.short||'').toUpperCase()))set.add(kunciSubjek(sub));}}); if(set.size>5)out.push(' - '+c.name+' hari '+(d+1)+': '+set.size+' subjek ('+[...set].join(', ')+')');}}); return out.length?out:[' - Tiada kelas melebihi 5 subjek sehari.'];})(),
     'Report khas jika Jana tidak lepas:',
     ...(()=>{const hari=DB.settings.days.length||5; const beban=DB.teachers.map(t=>({nama:t.name,beban:sumPeriods(DB.lessons.filter(l=>l.teacherIds.includes(t.id)))})); const tertinggi=beban.sort((a,b)=>b.beban-a.beban).slice(0,10); const maksLojik=Math.max(...beban.map(x=>Math.ceil(x.beban/hari)),0); return [' - Beban guru tertinggi: '+tertinggi.map(x=>x.nama+' '+x.beban+' waktu').join(', '),' - Cadangan filter terbaik sekolah ini: maksimum '+Math.max(6,maksLojik)+' waktu sehari, minimum 1, berturut maksimum 4 rehat 1, rehat 1 sebelum kelas lain. Jika maksimum 6 tidak lepas matematik, naikkan hanya guru terlibat atau agih semula beban dalam draf kelas.'];})(),
     'Set waktu: '+(DB.settings.setWaktu||[]).map(st=>st.nama+' '+st.times.map(t=>t.s+'-'+t.e).join(',')+' rehat '+(st.rehatSlots||[]).map(i=>i+1).join(',')).join(' | ')
