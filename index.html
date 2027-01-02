@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=168"></script>
-<script src="fail-jadual-parser.js?v=168"></script>
+<script src="relief-engine.js?v=169"></script>
+<script src="fail-jadual-parser.js?v=169"></script>
 
 <script>
 'use strict';
@@ -2213,10 +2213,20 @@ function teacherDayIssue(ctx, tid, cards) {
     }
   }
   if (f.restEnabled) {
-    for (let i = 1; i < cards.length; i++) {
-      const a = cards[i-1], b = cards[i];
-      const ca = [...ctx.lmap[a.lessonId].classIds].sort().join('|'), cb = [...ctx.lmap[b.lessonId].classIds].sort().join('|');
-      if (ca !== cb && b.period - (a.period + a.len) < f.classRest) return 'rehat antara kelas tidak mencukupi';
+    // Kad bertindih masa yang sama ialah kelas bergabung diajar serentak,
+    // bukan guru bertukar kelas. Rehat hanya dikira antara blok masa
+    // berasingan yang kelasnya berbeza.
+    const blok = [];
+    [...cards].sort((a,b) => a.period - b.period || (a.period+a.len) - (b.period+b.len)).forEach(c => {
+      const akhir = c.period + c.len, kelas = ctx.lmap[c.lessonId].classIds;
+      const semasa = blok[blok.length-1];
+      if (semasa && c.period < semasa.akhir) { semasa.akhir = Math.max(semasa.akhir, akhir); kelas.forEach(x => semasa.kelas.add(x)); }
+      else blok.push({ mula: c.period, akhir, kelas: new Set(kelas) });
+    });
+    for (let i = 1; i < blok.length; i++) {
+      const a = blok[i-1], b = blok[i];
+      const samaKelas = a.kelas.size === b.kelas.size && [...a.kelas].every(x => b.kelas.has(x));
+      if (!samaKelas && b.mula - a.akhir < f.classRest) return 'rehat antara kelas tidak mencukupi';
     }
   }
   return '';
