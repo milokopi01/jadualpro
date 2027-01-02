@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=173"></script>
-<script src="fail-jadual-parser.js?v=173"></script>
+<script src="relief-engine.js?v=174"></script>
+<script src="fail-jadual-parser.js?v=174"></script>
 
 <script>
 'use strict';
@@ -5447,7 +5447,15 @@ function cardMenu(c) {
       const xl = lessonOf(x.lessonId); if (!xl) return false;
       return xl.classIds.some(id => l.classIds.includes(id)) || xl.teacherIds.includes(guruId) || (l.roomId && xl.roomId === l.roomId);
     })());
-    if (bertindih) return toast('✖ Masa itu bertindih dengan kad kelas/guru/bilik yang sama.');
+    if (bertindih) {
+      const bakiClash = remainingParts(l, DB.cards).reduce((a,n)=>a+n,0);
+      if (len > c.len + bakiClash) l.perWeek += len - c.len - bakiClash;
+      l.teacherIds = guruId ? [guruId] : [];
+      l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
+      DB.cards.splice(DB.cards.indexOf(c), 1);
+      save(); closeModal(); render();
+      return toast('⚠ Kad bertindih — kad dikeluarkan dari susunan ke Belum disusun. Jana semula untuk susun balik.');
+    }
     const slotTerkunci = l.classIds.some(cid => { const k = byId(DB.classes, cid); return k && k.off && Array.from({length:len},(_,i)=>k.off[day+'-'+(period+i)]).some(Boolean); });
     if (slotTerkunci) return toast('✖ Masa itu slot kosong terkunci untuk kelas ini.');
     const baki = remainingParts(l, DB.cards).reduce((a,n)=>a+n,0);
@@ -5476,7 +5484,13 @@ function cardMenu(c) {
     const asal = kad.map(x=>({x,len:x.len}));
     kad.forEach((x,i)=>{ if (i<pecahan.length) x.len=pecahan[i]; });
     const bertindih = kad.slice(0,pecahan.length).some(x => x.period+x.len>DB.settings.periods || DB.cards.some(y=>y!==x&&y.day===x.day&&x.period<y.period+y.len&&y.period<x.period+x.len&&(()=>{const yl=lessonOf(y.lessonId);return yl&&(yl.classIds.some(id=>l.classIds.includes(id))||yl.teacherIds.some(id=>l.teacherIds.includes(id)));})()));
-    if (bertindih) { asal.forEach(o=>o.x.len=o.len); return toast('✖ Pecahan baharu bertindih dengan kad lain. Alihkan kad dahulu atau pilih pecahan lain.'); }
+    if (bertindih) {
+      const clashKad = kad.slice(0,pecahan.length).filter(x => x.period+x.len>DB.settings.periods || DB.cards.some(y=>y!==x&&y.day===x.day&&x.period<y.period+y.len&&y.period<x.period+x.len&&(()=>{const yl=lessonOf(y.lessonId);return yl&&(yl.classIds.some(id=>l.classIds.includes(id))||yl.teacherIds.some(id=>l.teacherIds.includes(id)));})()));
+      DB.cards = DB.cards.filter(x=>!clashKad.includes(x));
+      l.pecahanKad = pecahan; l.minBlok = Math.min(...pecahan); l.maxBlok = Math.max(...pecahan); l.len = l.minBlok;
+      save(); closeModal(); render();
+      return toast('⚠ Pecahan bertindih — kad yang clash dikeluarkan ke Belum disusun. Jana semula untuk susun balik.');
+    }
     if (kad.length>pecahan.length) DB.cards = DB.cards.filter(x=>!(x.lessonId===l.id&&kad.indexOf(x)>=pecahan.length));
     l.pecahanKad = pecahan; l.minBlok = Math.min(...pecahan); l.maxBlok = Math.max(...pecahan); l.len = l.minBlok;
     save(); closeModal(); render(); toast('✅ Pecahan disimpan tepat '+l.perWeek+' waktu. Tekan Save untuk simpan ke awan.');
