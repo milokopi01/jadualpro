@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=171"></script>
-<script src="fail-jadual-parser.js?v=171"></script>
+<script src="relief-engine.js?v=172"></script>
+<script src="fail-jadual-parser.js?v=172"></script>
 
 <script>
 'use strict';
@@ -5409,8 +5409,8 @@ function cardMenu(c) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
       <label>Guru pelajaran ini<select id="cmGuru" style="width:100%">${DB.teachers.map(t=>`<option value="${t.id}" ${l.teacherIds.includes(t.id)?'selected':''}>${esc(t.name)}</option>`).join('')}</select><small class="muted">Tukar guru untuk semua kad pelajaran ini</small></label>
       <label>Pembahagian kad<select id="cmLen" style="width:100%">${[1,2,3,4,5].map(n=>`<option value="${n}" ${c.len===n?'selected':''}>${n} waktu berturut-turut</option>`).join('')}</select><small class="muted">Pendekkan kad: baki jadi Belum disusun</small></label>
-      <label>Hari<select id="cmHari" style="width:100%">${DB.settings.days.map((h,i)=>`<option value="${i}" ${c.day===i?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
-      <label>Waktu mula<select id="cmWaktu" style="width:100%">${Array.from({length:DB.settings.periods},(_,i)=>`<option value="${i}" ${c.period===i?'selected':''}>Waktu ${i+1}</option>`).join('')}</select></label>
+      <label>Hari<select id="cmHari" style="width:100%"><option value="random" ${c.locked?'':'selected'}>Random — Jana bebas susun</option>${DB.settings.days.map((h,i)=>`<option value="${i}" ${c.locked&&c.day===i?'selected':''}>${esc(h)}</option>`).join('')}</select><small class="muted">Default Random. Pilih hari hanya jika perlu tetap.</small></label>
+      <label>Waktu mula<select id="cmWaktu" style="width:100%"><option value="random" ${c.locked?'':'selected'}>Random — Jana bebas susun</option>${Array.from({length:DB.settings.periods},(_,i)=>`<option value="${i}" ${c.locked&&c.period===i?'selected':''}>Waktu ${i+1}</option>`).join('')}</select><small class="muted">Default Random. Pilih waktu hanya jika perlu tetap.</small></label>
     </div>
     <div style="margin:12px 0;padding:12px;border:1px solid var(--line,#334155);border-radius:12px">
       <b>Pecahan kad</b><div style="display:flex;gap:7px;margin:9px 0"><button type="button" class="btn pri" id="cmAutoPecahan" style="flex:1">Auto maks 2</button><button type="button" class="btn" id="cmManualPecahan" style="flex:1">Manual bebas</button></div>
@@ -5422,7 +5422,8 @@ function cardMenu(c) {
     <div class="actions"><button class="btn danger" id="cmDel">Buang dari jadual</button><button class="btn" id="cmLock">${c.locked ? '🔓 Buka kunci' : '🔒 Kunci'}</button><button class="btn pri" id="cmSimpan">Simpan perubahan</button><button class="btn" onclick="closeModal()">Tutup</button></div>`);
   $('#cmSimpan').onclick = () => {
     const guruId = $('#cmGuru').value, len = parseInt($('#cmLen').value) || c.len;
-    const day = parseInt($('#cmHari').value), period = parseInt($('#cmWaktu').value);
+    const randomMasa = $('#cmHari').value === 'random' || $('#cmWaktu').value === 'random';
+    const day = randomMasa ? c.day : parseInt($('#cmHari').value), period = randomMasa ? c.period : parseInt($('#cmWaktu').value);
     if (period + len > DB.settings.periods) return toast('✖ Kad melebihi waktu terakhir hari itu.');
     const bertindih = DB.cards.some(x => x !== c && x.day === day && period < x.period + x.len && x.period < period + len && (() => {
       const xl = lessonOf(x.lessonId); if (!xl) return false;
@@ -5435,7 +5436,7 @@ function cardMenu(c) {
     if (len > c.len + baki) l.perWeek += len - c.len - baki;
     l.teacherIds = guruId ? [guruId] : [];
     l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
-    c.day = day; c.period = period; c.len = len;
+    c.day = day; c.period = period; c.len = len; c.locked = !randomMasa;
     save(); closeModal(); render(); toast('✅ Kad dikemas kini. Tekan Save untuk simpan ke awan.');
   };
   const bacaPecahan = () => $('#cmPecahan').value.split(/[^0-9]+/).filter(Boolean).map(Number);
