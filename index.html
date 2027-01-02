@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=176"></script>
-<script src="fail-jadual-parser.js?v=176"></script>
+<script src="relief-engine.js?v=177"></script>
+<script src="fail-jadual-parser.js?v=177"></script>
 
 <script>
 'use strict';
@@ -5453,7 +5453,7 @@ function cardMenu(c) {
       l.teacherIds = guruIds;
       l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
       DB.cards.splice(DB.cards.indexOf(c), 1);
-      save(); closeModal(); render();
+      saveManual(); closeModal(); render();
       return toast('⚠ Kad bertindih — kad dikeluarkan dari susunan ke Belum disusun. Jana semula untuk susun balik.');
     }
     const slotTerkunci = l.classIds.some(cid => { const k = byId(DB.classes, cid); return k && k.off && Array.from({length:len},(_,i)=>k.off[day+'-'+(period+i)]).some(Boolean); });
@@ -5463,7 +5463,7 @@ function cardMenu(c) {
     l.teacherIds = guruIds;
     l.minBlok = Math.min(l.minBlok || len, len); l.maxBlok = Math.max(l.maxBlok || len, len);
     c.day = day; c.period = period; c.len = len; c.locked = !randomMasa;
-    save(); closeModal(); render(); toast('✅ Kad dikemas kini. Tekan Save untuk simpan ke awan.');
+    saveManual(); closeModal(); render(); toast('✅ Kad dikemas kini dan auto simpan ke awan.');
   };
   const bacaPecahan = () => $('#cmPecahan').value.split(/[^0-9]+/).filter(Boolean).map(Number);
   const semakPecahan = () => {
@@ -5488,15 +5488,15 @@ function cardMenu(c) {
       const clashKad = kad.slice(0,pecahan.length).filter(x => x.period+x.len>DB.settings.periods || DB.cards.some(y=>y!==x&&y.day===x.day&&x.period<y.period+y.len&&y.period<x.period+x.len&&(()=>{const yl=lessonOf(y.lessonId);return yl&&(yl.classIds.some(id=>l.classIds.includes(id))||yl.teacherIds.some(id=>l.teacherIds.includes(id)));})()));
       DB.cards = DB.cards.filter(x=>!clashKad.includes(x));
       l.pecahanKad = pecahan; l.minBlok = Math.min(...pecahan); l.maxBlok = Math.max(...pecahan); l.len = l.minBlok;
-      save(); closeModal(); render();
+      saveManual(); closeModal(); render();
       return toast('⚠ Pecahan bertindih — kad yang clash dikeluarkan ke Belum disusun. Jana semula untuk susun balik.');
     }
     if (kad.length>pecahan.length) DB.cards = DB.cards.filter(x=>!(x.lessonId===l.id&&kad.indexOf(x)>=pecahan.length));
     l.pecahanKad = pecahan; l.minBlok = Math.min(...pecahan); l.maxBlok = Math.max(...pecahan); l.len = l.minBlok;
-    save(); closeModal(); render(); toast('✅ Pecahan disimpan tepat '+l.perWeek+' waktu. Tekan Save untuk simpan ke awan.');
+    saveManual(); closeModal(); render(); toast('✅ Pecahan disimpan tepat '+l.perWeek+' waktu dan auto simpan ke awan.');
   };
-  $('#cmDel').onclick = () => { DB.cards.splice(DB.cards.indexOf(c), 1); save(); closeModal(); render(); };
-  $('#cmLock').onclick = () => { c.locked = !c.locked; save(); closeModal(); render(); };
+  $('#cmDel').onclick = () => { DB.cards.splice(DB.cards.indexOf(c), 1); saveManual(); closeModal(); render(); };
+  $('#cmLock').onclick = () => { c.locked = !c.locked; saveManual(); closeModal(); render(); };
   const btnCad = $('#cmCadangan');
   if (btnCad) btnCad.onclick = () => tunjukCadanganPaksa(c);
 }
