@@ -540,8 +540,8 @@ html,body{overflow-x:hidden}
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <!-- v49: kunci kad khas pukal, subjek ikut indeks asal, amaran penapis serta-merta, restore penapis setara asal; v48 modal dalam app; v47 otak penjana -->
-<script src="relief-engine.js?v=167"></script>
-<script src="fail-jadual-parser.js?v=167"></script>
+<script src="relief-engine.js?v=168"></script>
+<script src="fail-jadual-parser.js?v=168"></script>
 
 <script>
 'use strict';
@@ -1311,14 +1311,15 @@ const VIEWS = {
     const body = list.length ? (viewState.overview ? overviewHTML(viewState.type, list) : gridHTML(viewState.type, viewState.id, true)) : '<div class="empty">Tiada data untuk dipaparkan.</div>';
     const demoHtml = demoBanner();
     const unplaced = viewState.overview ? DB.lessons.flatMap(l => remainingParts(l, DB.cards).map(len => ({l, len}))) : viewState.type !== 'room' && viewState.id ? unplacedFor(viewState.type, viewState.id) : [];
-    const load = viewState.type === 'teacher' ? cardsFor('teacher', viewState.id).reduce((a, c) => a + c.len, 0) : null;
+    const loadDisusun = viewState.type === 'teacher' ? cardsFor('teacher', viewState.id).reduce((a, c) => a + c.len, 0) : null;
+    const load = viewState.type === 'teacher' ? bebanMingguanGuru(viewState.id) : null;
     return head('Jadual Waktu', `${esc(S.school)} · ${esc(S.year)} · ${placed}/${totalUnits} waktu disusun`,
       `<button class="btn pri" onclick="cetakPaparan()">🖨️ Cetak</button><button class="btn" onclick="printAll()">🖨 Cetak semua ${viewState.type === 'class' ? 'kelas' : viewState.type === 'teacher' ? 'guru' : 'bilik'}</button><button class="btn" onclick="saveImage()">🖼 Simpan JPEG</button><button class="btn" onclick="exportCSV()">CSV</button><button class="btn admin-sahaja" onclick="tunjukClash()">⚠ Semak Clash</button><div id="clashMsg" class="muted" style="margin-top:8px;font-size:13px"></div>`) +
     demoHtml + `<div class="card no-print"><div class="row">
       <div style="display:flex;gap:6px">${[['class','Kelas'],['teacher','Guru'],['room','Bilik']].map(t => `<button class="btn ${viewState.type === t[0] ? 'pri' : ''}" onclick="viewState.type='${t[0]}';viewState.id='';selectedUnplaced=null;render()">${t[1]}</button>`).join('')}</div>
       <button class="btn ${viewState.overview ? 'pri' : ''}" onclick="viewState.overview=!viewState.overview;selectedUnplaced=null;render()">▦ Keseluruhan</button>
       ${!viewState.overview ? `<div style="min-width:240px;flex:1;max-width:380px"><select onchange="viewState.id=this.value;selectedUnplaced=null;render()">${opts(list, viewState.id)}</select></div>` : ''}
-      ${load !== null ? `<span class="pill">${load} waktu seminggu</span>` : ''}
+      ${load !== null ? `<span class="pill">${load} waktu seminggu${load > loadDisusun ? ` (${loadDisusun} disusun + ${load - loadDisusun} belum)` : ''}</span>` : ''}
       <span class="muted admin-sahaja" style="font-size:12px">Seret kad untuk alih · klik kad untuk kunci/buka/buang</span></div></div>
     <div class="card" id="printArea">
       <div class="print-only"><h2>${esc(viewState.overview ? 'Keseluruhan Jadual' : nameOf(viewState.type, viewState.id))}</h2><div class="muted">${esc(S.school)} · ${esc(S.year)}</div></div>
